@@ -1,0 +1,648 @@
+DRIVE KL RENTAL SYSTEM BY AKIB
+COMPREHENSIVE SYSTEM DOCUMENTATION
+
+==================================================
+TABLE OF CONTENTS
+==================================================
+
+1. SYSTEM OVERVIEW
+2. VEHICLE FLEET INVENTORY
+3. PRICING STRUCTURE
+4. RENTAL TERMS AND CONDITIONS
+5. SYSTEM FEATURES
+6. USER ROLES AND PERMISSIONS
+7. TECHNICAL SPECIFICATIONS
+8. MOBILE APPLICATION FEATURES
+9. STAFF MANAGEMENT SYSTEM
+10. DOCUMENTATION AND REPORTING
+
+==================================================
+1. SYSTEM OVERVIEW
+==================================================
+
+Company Name: Drive KL Executive Sdn Bhd
+System Name: Drive KL Rental System by Akib
+System Type: Comprehensive Car Rental Management System
+Platform: Web Application + iOS Mobile App
+Database: PostgreSQL with Drizzle ORM
+Frontend: React.js with TypeScript
+Backend: Node.js with Express.js
+
+Business Purpose:
+- Streamline car rental operations
+- Manage customer registrations and verifications
+- Process rental bookings and agreements
+- Generate automated PDF rental agreements
+- Handle staff administration and customer management
+- Provide mobile-friendly access for customers
+
+Key Benefits:
+- Paperless digital agreements
+- Automated pricing calculations
+- Real-time inventory management
+- Customer verification system
+- Mobile app for convenient access
+- Staff dashboard for administration
+
+==================================================
+2. VEHICLE FLEET INVENTORY
+==================================================
+
+SPORTS CAR CATEGORY:
+- Porsche 911
+- AMG CLA45s
+- AMG A45s
+- Nissan GTR
+- Mustang
+
+SPORTS SUV CATEGORY:
+- Porsche Macan
+- AMG G63
+
+SUPER CAR CATEGORY:
+- AMG GTC50
+
+NORMAL SEDAN CATEGORY:
+- Mercedes Benz A200/A35
+- Mercedes Benz C200
+- BMW F30 328i
+
+FREE MILEAGE CATEGORY:
+- Alphard SC
+- Honda Civic
+- Ford Ranger
+- Tesla Model 3
+
+VEHICLE COLORS AVAILABLE:
+- White
+- Silver
+- Black
+- Blue
+- Red
+- Green
+- Maroon
+- Others (custom specification)
+
+FUEL LEVEL TRACKING:
+- Empty
+- 1/8 Tank
+- 1/4 Tank
+- 3/8 Tank
+- 1/2 Tank
+- 5/8 Tank
+- 3/4 Tank
+- 7/8 Tank
+- Full Tank
+
+==================================================
+3. PRICING STRUCTURE
+==================================================
+
+MILEAGE LIMITS AND OVERAGE CHARGES:
+
+Sports Car Category:
+- Daily Limit: 170 KM
+- Overage Charge: RM 2.50 per km
+- Vehicles: Porsche 911, AMG CLA45s, AMG A45s, Nissan GTR, Mustang
+
+Sports SUV Category:
+- Daily Limit: 170 KM
+- Overage Charge: RM 2.50 per km
+- Vehicles: Porsche Macan, AMG G63
+
+Super Car Category:
+- Daily Limit: 150 KM
+- Overage Charge: RM 3.50 per km
+- Vehicles: AMG GTC50
+
+Normal Sedan Category:
+- Daily Limit: 200 KM
+- Overage Charge: RM 3.50 per km
+- Vehicles: Mercedes Benz A200/A35, Mercedes Benz C200, BMW F30 328i
+
+Free Mileage Category:
+- Daily Limit: 499 KM
+- Overage Charge: RM 1.00 per km
+- Vehicles: Alphard SC, Honda Civic, Ford Ranger, Tesla Model 3
+
+PENALTY STRUCTURE:
+
+Late Return Penalties (per hour):
+- Super Car: RM 300/hour
+- Sports Car/SUV: RM 150/hour
+- Normal Sedan: RM 100/hour
+- Free Mileage: RM 25/hour
+
+Fuel Charge:
+- Range: RM 50 - RM 200
+- Applied when vehicle not returned with same fuel level
+
+Smoking/Vaping Fee:
+- Fixed charge: RM 300
+- Applied for interior odor violations
+
+Genting Highland Usage Fee:
+- Super Car: RM 350
+- Sports Car/SUV: RM 250
+- Normal Sedan: RM 200
+- Free Mileage: RM 150
+
+Insurance Deductible:
+- Range: RM 2,000 - RM 5,000
+- Varies by vehicle category
+- Deducted from deposit for damage claims
+
+==================================================
+4. RENTAL TERMS AND CONDITIONS
+==================================================
+
+RENTAL PERIOD AND VEHICLE USAGE:
+
+1.1 Genting Highland Usage Fee:
+- Additional surcharge (RM150-RM350, vehicle-dependent)
+- Must be declared and settled before departure
+- Payable to Drive KL Executive Sdn Bhd
+
+1.2 Early Termination of Rental:
+- No refunds or partial refunds for early returns
+- Renter must honor original booking duration
+- Full payment required regardless of actual usage
+
+1.3 Late Return Penalty:
+- RM 25-300 per hour penalty for late returns
+- Varies by vehicle category
+- No exceptions unless prior written agreement
+
+1.4 Mileage Limits & Charges:
+- Daily mileage caps enforced
+- Overage charges: RM1.50–RM5.00 per kilometer
+- Calculated based on vehicle category
+
+1.5 Fuel Level Requirement:
+- Return vehicle with same fuel level as received
+- Refueling charge: RM50–RM200 if not met
+- Fuel level documented at pickup and return
+
+DRIVER AUTHORIZATION & RESPONSIBILITIES:
+
+2.1 Unregistered Drivers Prohibited:
+- Only authorized individuals may drive
+- Unregistered drivers void agreement
+- Full deposit forfeiture penalty
+
+2.2 Traffic Violations & Summons:
+- Renter responsible for all fines and penalties
+- Outstanding penalties deducted from deposit
+- Includes parking summons and toll charges
+
+VEHICLE CARE AND PROHIBITED ACTIONS:
+
+3.1 Unauthorized Workshop Visits:
+- External workshop visits strictly prohibited
+- Immediate agreement termination
+- Full deposit forfeiture
+- All repairs coordinated through Drive KL Executive
+
+3.2 Vehicle Misuse & Reckless Behavior:
+- Prohibited activities: drifting, burnouts, unauthorized modifications
+- Aggressive revving, off-road use, redlining while idle
+- Results in deposit forfeiture and potential legal action
+
+3.3 Speed Limit Violations:
+- Monitored via GPS/dash cam
+- First offense: written warning
+- Second offense: immediate termination and deposit forfeiture
+
+3.4 Smoking & Vaping Strictly Prohibited:
+- RM300 cleaning fee for odor violations
+- Applies to smoke, vape, or strong odors
+- No exceptions policy
+
+INSURANCE COVERAGE AND DAMAGES:
+
+4.1 Comprehensive Insurance Coverage:
+- All vehicles covered by comprehensive insurance
+- Renter responsible for deductible amount
+- Range: RM2,000-RM5,000 depending on vehicle category
+
+4.2 Damage Claim Process:
+- Excess amount deducted from deposit
+- Insurance company handles major claims
+- Renter liable for first portion of damages
+
+==================================================
+5. SYSTEM FEATURES
+==================================================
+
+CUSTOMER MANAGEMENT FEATURES:
+
+User Registration System:
+- Full name, email, phone number capture
+- Address and IC/Passport number collection
+- Document upload verification (IC/Passport)
+- Utility bill upload for address verification
+- Social media handle collection (Instagram/Facebook)
+- Password-protected account creation
+- Email verification system
+
+Customer Verification Process:
+- IC/Passport image upload and processing
+- Automatic image watermarking and compression
+- Utility bill verification for address proof
+- Social media handle verification
+- Manual staff approval system
+- Status tracking (active/blacklisted)
+
+Account Management:
+- Secure password hashing (bcrypt)
+- Terms and conditions acceptance tracking
+- Account status management
+- Login session management
+- Password reset functionality
+- Profile update capabilities
+
+RENTAL BOOKING SYSTEM:
+
+Multi-Step Booking Process:
+1. Vehicle selection from available fleet
+2. Color preference specification
+3. Rental period selection (start/end dates)
+4. Automatic total days calculation
+5. Pricing calculation with deposits and discounts
+6. Vehicle photo documentation (7 photos required)
+7. Payment proof upload
+8. Digital signature capture
+9. Final confirmation and agreement generation
+
+Real-Time Calculations:
+- Automatic pricing based on daily rates
+- Total days calculation from date range
+- Deposit and discount processing
+- Grand total calculation
+- Mileage limit assignment by vehicle category
+- Overage charge rate assignment
+
+Document Management:
+- Vehicle photo uploads (up to 7 photos)
+- Payment proof documentation
+- Digital signature capture and storage
+- Automatic PDF agreement generation
+- Email delivery of completed agreements
+- File backup and archival system
+
+STAFF ADMINISTRATION FEATURES:
+
+Staff Authentication:
+- Username: Akib
+- Password: 1234
+- Secure staff dashboard access
+- Role-based permissions
+
+Customer Management Tools:
+- View all registered customers
+- Customer status updates (active/blacklisted)
+- Password reset for customers
+- Customer verification management
+- Rental history tracking
+
+Rental Administration:
+- View all rental bookings
+- Rental status tracking
+- PDF agreement access
+- Customer rental history
+- System-wide reporting
+
+TECHNICAL FEATURES:
+
+Image Processing:
+- Automatic image compression using Sharp
+- Watermark application for security
+- Multiple format support (JPG, PNG, JPEG)
+- Organized file storage system
+- Backup and archival processes
+
+PDF Generation:
+- Automated rental agreement creation
+- Customer and vehicle information inclusion
+- Terms and conditions integration
+- Digital signature embedding
+- Email delivery system
+
+Email Integration:
+- SMTP-based email delivery
+- Automated agreement sending
+- Customer notification system
+- Staff alert system
+- Email template management
+
+Database Management:
+- PostgreSQL with Drizzle ORM
+- Real-time data synchronization
+- Secure data storage
+- Backup and recovery systems
+- Performance optimization
+
+Security Features:
+- Password hashing and encryption
+- Secure file uploads
+- SQL injection prevention
+- XSS protection
+- CSRF token validation
+
+==================================================
+6. USER ROLES AND PERMISSIONS
+==================================================
+
+CUSTOMER ROLE:
+Permissions:
+- Register new account
+- Login with email and password
+- Accept terms and conditions
+- Upload verification documents
+- Create rental bookings
+- View own rental history
+- Update personal information
+- Reset password
+
+Restrictions:
+- Cannot access other customer data
+- Cannot modify system settings
+- Cannot access staff functions
+- Cannot view other users' information
+
+STAFF ROLE:
+Permissions:
+- Access staff dashboard
+- View all customer accounts
+- Update customer status
+- Reset customer passwords
+- View all rental bookings
+- Generate system reports
+- Access system logs
+- Manage vehicle inventory
+
+Restrictions:
+- Cannot modify core system settings
+- Cannot access database directly
+- Cannot delete customer accounts
+- Cannot modify rental agreements
+
+SYSTEM ADMINISTRATOR:
+Permissions:
+- Full system access
+- Database management
+- System configuration
+- User role management
+- Security settings
+- Backup and recovery
+
+==================================================
+7. TECHNICAL SPECIFICATIONS
+==================================================
+
+FRONTEND ARCHITECTURE:
+- Framework: React 18 with TypeScript
+- Build Tool: Vite for fast development
+- Routing: Wouter for client-side navigation
+- State Management: TanStack Query (React Query)
+- UI Framework: Radix UI with shadcn/ui components
+- Styling: Tailwind CSS with custom themes
+- Form Handling: React Hook Form with Zod validation
+- Icons: Lucide React icons
+- Responsive Design: Mobile-first approach
+
+BACKEND ARCHITECTURE:
+- Runtime: Node.js with Express.js framework
+- Language: TypeScript with ES modules
+- Database: PostgreSQL with Drizzle ORM
+- File Upload: Multer for multipart/form-data
+- Image Processing: Sharp for compression and watermarking
+- PDF Generation: PDFKit for agreement documents
+- Email Service: Nodemailer for SMTP delivery
+- Authentication: bcrypt for password hashing
+- Session Management: Express sessions
+
+DATABASE SCHEMA:
+Customers Table:
+- id: Serial primary key
+- fullName: Text, required
+- email: Text, unique, required
+- hashedPassword: Text, required
+- phone: Text, required
+- address: Text, required
+- icPassportNumber: Text, optional
+- icPassportUrl: Text, required
+- utilityBillUrl: Text, optional
+- socialMediaHandle: Text, optional
+- status: Text, default 'active'
+- hasAcceptedTerms: Boolean, default false
+- createdAt: Timestamp, auto-generated
+
+Rentals Table:
+- id: Serial primary key
+- customerId: Integer, foreign key
+- vehicle: Text, required
+- color: Text, required
+- mileageLimit: Integer, required
+- extraMileageCharge: Decimal, required
+- fuelLevel: Integer, required (0-8 scale)
+- startDate: Timestamp, required
+- endDate: Timestamp, required
+- totalDays: Integer, required
+- rentalPerDay: Decimal, required
+- deposit: Decimal, required
+- discount: Decimal, default 0
+- grandTotal: Decimal, required
+- vehiclePhotos: JSONB, optional
+- paymentProofUrl: Text, optional
+- signatureUrl: Text, optional
+- agreementPdfUrl: Text, optional
+- status: Text, default 'pending'
+- createdAt: Timestamp, auto-generated
+
+Staff Table:
+- id: Serial primary key
+- username: Text, unique, required
+- hashedPassword: Text, required
+- createdAt: Timestamp, auto-generated
+
+API ENDPOINTS:
+Customer Endpoints:
+- POST /api/customers/register
+- POST /api/customers/login
+- POST /api/customers/accept-terms
+- POST /api/customers/upload-documents
+- GET /api/customers/profile
+- PATCH /api/customers/profile
+
+Rental Endpoints:
+- POST /api/rentals/create
+- GET /api/rentals/customer/:id
+- GET /api/rentals/:id
+- PATCH /api/rentals/:id/status
+
+Staff Endpoints:
+- POST /api/staff/login
+- GET /api/staff/customers
+- PATCH /api/staff/customers/:id/status
+- PATCH /api/staff/customers/:id/reset-password
+- GET /api/staff/rentals
+
+File Upload Endpoints:
+- POST /api/upload/ic-passport
+- POST /api/upload/utility-bill
+- POST /api/upload/vehicle-photos
+- POST /api/upload/payment-proof
+- POST /api/upload/signature
+
+==================================================
+8. MOBILE APPLICATION FEATURES
+==================================================
+
+iOS APPLICATION:
+- Native iOS app using Capacitor framework
+- Bundle ID: com.drivekl.rental
+- App Store ready configuration
+- TestFlight deployment support
+- Sideloading capabilities for testing
+
+Mobile-Specific Features:
+- Touch-optimized interface
+- Camera integration for document uploads
+- GPS location services
+- Push notifications
+- Offline data synchronization
+- Native iOS UI components
+
+Installation Methods:
+1. App Store (requires Apple Developer account)
+2. TestFlight (beta testing)
+3. Sideloading via AltStore
+4. Sideloading via Sideloadly
+5. Development installation via Xcode
+
+Mobile User Experience:
+- Responsive design for all screen sizes
+- Gesture-based navigation
+- Touch-friendly form inputs
+- Optimized image upload process
+- Native camera integration
+- Signature pad for digital signing
+
+==================================================
+9. STAFF MANAGEMENT SYSTEM
+==================================================
+
+STAFF DASHBOARD FEATURES:
+
+Customer Management:
+- View all registered customers
+- Search and filter customers
+- Update customer status (active/blacklisted)
+- Reset customer passwords
+- View customer verification documents
+- Access customer rental history
+
+Rental Management:
+- View all rental bookings
+- Filter by date range, status, vehicle
+- Access rental agreements
+- Update rental status
+- Generate rental reports
+- Monitor overdue rentals
+
+System Administration:
+- System usage statistics
+- Revenue tracking
+- Vehicle utilization reports
+- Customer analytics
+- Document management
+
+STAFF CREDENTIALS:
+- Username: Akib
+- Password: 1234
+- Role: System Administrator
+- Access Level: Full system access
+
+REPORTING FEATURES:
+- Monthly rental reports
+- Customer registration statistics
+- Vehicle utilization analytics
+- Revenue tracking
+- Overdue rental monitoring
+- System performance metrics
+
+==================================================
+10. DOCUMENTATION AND REPORTING
+==================================================
+
+AUTOMATED DOCUMENTATION:
+- Rental agreement generation
+- Customer verification certificates
+- Vehicle inspection reports
+- Payment confirmations
+- Insurance documentation
+
+REPORTING CAPABILITIES:
+- Real-time dashboard analytics
+- Monthly business reports
+- Customer activity tracking
+- Vehicle performance metrics
+- Financial summaries
+
+DOCUMENT MANAGEMENT:
+- Digital file storage system
+- Automatic backup processes
+- Document version control
+- Search and retrieval system
+- Archive management
+
+COMPLIANCE AND AUDIT:
+- Terms and conditions tracking
+- Customer consent management
+- Data privacy compliance
+- Audit trail maintenance
+- Legal document storage
+
+==================================================
+SYSTEM DEPLOYMENT INFORMATION
+==================================================
+
+DEVELOPMENT ENVIRONMENT:
+- Node.js runtime
+- PostgreSQL database
+- Replit development platform
+- GitHub repository integration
+- Automatic deployment pipeline
+
+PRODUCTION DEPLOYMENT:
+- Codemagic build system
+- iOS app compilation
+- Database migration tools
+- Email service configuration
+- File storage management
+
+MOBILE APP DEPLOYMENT:
+- Capacitor framework
+- iOS build configuration
+- App Store Connect integration
+- TestFlight distribution
+- Sideloading support
+
+TECHNICAL SUPPORT:
+- System monitoring
+- Error tracking
+- Performance optimization
+- Security updates
+- Feature enhancements
+
+==================================================
+END OF DOCUMENTATION
+==================================================
+
+This comprehensive documentation covers all aspects of the Drive KL Rental System by Akib, including technical specifications, business rules, user features, and deployment information. The system provides a complete solution for car rental management with modern web and mobile interfaces.
+
+Document Version: 1.0
+Last Updated: January 2025
+System Status: Production Ready
+Mobile App: iOS Compatible
