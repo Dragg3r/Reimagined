@@ -28,9 +28,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { name: 'utilityBill', maxCount: 1 }
   ]), async (req, res) => {
     try {
+      console.log("Registration request received");
+      console.log("Request body:", req.body);
+      console.log("Files:", req.files);
+      
       // Validate only the required fields from the request body
       const { fullName, email, hashedPassword, phone, address, icPassportNumber, socialMediaHandle } = req.body;
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      
+      console.log("Extracted fields:", { fullName, email, hashedPassword, phone, address, icPassportNumber, socialMediaHandle });
+      console.log("Files check:", { icPassport: files?.icPassport, utilityBill: files?.utilityBill });
       
       if (!files?.icPassport?.[0]) {
         return res.status(400).json({ message: "IC/Passport image is required" });
@@ -41,8 +48,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate required fields
-      if (!fullName || !email || !hashedPassword || !phone || !address || !icPassportNumber) {
-        return res.status(400).json({ message: "All fields are required" });
+      if (!fullName || !email || !hashedPassword || !phone || !address) {
+        return res.status(400).json({ message: "All required fields must be provided" });
       }
 
       // Check if customer already exists
@@ -52,32 +59,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Process and watermark IC/Passport image
+      console.log("Processing IC/Passport image...");
       const icPassportUrl = await imageProcessor.processAndWatermarkImage(
         files.icPassport[0].buffer, 
         files.icPassport[0].originalname
       );
+      console.log("IC/Passport image processed:", icPassportUrl);
 
       // Process and watermark utility bill image
+      console.log("Processing utility bill image...");
       const utilityBillUrl = await imageProcessor.processAndWatermarkImage(
         files.utilityBill[0].buffer, 
         files.utilityBill[0].originalname
       );
+      console.log("Utility bill image processed:", utilityBillUrl);
 
       // Hash the IC/Passport number (password)
+      console.log("Hashing password...");
       const hashedPasswordValue = await storage.hashPassword(hashedPassword);
 
+      console.log("Creating customer in database...");
       const newCustomer = await storage.createCustomer({
         fullName,
         email,
         hashedPassword: hashedPasswordValue,
         phone,
         address,
-        icPassportNumber,
+        icPassportNumber: icPassportNumber || null,
         icPassportUrl,
         utilityBillUrl,
         socialMediaHandle: socialMediaHandle || null,
       });
 
+      console.log("Customer created successfully:", newCustomer.id);
+      
       // Remove sensitive data from response
       const { hashedPassword: _password, ...safeCustomer } = newCustomer;
       res.json(safeCustomer);
