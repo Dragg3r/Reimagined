@@ -151,6 +151,13 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Added hover effects and improved visual depth for glass components
   - Updated database schema to include currentMileage field with default value
   - Enhanced PDF generator to include current mileage information
+- July 16, 2025. Resolved PDF agreement access issues:
+  - Fixed missing PDF files in admin dashboard by implementing automatic regeneration
+  - Added static file serving for /backups directory to enable direct PDF access
+  - Created bulk PDF regeneration endpoint for missing agreements
+  - Enhanced download endpoint to auto-regenerate missing PDFs on demand
+  - Successfully restored access to all rental agreement PDFs
+  - All previous rental agreements are now viewable and downloadable from admin dashboard
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

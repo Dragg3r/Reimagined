@@ -156,6 +156,27 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     },
   });
 
+  const regeneratePdfsMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest('POST', '/api/staff/regenerate-pdfs');
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/rentals'] });
+      const regeneratedCount = data.results.filter((r: any) => r.status === 'regenerated').length;
+      toast({
+        title: "PDFs Regenerated",
+        description: `Successfully regenerated ${regeneratedCount} missing PDF agreements.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Regeneration Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleStatusToggle = (customerId: number, currentStatus: string) => {
     const newStatus = currentStatus === 'active' ? 'blacklisted' : 'active';
     updateStatusMutation.mutate({ customerId, status: newStatus });
@@ -474,10 +495,19 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     {/* Rentals Tab */}
     <TabsContent value="rentals">
       <div className="glass-card p-6">
-        <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
-          <FileText className="mr-2" size={24} />
-          All Rental Agreements
-        </h3>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-slate-800 flex items-center">
+            <FileText className="mr-2" size={24} />
+            All Rental Agreements
+          </h3>
+          <Button
+            onClick={() => regeneratePdfsMutation.mutate()}
+            disabled={regeneratePdfsMutation.isPending}
+            className="btn-gradient"
+          >
+            {regeneratePdfsMutation.isPending ? 'Regenerating...' : 'Regenerate Missing PDFs'}
+          </Button>
+        </div>
         
         <div className="space-y-4">
           {rentals?.map((rental: any) => (

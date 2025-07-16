@@ -280,9 +280,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
       
-      // Check if file exists
+      // Check if file exists, if not try to regenerate
       if (!fs.existsSync(pdfPath)) {
-        return res.status(404).json({ message: "PDF file not found" });
+        console.log(`PDF file not found at ${pdfPath}, attempting to regenerate...`);
+        
+        // Try to regenerate the PDF
+        try {
+          const customer = await storage.getCustomerById(rental.customerId);
+          if (customer) {
+            const newPdfUrl = await pdfGenerator.generateRentalAgreement(rental, customer);
+            await storage.updateRentalPdf(rental.id, newPdfUrl);
+            
+            const newPdfPath = path.join(process.cwd(), newPdfUrl.startsWith('/') ? newPdfUrl.slice(1) : newPdfUrl);
+            if (fs.existsSync(newPdfPath)) {
+              return res.download(newPdfPath);
+            }
+          }
+        } catch (regenError) {
+          console.error("Error regenerating PDF:", regenError);
+        }
+        
+        return res.status(404).json({ message: "PDF file not found and could not be regenerated" });
       }
       
       res.download(pdfPath);
@@ -291,6 +309,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to download agreement", error: error.message });
     }
   });
+
+  // Regenerate all missing PDFs
+  app.post("/api/staff/regenerate-pdfs", async (req, res) => {
+    try {
+      const rentals = await storage.getAllRentals();
+      const results = [];
+      
+      for (const rental of rentals) {
+        if (rental.agreementPdfUrl) {
+          const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+          
+          if (!fs.existsSync(pdfPath)) {
+            try {
+              const customer = await storage.getCustomerById(rental.customerId);
+              if (customer) {
+                const newPdfUrl = await pdfGenerator.generateRentalAgreement(rental, customer);
+                await storage.updateRentalPdf(rental.id, newPdfUrl);
+                results.push({ 
+                  rentalId: rental.id, 
+                  status: 'regenerated', 
+                  customerName: customer.fullName,
+                  vehicle: rental.vehicle,
+                  pdfUrl: newPdfUrl 
+                });
+              }
+            } catch (error) {
+              results.push({ 
+                rentalId: rental.id, 
+                status: 'failed', 
+                error: error.message 
+              });
+            }
+          } else {
+            results.push({ 
+              rentalId: rental.id, 
+              status: 'exists' 
+            });
+          }
+        }
+      }
+      
+      res.json({ 
+        message: `Processed ${results.length} rentals`,
+        results: results.filter(r => r.status !== 'exists'),
+        totalProcessed: results.length
+      });
+    } catch (error) {
+      console.error("Bulk PDF regeneration error:", error);
+      res.status(500).json({ message: "Failed to regenerate PDFs", error: error.message });
+    }
+  });
+
+  // Serve static files from backups directory
+  app.use('/backups', express.static(path.join(process.cwd(), 'backups')));
 
   // Staff Login
   app.post("/api/staff/login", async (req, res) => {
