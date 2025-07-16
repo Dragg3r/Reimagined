@@ -1,6 +1,6 @@
 import { customers, rentals, staff, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, or, ne, lte, gte } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface IStorage {
@@ -19,6 +19,11 @@ export interface IStorage {
   updateRentalPdf(id: number, pdfUrl: string): Promise<void>;
   getRentalsByCustomer(customerId: number): Promise<Rental[]>;
   getAllRentals(): Promise<Rental[]>;
+  
+  // Vehicle scheduling methods
+  checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean>;
+  getVehicleSchedule(vehicle: string, month?: number, year?: number): Promise<Rental[]>;
+  getConflictingRentals(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<Rental[]>;
 
   // Staff methods
   getStaffByUsername(username: string): Promise<Staff | undefined>;
@@ -117,6 +122,99 @@ export class DatabaseStorage implements IStorage {
 
   async comparePassword(password: string, hash: string): Promise<boolean> {
     return await bcrypt.compare(password, hash);
+  }
+
+  async checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean> {
+    let conditions = and(
+      eq(rentals.vehicle, vehicle),
+      ne(rentals.status, 'cancelled'),
+      or(
+        // New rental starts during existing rental
+        and(
+          lte(rentals.startDate, startDate),
+          gte(rentals.endDate, startDate)
+        ),
+        // New rental ends during existing rental
+        and(
+          lte(rentals.startDate, endDate),
+          gte(rentals.endDate, endDate)
+        ),
+        // New rental completely overlaps existing rental
+        and(
+          gte(rentals.startDate, startDate),
+          lte(rentals.endDate, endDate)
+        )
+      )
+    );
+
+    if (excludeRentalId) {
+      conditions = and(conditions, ne(rentals.id, excludeRentalId));
+    }
+
+    const conflicts = await db.select().from(rentals).where(conditions);
+    return conflicts.length === 0;
+  }
+
+  async getVehicleSchedule(vehicle: string, month?: number, year?: number): Promise<Rental[]> {
+    let conditions = and(
+      eq(rentals.vehicle, vehicle),
+      ne(rentals.status, 'cancelled')
+    );
+
+    if (month && year) {
+      const startOfMonth = new Date(year, month - 1, 1);
+      const endOfMonth = new Date(year, month, 0, 23, 59, 59);
+      
+      conditions = and(
+        conditions,
+        or(
+          and(
+            gte(rentals.startDate, startOfMonth),
+            lte(rentals.startDate, endOfMonth)
+          ),
+          and(
+            gte(rentals.endDate, startOfMonth),
+            lte(rentals.endDate, endOfMonth)
+          ),
+          and(
+            lte(rentals.startDate, startOfMonth),
+            gte(rentals.endDate, endOfMonth)
+          )
+        )
+      );
+    }
+
+    return await db.select().from(rentals).where(conditions).orderBy(rentals.startDate);
+  }
+
+  async getConflictingRentals(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<Rental[]> {
+    let conditions = and(
+      eq(rentals.vehicle, vehicle),
+      ne(rentals.status, 'cancelled'),
+      or(
+        // New rental starts during existing rental
+        and(
+          lte(rentals.startDate, startDate),
+          gte(rentals.endDate, startDate)
+        ),
+        // New rental ends during existing rental
+        and(
+          lte(rentals.startDate, endDate),
+          gte(rentals.endDate, endDate)
+        ),
+        // New rental completely overlaps existing rental
+        and(
+          gte(rentals.startDate, startDate),
+          lte(rentals.endDate, endDate)
+        )
+      )
+    );
+
+    if (excludeRentalId) {
+      conditions = and(conditions, ne(rentals.id, excludeRentalId));
+    }
+
+    return await db.select().from(rentals).where(conditions);
   }
 }
 

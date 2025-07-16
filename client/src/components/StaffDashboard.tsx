@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import VehicleSchedule from "./VehicleSchedule";
 import { 
   Users, FileText, Eye, Ban, Key, Check, Download, 
-  Search, Filter, LogOut 
+  Search, Filter, LogOut, Calendar 
 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface StaffDashboardProps {
   onViewChange: (view: string) => void;
@@ -109,24 +111,41 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 
   return (
     <div className="animate-fade-in">
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Customer Database */}
-        <div className="flex-1">
-          <div className="glass rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-slate-800 flex items-center">
-                <Users className="mr-2" size={24} />
-                Customer Database
-              </h3>
-              <div className="flex items-center space-x-2">
-                <Button variant="outline" size="sm">
-                  <Search size={16} />
-                </Button>
-                <Button variant="outline" size="sm">
-                  <Filter size={16} />
-                </Button>
-              </div>
-            </div>
+      <Tabs defaultValue="customers" className="w-full">
+        <TabsList className="glass-card mb-6">
+          <TabsTrigger value="customers" className="data-[state=active]:bg-white/80">
+            <Users className="mr-2" size={16} />
+            Customers
+          </TabsTrigger>
+          <TabsTrigger value="rentals" className="data-[state=active]:bg-white/80">
+            <FileText className="mr-2" size={16} />
+            Rentals
+          </TabsTrigger>
+          <TabsTrigger value="schedule" className="data-[state=active]:bg-white/80">
+            <Calendar className="mr-2" size={16} />
+            Vehicle Schedule
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="customers">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Customer Database */}
+            <div className="flex-1">
+              <div className="glass-card p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-bold text-slate-800 flex items-center">
+                    <Users className="mr-2" size={24} />
+                    Customer Database
+                  </h3>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="outline" size="sm" className="glass-button">
+                      <Search size={16} />
+                    </Button>
+                    <Button variant="outline" size="sm" className="glass-button">
+                      <Filter size={16} />
+                    </Button>
+                  </div>
+                </div>
 
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -193,7 +212,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 
         {/* Rental Agreements */}
         <div className="lg:w-96">
-          <div className="glass rounded-2xl p-6">
+          <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
               <FileText className="mr-2" size={24} />
               Rental Agreements
@@ -284,16 +303,80 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           </div>
         </div>
       )}
+    </TabsContent>
 
-      <div className="mt-8 text-center">
-        <Button
-          onClick={() => onViewChange('role-selection')}
-          className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white px-8 py-3"
-        >
-          <LogOut className="mr-2" size={16} />
-          Logout
-        </Button>
+    {/* Rentals Tab */}
+    <TabsContent value="rentals">
+      <div className="glass-card p-6">
+        <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
+          <FileText className="mr-2" size={24} />
+          All Rental Agreements
+        </h3>
+        
+        <div className="space-y-4">
+          {rentals?.map((rental: any) => (
+            <div key={rental.id} className="glass p-4 rounded-xl">
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className="font-semibold text-slate-800">
+                    {rental.agreementPdfUrl ? rental.agreementPdfUrl.split('/').pop() : `Rental-${rental.id}.pdf`}
+                  </p>
+                  <div className="flex gap-4 text-sm text-slate-600 mt-1">
+                    <span>Customer ID: {rental.customerId}</span>
+                    <span>Vehicle: {rental.vehicle}</span>
+                    <span>{new Date(rental.createdAt).toLocaleDateString()}</span>
+                  </div>
+                </div>
+                <div className="flex space-x-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="p-2 glass-button"
+                    title="View"
+                    onClick={() => {
+                      if (rental.agreementPdfUrl) {
+                        window.open(rental.agreementPdfUrl, '_blank');
+                      }
+                    }}
+                  >
+                    <Eye size={16} />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="p-2 glass-button"
+                    title="Download"
+                    onClick={() => {
+                      if (rental.agreementPdfUrl) {
+                        window.open(`/api/rentals/${rental.id}/download-agreement`, '_blank');
+                      }
+                    }}
+                  >
+                    <Download size={16} />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
-  );
+    </TabsContent>
+
+    {/* Vehicle Schedule Tab */}
+    <TabsContent value="schedule">
+      <VehicleSchedule />
+    </TabsContent>
+  </Tabs>
+
+  <div className="mt-8 text-center">
+    <Button
+      onClick={() => onViewChange('role-selection')}
+      className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white px-8 py-3"
+    >
+      <LogOut className="mr-2" size={16} />
+      Logout
+    </Button>
+  </div>
+</div>
+);
 }

@@ -8,6 +8,7 @@ import { emailService } from "./services/emailService";
 import multer from "multer";
 import express from "express";
 import path from "path";
+import fs from "fs";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -261,7 +262,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Agreement not found" });
       }
 
-      const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.replace('/', ''));
+      const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+      
+      // Check if file exists
+      if (!fs.existsSync(pdfPath)) {
+        return res.status(404).json({ message: "PDF file not found" });
+      }
+      
       res.download(pdfPath);
     } catch (error) {
       console.error("Download error:", error);
@@ -344,6 +351,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get rentals error:", error);
       res.status(500).json({ message: "Failed to get rentals", error: error.message });
+    }
+  });
+
+  // Check Vehicle Availability
+  app.post("/api/rentals/check-availability", async (req, res) => {
+    try {
+      const { vehicle, startDate, endDate, excludeRentalId } = req.body;
+      
+      if (!vehicle || !startDate || !endDate) {
+        return res.status(400).json({ message: "Vehicle and dates are required" });
+      }
+
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      
+      const isAvailable = await storage.checkVehicleAvailability(vehicle, start, end, excludeRentalId);
+      const conflicts = isAvailable ? [] : await storage.getConflictingRentals(vehicle, start, end, excludeRentalId);
+      
+      res.json({ 
+        available: isAvailable,
+        conflicts: conflicts.map(rental => ({
+          id: rental.id,
+          startDate: rental.startDate,
+          endDate: rental.endDate,
+          customerId: rental.customerId
+        }))
+      });
+    } catch (error) {
+      console.error("Availability check error:", error);
+      res.status(500).json({ message: "Failed to check availability", error: error.message });
+    }
+  });
+
+  // Get Vehicle Schedule
+  app.get("/api/staff/vehicle-schedule/:vehicle", async (req, res) => {
+    try {
+      const { vehicle } = req.params;
+      const { month, year } = req.query;
+      
+      const schedule = await storage.getVehicleSchedule(
+        vehicle, 
+        month ? parseInt(month as string) : undefined,
+        year ? parseInt(year as string) : undefined
+      );
+      
+      res.json(schedule);
+    } catch (error) {
+      console.error("Get schedule error:", error);
+      res.status(500).json({ message: "Failed to get vehicle schedule", error: error.message });
     }
   });
 

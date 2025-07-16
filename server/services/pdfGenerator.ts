@@ -22,8 +22,14 @@ export class PDFGenerator {
     const filename = `${customer.fullName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}-agreement.pdf`;
     const filePath = path.join(this.backupsDir, filename);
 
-    const doc = new PDFDocument({ margin: 50 });
-    doc.pipe(fs.createWriteStream(filePath));
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 50 });
+      const stream = fs.createWriteStream(filePath);
+      
+      stream.on('error', reject);
+      stream.on('finish', () => resolve(`/backups/${filename}`));
+      
+      doc.pipe(stream);
 
     // Header
     doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
@@ -134,9 +140,9 @@ export class PDFGenerator {
     doc.text(`Customer Name: ${customer.fullName}`);
     doc.text(`Date: ${new Date().toLocaleDateString()}`);
 
+    // Finalize the PDF
     doc.end();
-
-    return `/backups/${filename}`;
+    });
   }
 
   private getFuelLevelText(level: number): string {

@@ -124,6 +124,16 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Developed mobile screens: home, registration, login, rental booking, staff dashboard
   - Integrated mobile image picker for document uploads
   - Added comprehensive mobile setup instructions for iOS deployment
+- July 16, 2025. Major system improvements and enhancements:
+  - Implemented vehicle scheduling system to prevent double bookings
+  - Added real-time availability checking in rental form with visual warnings
+  - Created interactive calendar view for staff to see vehicle bookings
+  - Upgraded UI to modern glass-morphism 3D design with clean interface
+  - Fixed PDF generation bug that was creating empty files in backup system
+  - Enhanced staff dashboard with tabbed interface (Customers, Rentals, Vehicle Schedule)
+  - Added vehicle availability API endpoints for conflict detection
+  - Improved background gradients and visual effects throughout the system
+  - Successfully configured Codemagic for iOS sideloading deployment
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

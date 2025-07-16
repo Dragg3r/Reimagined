@@ -17,9 +17,10 @@ import { calculateRentalCosts, calculateTotalDays } from "@/lib/calculations";
 import SignaturePad from "@/components/ui/signature-pad";
 import { 
   UserCheck, Car, Camera, Calendar, CreditCard, Signature, 
-  ArrowLeft, ArrowRight, Upload 
+  ArrowLeft, ArrowRight, Upload, AlertCircle 
 } from "lucide-react";
 import { z } from "zod";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const rentalFormSchema = z.object({
   customerId: z.number(),
@@ -52,6 +53,8 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
   const [vehiclePhotos, setVehiclePhotos] = useState<File[]>([]);
   const [paymentProof, setPaymentProof] = useState<File | null>(null);
   const [signatureData, setSignatureData] = useState<string>('');
+  const [availabilityStatus, setAvailabilityStatus] = useState<{available: boolean; conflicts: any[]} | null>(null);
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
   const { toast } = useToast();
   const { customer } = useAuth();
 
@@ -226,6 +229,33 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       form.setValue('extraMileageCharge', mileageInfo.charge);
     }
   }, [mileageInfo, form]);
+
+  // Check vehicle availability when dates or vehicle change
+  useEffect(() => {
+    const checkAvailability = async () => {
+      const vehicle = watchedValues.vehicle;
+      const startDate = watchedValues.startDate;
+      const endDate = watchedValues.endDate;
+      
+      if (vehicle && startDate && endDate) {
+        setCheckingAvailability(true);
+        try {
+          const response = await apiRequest({
+            url: '/api/rentals/check-availability',
+            method: 'POST',
+            body: { vehicle, startDate, endDate }
+          });
+          setAvailabilityStatus(response);
+        } catch (error) {
+          console.error('Failed to check availability:', error);
+        } finally {
+          setCheckingAvailability(false);
+        }
+      }
+    };
+    
+    checkAvailability();
+  }, [watchedValues.vehicle, watchedValues.startDate, watchedValues.endDate]);
 
   const photoTypes = ['Front With Customer', 'Front', 'Back', 'Left', 'Right', 'Interior/Mileage', 'Known Damage'];
 
@@ -486,12 +516,34 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
               </div>
             </div>
 
+            {/* Vehicle Availability Alert */}
+            {availabilityStatus && !availabilityStatus.available && (
+              <Alert className="mt-6 border-red-200 bg-red-50">
+                <AlertCircle className="h-4 w-4 text-red-600" />
+                <AlertDescription className="text-red-800">
+                  <strong>Sorry, this vehicle is already booked for the selected dates.</strong>
+                  <br />
+                  The vehicle is already reserved during this period. Please select different dates or choose another vehicle.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {checkingAvailability && (
+              <div className="mt-6 text-center text-sm text-slate-600">
+                Checking vehicle availability...
+              </div>
+            )}
+
             <div className="flex justify-between mt-8">
               <Button onClick={prevStep} variant="outline">
                 <ArrowLeft className="mr-2" size={16} />
                 Previous
               </Button>
-              <Button onClick={nextStep} className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white">
+              <Button 
+                onClick={nextStep} 
+                disabled={availabilityStatus && !availabilityStatus.available}
+                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 Next Step <ArrowRight className="ml-2" size={16} />
               </Button>
             </div>
