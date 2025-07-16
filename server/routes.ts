@@ -98,6 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(safeCustomer);
     } catch (error) {
       console.error("Registration error:", error);
+      console.error("Error stack:", error instanceof Error ? error.stack : "No stack trace");
       res.status(400).json({ message: "Registration failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });

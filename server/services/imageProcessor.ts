@@ -23,32 +23,59 @@ export class ImageProcessor {
     const processedFilename = `processed_${Date.now()}_${filename}`;
     const outputPath = path.join(this.uploadsDir, processedFilename);
 
-    // Create watermark text overlay
-    const watermarkSvg = `
-      <svg width="800" height="600">
-        <defs>
-          <pattern id="watermark" patternUnits="userSpaceOnUse" width="400" height="300" patternTransform="rotate(45)">
-            <text x="0" y="150" font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
-                  fill="rgba(0,0,0,0.3)" opacity="0.5">FOR DRIVE KL EXECUTIVE SDN BHD USE ONLY</text>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#watermark)"/>
-      </svg>
-    `;
+    try {
+      // Process the image with proper watermark handling
+      const processedImage = await sharp(buffer)
+        .resize(1200, 1200, { 
+          fit: 'inside',
+          withoutEnlargement: true 
+        })
+        .jpeg({ quality: 80 })
+        .toBuffer();
 
-    await sharp(buffer)
-      .resize(1200, 1200, { 
-        fit: 'inside',
-        withoutEnlargement: true 
-      })
-      .jpeg({ quality: 80 })
-      .composite([{
-        input: Buffer.from(watermarkSvg),
-        blend: 'overlay'
-      }])
-      .toFile(outputPath);
+      // Get the exact dimensions of the processed image
+      const { width, height } = await sharp(processedImage).metadata();
+      
+      if (width && height) {
+        // Create a watermark that matches the exact dimensions
+        const watermarkSvg = `
+          <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+            <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" 
+                  font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
+                  fill="rgba(255,255,255,0.7)" opacity="0.8" 
+                  transform="rotate(-45 ${width/2} ${height/2})">
+              FOR DRIVE KL RENTAL SYSTEM USE ONLY
+            </text>
+          </svg>
+        `;
 
-    return `/uploads/${processedFilename}`;
+        // Apply watermark to the processed image
+        await sharp(processedImage)
+          .composite([{
+            input: Buffer.from(watermarkSvg),
+            blend: 'overlay'
+          }])
+          .jpeg({ quality: 80 })
+          .toFile(outputPath);
+      } else {
+        // Fallback: save without watermark if dimensions are not available
+        await sharp(processedImage).toFile(outputPath);
+      }
+
+      return `/uploads/${processedFilename}`;
+    } catch (error) {
+      console.error('Error processing image:', error);
+      // Fallback: save original image without processing if there's an error
+      await sharp(buffer)
+        .resize(1200, 1200, { 
+          fit: 'inside',
+          withoutEnlargement: true 
+        })
+        .jpeg({ quality: 80 })
+        .toFile(outputPath);
+
+      return `/uploads/${processedFilename}`;
+    }
   }
 
   async processSignature(dataUrl: string, filename: string): Promise<string> {
