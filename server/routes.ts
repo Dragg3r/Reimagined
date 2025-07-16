@@ -309,6 +309,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reset Customer Password (Staff)
+  app.patch("/api/staff/customers/:id/reset-password", async (req, res) => {
+    try {
+      const customerId = parseInt(req.params.id);
+      const { newPassword } = req.body;
+      
+      if (!newPassword || newPassword.length < 4) {
+        return res.status(400).json({ message: "Password must be at least 4 characters" });
+      }
+
+      const hashedPassword = await storage.hashPassword(newPassword);
+      await storage.updateCustomerPassword(customerId, hashedPassword);
+      
+      res.json({ message: "Password reset successfully" });
+    } catch (error) {
+      console.error("Password reset error:", error);
+      res.status(500).json({ message: "Failed to reset password", error: error.message });
+    }
+  });
+
+  // Delete Rental Agreement (Staff)
+  app.delete("/api/staff/rentals/:id", async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      const rental = await storage.getRentalById(rentalId);
+      
+      if (!rental) {
+        return res.status(404).json({ message: "Rental not found" });
+      }
+
+      // Delete the PDF file if it exists
+      if (rental.agreementPdfUrl) {
+        const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+        if (fs.existsSync(pdfPath)) {
+          fs.unlinkSync(pdfPath);
+        }
+      }
+
+      await storage.deleteRental(rentalId);
+      res.json({ message: "Rental agreement deleted successfully" });
+    } catch (error) {
+      console.error("Delete rental error:", error);
+      res.status(500).json({ message: "Failed to delete rental", error: error.message });
+    }
+  });
+
   // Update Customer Status (Staff)
   app.patch("/api/staff/customers/:id/status", async (req, res) => {
     try {

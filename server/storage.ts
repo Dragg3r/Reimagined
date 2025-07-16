@@ -19,6 +19,7 @@ export interface IStorage {
   updateRentalPdf(id: number, pdfUrl: string): Promise<void>;
   getRentalsByCustomer(customerId: number): Promise<Rental[]>;
   getAllRentals(): Promise<Rental[]>;
+  deleteRental(id: number): Promise<void>;
   
   // Vehicle scheduling methods
   checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean>;
@@ -109,6 +110,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAllRentals(): Promise<Rental[]> {
     return await db.select().from(rentals).orderBy(desc(rentals.createdAt));
+  }
+
+  async deleteRental(id: number): Promise<void> {
+    await db.delete(rentals).where(eq(rentals.id, id));
   }
 
   async getStaffByUsername(username: string): Promise<Staff | undefined> {

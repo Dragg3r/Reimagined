@@ -73,22 +73,50 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     },
   });
 
+  const deleteRentalMutation = useMutation({
+    mutationFn: async (rentalId: number) => {
+      return apiRequest('DELETE', `/api/staff/rentals/${rentalId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/rentals'] });
+      toast({
+        title: "Rental Deleted",
+        description: "Rental agreement has been deleted successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleStatusToggle = (customerId: number, currentStatus: string) => {
     const newStatus = currentStatus === 'active' ? 'blacklisted' : 'active';
     updateStatusMutation.mutate({ customerId, status: newStatus });
   };
 
   const handleResetPassword = (customerId: number) => {
-    if (!newPassword.trim()) {
+    if (newPassword.length < 4) {
       toast({
         title: "Invalid Password",
-        description: "Please enter a new IC/Passport number.",
+        description: "Password must be at least 4 characters long.",
         variant: "destructive",
       });
       return;
     }
     resetPasswordMutation.mutate({ customerId, newPassword });
   };
+
+  const handleDeleteRental = (rentalId: number) => {
+    if (window.confirm("Are you sure you want to delete this rental agreement? This action cannot be undone.")) {
+      deleteRentalMutation.mutate(rentalId);
+    }
+  };
+
+
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -256,6 +284,16 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         }}
                       >
                         <Download size={16} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="p-2 text-red-600 hover:text-red-700"
+                        title="Delete Agreement"
+                        onClick={() => handleDeleteRental(rental.id)}
+                        disabled={deleteRentalMutation.isPending}
+                      >
+                        <Ban size={16} />
                       </Button>
                     </div>
                   </div>
