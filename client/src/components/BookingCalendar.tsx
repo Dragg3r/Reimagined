@@ -30,6 +30,12 @@ const vehicleColors = {
   'Mercedes C-Class': 'bg-indigo-500',
   'BMW 3 Series': 'bg-yellow-500',
   'Audi A4': 'bg-gray-500',
+  'Mercedes Benz A200/A35': 'bg-purple-600',
+  'AMG CLA45s': 'bg-red-600',
+  'AMG G63': 'bg-black',
+  'AMG A45s': 'bg-red-500',
+  'Nissan GTR': 'bg-blue-700',
+  'Mercedes Benz C200': 'bg-indigo-600',
 };
 
 export default function BookingCalendar({ bookings }: BookingCalendarProps) {
@@ -147,7 +153,7 @@ export default function BookingCalendar({ bookings }: BookingCalendarProps) {
                       <div
                         key={booking.id}
                         className={`text-xs px-2 py-1 rounded-full text-white truncate ${getVehicleColor(booking.vehicle)}`}
-                        title={`${booking.vehicle} - ${booking.customerName || 'Customer'}`}
+                        title={`${booking.vehicle} - Customer ID: ${booking.customerId}`}
                       >
                         <div className="flex items-center gap-1">
                           <Car className="h-3 w-3" />

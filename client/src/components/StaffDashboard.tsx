@@ -72,6 +72,27 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     },
   });
 
+  const deleteRentalMutation = useMutation({
+    mutationFn: async (rentalId: number) => {
+      return apiRequest('DELETE', `/api/staff/rentals/${rentalId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/rentals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/calendar'] });
+      toast({
+        title: "Rental Deleted",
+        description: "Rental agreement has been deleted successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetPasswordMutation = useMutation({
     mutationFn: async ({ customerId, newPassword }: { customerId: number; newPassword: string }) => {
       return apiRequest('PATCH', `/api/staff/customers/${customerId}/reset-password`, { newPassword });
@@ -124,26 +145,6 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
       toast({
         title: "Customer Deleted",
         description: "Customer has been permanently deleted.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Delete Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const deleteRentalMutation = useMutation({
-    mutationFn: async (rentalId: number) => {
-      return apiRequest('DELETE', `/api/staff/rentals/${rentalId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/staff/rentals'] });
-      toast({
-        title: "Rental Deleted",
-        description: "Rental agreement has been deleted successfully.",
       });
     },
     onError: (error: Error) => {
@@ -519,6 +520,32 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                   >
                     <Download size={16} />
                   </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="p-2 text-red-600 hover:text-red-700"
+                        title="Delete Rental"
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Rental Agreement</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this rental agreement? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDeleteRental(rental.id)}>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </div>
@@ -531,7 +558,99 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     <TabsContent value="schedule">
       <VehicleSchedule />
     </TabsContent>
+
+    {/* Booking Calendar Tab */}
+    <TabsContent value="calendar">
+      <BookingCalendar bookings={calendarBookings || []} />
+    </TabsContent>
   </Tabs>
+
+  {/* Customer Edit Dialog */}
+  <Dialog open={!!editingCustomer} onOpenChange={() => setEditingCustomer(null)}>
+    <DialogContent className="max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>Edit Customer Information</DialogTitle>
+      </DialogHeader>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="fullName">Full Name</Label>
+            <Input
+              id="fullName"
+              value={editForm.fullName || ''}
+              onChange={(e) => setEditForm({...editForm, fullName: e.target.value})}
+              placeholder="Enter full name"
+            />
+          </div>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              value={editForm.email || ''}
+              onChange={(e) => setEditForm({...editForm, email: e.target.value})}
+              placeholder="Enter email"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="phone">Phone Number</Label>
+            <Input
+              id="phone"
+              value={editForm.phone || ''}
+              onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
+              placeholder="Enter phone number"
+            />
+          </div>
+          <div>
+            <Label htmlFor="icPassportNumber">IC/Passport Number</Label>
+            <Input
+              id="icPassportNumber"
+              value={editForm.icPassportNumber || ''}
+              onChange={(e) => setEditForm({...editForm, icPassportNumber: e.target.value})}
+              placeholder="Enter IC/Passport number"
+            />
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="address">Address</Label>
+          <Textarea
+            id="address"
+            value={editForm.address || ''}
+            onChange={(e) => setEditForm({...editForm, address: e.target.value})}
+            placeholder="Enter address"
+            rows={3}
+          />
+        </div>
+        <div>
+          <Label htmlFor="socialMediaHandle">Social Media Handle</Label>
+          <Input
+            id="socialMediaHandle"
+            value={editForm.socialMediaHandle || ''}
+            onChange={(e) => setEditForm({...editForm, socialMediaHandle: e.target.value})}
+            placeholder="Instagram or Facebook handle"
+          />
+        </div>
+        <div className="flex justify-end space-x-2 pt-4">
+          <Button 
+            variant="outline" 
+            onClick={() => setEditingCustomer(null)}
+            disabled={updateCustomerMutation.isPending}
+          >
+            <X className="w-4 h-4 mr-2" />
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleUpdateCustomer}
+            disabled={updateCustomerMutation.isPending}
+          >
+            <Save className="w-4 h-4 mr-2" />
+            {updateCustomerMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
 
   <div className="mt-8 text-center">
     <Button

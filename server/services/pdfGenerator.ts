@@ -46,6 +46,23 @@ export class PDFGenerator {
     doc.text(`Address: ${customer.address}`);
     doc.moveDown();
 
+    // Add customer IC/Passport photo
+    if (customer.icPassportUrl && fs.existsSync(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')))) {
+      try {
+        doc.fontSize(12).font('Helvetica-Bold').text('IC/PASSPORT PHOTO:');
+        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 50, doc.y + 10, { 
+          width: 200, 
+          height: 150 
+        });
+        doc.moveDown(10);
+      } catch (error) {
+        console.error('Error adding IC/Passport photo:', error);
+        doc.moveDown();
+      }
+    } else {
+      doc.moveDown();
+    }
+
     // Vehicle Information
     doc.fontSize(14).font('Helvetica-Bold').text('VEHICLE INFORMATION');
     doc.fontSize(12).font('Helvetica');

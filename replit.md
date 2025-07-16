@@ -134,6 +134,15 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Added vehicle availability API endpoints for conflict detection
   - Improved background gradients and visual effects throughout the system
   - Successfully configured Codemagic for iOS sideloading deployment
+- July 16, 2025. Enhanced staff dashboard with advanced user management:
+  - Added comprehensive customer editing functionality with full form validation
+  - Implemented customer deletion with cascading rental agreement removal
+  - Added rental agreement deletion capability for staff users
+  - Enhanced booking calendar with real-time rental data display
+  - Added customer IC/passport photo inclusion in PDF rental agreements
+  - Fixed calendar booking display with proper vehicle color coding
+  - Added user management modals with edit/delete confirmation dialogs
+  - Improved API endpoints for customer updates and deletions
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
