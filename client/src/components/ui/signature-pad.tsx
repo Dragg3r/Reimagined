@@ -94,6 +94,7 @@ export default function SignaturePad({ onSignatureChange, className }: Signature
   // Touch events for mobile
   const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     const touch = e.touches[0];
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -112,6 +113,7 @@ export default function SignaturePad({ onSignatureChange, className }: Signature
 
   const handleTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!isDrawing) return;
 
     const touch = e.touches[0];
@@ -131,11 +133,12 @@ export default function SignaturePad({ onSignatureChange, className }: Signature
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     stopDrawing();
   };
 
   return (
-    <div className={className}>
+    <div className={className} style={{ touchAction: 'none' }}>
       <canvas
         ref={canvasRef}
         className="signature-canvas w-full h-40 rounded-lg cursor-crosshair"
@@ -146,6 +149,7 @@ export default function SignaturePad({ onSignatureChange, className }: Signature
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        style={{ touchAction: 'none' }}
       />
       <div className="flex justify-between mt-4">
         <Button

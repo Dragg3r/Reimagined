@@ -25,7 +25,8 @@ export const rentals = pgTable("rentals", {
   color: text("color").notNull(),
   mileageLimit: integer("mileage_limit").notNull(),
   extraMileageCharge: decimal("extra_mileage_charge", { precision: 10, scale: 2 }).notNull(),
-  fuelLevel: integer("fuel_level").notNull(), // 0-8 scale
+  fuelLevel: integer("fuel_level").notNull(),
+  currentMileage: integer("current_mileage").notNull().default(0), // 0-8 scale
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
   totalDays: integer("total_days").notNull(),

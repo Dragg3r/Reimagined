@@ -143,6 +143,14 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Fixed calendar booking display with proper vehicle color coding
   - Added user management modals with edit/delete confirmation dialogs
   - Improved API endpoints for customer updates and deletions
+- July 16, 2025. Fixed UI issues and enhanced user experience:
+  - Fixed Calendar import error in BookingCalendar component
+  - Fixed signature pad scrolling issue by adding touchAction: 'none' and preventDefault
+  - Added current mileage input field in rental form after fuel level
+  - Updated UI to more fluid glass morphism theme with enhanced transitions
+  - Added hover effects and improved visual depth for glass components
+  - Updated database schema to include currentMileage field with default value
+  - Enhanced PDF generator to include current mileage information
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

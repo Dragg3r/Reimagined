@@ -71,6 +71,7 @@ export class PDFGenerator {
     doc.text(`Mileage Limit: ${rental.mileageLimit} KM`);
     doc.text(`Extra Mileage Charge: RM ${rental.extraMileageCharge}/km`);
     doc.text(`Fuel Level at Pickup: ${this.getFuelLevelText(rental.fuelLevel)}`);
+    doc.text(`Current Mileage: ${rental.currentMileage ? rental.currentMileage.toLocaleString() : 'N/A'} km`);
     doc.moveDown();
 
     // Rental Details

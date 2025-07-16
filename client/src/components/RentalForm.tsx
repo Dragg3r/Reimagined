@@ -29,6 +29,7 @@ const rentalFormSchema = z.object({
   mileageLimit: z.string().min(1, "Mileage limit is required"),
   extraMileageCharge: z.string().min(1, "Extra mileage charge is required"),
   fuelLevel: z.number().min(0).max(8),
+  currentMileage: z.number().min(0, "Current mileage must be a positive number"),
   startDate: z.string().min(1, "Start date is required"),
   endDate: z.string().min(1, "End date is required"),
   totalDays: z.number().min(1, "Total days must be at least 1"),
@@ -63,6 +64,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
     defaultValues: {
       customerId: customer?.id,
       fuelLevel: 4,
+      currentMileage: 0,
       mileageLimit: "",
       extraMileageCharge: "",
       vehicle: "",
@@ -393,6 +395,19 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                   ))}
                 </div>
               </div>
+            </div>
+
+            <div className="mt-6">
+              <Label>Current Vehicle Mileage</Label>
+              <Input
+                {...form.register('currentMileage', { valueAsNumber: true })}
+                type="number"
+                placeholder="Enter current mileage"
+                className="input-glass"
+                min="0"
+                step="1"
+              />
+              <p className="text-xs text-slate-500 mt-1">Enter the current odometer reading in kilometers</p>
             </div>
 
             <div className="flex justify-between mt-8">
