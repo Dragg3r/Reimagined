@@ -59,6 +59,11 @@
     background-attachment: fixed;
   }
 
+  .dark body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background-attachment: fixed;
+  }
+
   .glass {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
     backdrop-filter: blur(20px);
@@ -68,6 +73,16 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.4),
       inset 0 -1px 0 rgba(255, 255, 255, 0.1);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark .glass {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.6) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(59, 130, 246, 0.2),
+      inset 0 -1px 0 rgba(59, 130, 246, 0.1);
   }
 
   .glass:hover {
@@ -138,12 +153,24 @@
     @apply bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300;
   }
 
+  .dark .btn-gradient {
+    @apply bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700;
+  }
+
   .btn-secondary {
     @apply border-2 border-slate-300 text-slate-700 py-3 px-6 rounded-xl font-semibold hover:bg-slate-50 transition-all duration-300;
   }
 
+  .dark .btn-secondary {
+    @apply border-slate-600 text-slate-200 hover:bg-slate-800;
+  }
+
   .input-glass {
     @apply w-full px-4 py-3 glass-dark rounded-xl border-0 focus:ring-2 focus:ring-primary placeholder-slate-500 transition-all duration-200;
+  }
+
+  .dark .input-glass {
+    @apply placeholder-slate-400 text-slate-100;
   }
 
   .glass-card {
@@ -156,6 +183,15 @@
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  .dark .glass-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(59, 130, 246, 0.3),
+      inset 0 -1px 0 rgba(59, 130, 246, 0.1);
+  }
+
   .glass-card:hover {
     transform: translateY(-4px);
     box-shadow: 
@@ -164,13 +200,29 @@
       inset 0 -1px 0 rgba(255, 255, 255, 0.4);
   }
 
+  .dark .glass-card:hover {
+    box-shadow: 
+      0 32px 64px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(59, 130, 246, 0.4),
+      inset 0 -1px 0 rgba(59, 130, 246, 0.2);
+  }
+
   .glass-button {
     @apply bg-white/50 backdrop-blur-md border-white/30 hover:bg-white/70 transition-all duration-200;
     box-shadow: 0 4px 12px 0 rgba(31, 38, 135, 0.1);
   }
 
+  .dark .glass-button {
+    @apply bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/70 text-slate-200;
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.3);
+  }
+
   .glass-input {
     @apply bg-white/50 backdrop-blur-md border-white/30 focus:bg-white/70 transition-all duration-200;
+  }
+
+  .dark .glass-input {
+    @apply bg-slate-800/50 border-slate-600/30 focus:bg-slate-700/70 text-slate-200;
   }
 
   .status-badge {

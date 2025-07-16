@@ -158,6 +158,14 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Enhanced download endpoint to auto-regenerate missing PDFs on demand
   - Successfully restored access to all rental agreement PDFs
   - All previous rental agreements are now viewable and downloadable from admin dashboard
+- July 16, 2025. Added Dark and Light Theme Support:
+  - Implemented comprehensive dark/light theme system with React context
+  - Added theme toggle button in application header with sun/moon icons
+  - Enhanced CSS with dark mode variants for all glass morphism components
+  - Added automatic theme persistence in localStorage with system preference detection
+  - Updated all UI components with proper dark mode styling
+  - Improved visual consistency with blue accent colors for dark theme
+  - Theme toggle provides seamless switching between light and dark modes
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

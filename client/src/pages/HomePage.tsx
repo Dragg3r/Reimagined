@@ -7,6 +7,7 @@ import RentalForm from "@/components/RentalForm";
 import StaffDashboard from "@/components/StaffDashboard";
 import StaffLogin from "@/components/StaffLogin";
 import FinalConfirmation from "@/components/FinalConfirmation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { Car, Bell } from "lucide-react";
 import akIconPath from "@assets/AK13-Small_1751303655635.png";
@@ -53,11 +54,12 @@ export default function HomePage() {
           <div className="flex items-center space-x-3">
             <img src={akIconPath} alt="AK13 Logo" className="w-10 h-10 object-contain" />
             <div>
-              <h1 className="text-xl font-bold text-slate-800">AK13</h1>
+              <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">AK13</h1>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <button className="p-2 rounded-lg glass-dark text-slate-700 hover:text-primary transition-colors">
+            <ThemeToggle />
+            <button className="p-2 rounded-lg glass-dark text-slate-700 dark:text-slate-300 hover:text-primary transition-colors">
               <Bell size={16} />
             </button>
             <div className="w-10 h-10 bg-gradient-to-r from-red-600 to-red-700 rounded-xl flex items-center justify-center">
