@@ -11,6 +11,8 @@ export interface IStorage {
   updateCustomerTermsAcceptance(id: number): Promise<void>;
   updateCustomerStatus(id: number, status: string): Promise<void>;
   updateCustomerPassword(id: number, hashedPassword: string): Promise<void>;
+  updateCustomer(id: number, updates: Partial<InsertCustomer>): Promise<Customer>;
+  deleteCustomer(id: number): Promise<void>;
   getAllCustomers(): Promise<Customer[]>;
 
   // Rental methods
@@ -25,6 +27,7 @@ export interface IStorage {
   checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean>;
   getVehicleSchedule(vehicle: string, month?: number, year?: number): Promise<Rental[]>;
   getConflictingRentals(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<Rental[]>;
+  getCalendarBookings(month?: number, year?: number): Promise<Rental[]>;
 
   // Staff methods
   getStaffByUsername(username: string): Promise<Staff | undefined>;
@@ -78,6 +81,22 @@ export class DatabaseStorage implements IStorage {
       .update(customers)
       .set({ hashedPassword })
       .where(eq(customers.id, id));
+  }
+
+  async updateCustomer(id: number, updates: Partial<InsertCustomer>): Promise<Customer> {
+    const [customer] = await db
+      .update(customers)
+      .set(updates)
+      .where(eq(customers.id, id))
+      .returning();
+    return customer;
+  }
+
+  async deleteCustomer(id: number): Promise<void> {
+    // First delete all rentals for this customer
+    await db.delete(rentals).where(eq(rentals.customerId, id));
+    // Then delete the customer
+    await db.delete(customers).where(eq(customers.id, id));
   }
 
   async getAllCustomers(): Promise<Customer[]> {
@@ -220,6 +239,35 @@ export class DatabaseStorage implements IStorage {
     }
 
     return await db.select().from(rentals).where(conditions);
+  }
+
+  async getCalendarBookings(month?: number, year?: number): Promise<Rental[]> {
+    let conditions = ne(rentals.status, 'cancelled');
+
+    if (month && year) {
+      const startOfMonth = new Date(year, month - 1, 1);
+      const endOfMonth = new Date(year, month, 0, 23, 59, 59);
+      
+      conditions = and(
+        conditions,
+        or(
+          and(
+            gte(rentals.startDate, startOfMonth),
+            lte(rentals.startDate, endOfMonth)
+          ),
+          and(
+            gte(rentals.endDate, startOfMonth),
+            lte(rentals.endDate, endOfMonth)
+          ),
+          and(
+            lte(rentals.startDate, startOfMonth),
+            gte(rentals.endDate, endOfMonth)
+          )
+        )
+      );
+    }
+
+    return await db.select().from(rentals).where(conditions).orderBy(rentals.startDate);
   }
 }
 

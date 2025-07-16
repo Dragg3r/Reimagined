@@ -6,11 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import VehicleSchedule from "./VehicleSchedule";
+import BookingCalendar from "./BookingCalendar";
 import { 
   Users, FileText, Eye, Ban, Key, Check, Download, 
-  Search, Filter, LogOut, Calendar 
+  Search, Filter, LogOut, Calendar, Trash2, Edit, 
+  Save, X, Plus, Car, Mail, Phone, MapPin, Instagram
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  AlertDialog, AlertDialogAction, AlertDialogCancel, 
+  AlertDialogContent, AlertDialogDescription, AlertDialogFooter, 
+  AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger 
+} from "@/components/ui/alert-dialog";
+import { 
+  Dialog, DialogContent, DialogHeader, DialogTitle, 
+  DialogTrigger 
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 interface StaffDashboardProps {
   onViewChange: (view: string) => void;
@@ -19,6 +32,8 @@ interface StaffDashboardProps {
 export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [resetPasswordId, setResetPasswordId] = useState<number | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [editingCustomer, setEditingCustomer] = useState<any>(null);
+  const [editForm, setEditForm] = useState<any>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -29,6 +44,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 
   const { data: rentals, isLoading: rentalsLoading } = useQuery({
     queryKey: ['/api/staff/rentals'],
+    queryFn: getQueryFn({ on401: "throw" }),
+  });
+
+  const { data: calendarBookings, isLoading: calendarLoading } = useQuery({
+    queryKey: ['/api/staff/calendar'],
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
@@ -67,6 +87,48 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     onError: (error: Error) => {
       toast({
         title: "Reset Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateCustomerMutation = useMutation({
+    mutationFn: async ({ customerId, updates }: { customerId: number; updates: any }) => {
+      return apiRequest('PATCH', `/api/staff/customers/${customerId}`, updates);
+    },
+    onSuccess: () => {
+      setEditingCustomer(null);
+      setEditForm({});
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/customers'] });
+      toast({
+        title: "Customer Updated",
+        description: "Customer information has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteCustomerMutation = useMutation({
+    mutationFn: async (customerId: number) => {
+      return apiRequest('DELETE', `/api/staff/customers/${customerId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/customers'] });
+      toast({
+        title: "Customer Deleted",
+        description: "Customer has been permanently deleted.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -116,6 +178,32 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     }
   };
 
+  const handleEditCustomer = (customer: any) => {
+    setEditingCustomer(customer);
+    setEditForm({
+      fullName: customer.fullName || '',
+      email: customer.email || '',
+      phone: customer.phone || '',
+      address: customer.address || '',
+      icPassportNumber: customer.icPassportNumber || '',
+      socialMediaHandle: customer.socialMediaHandle || ''
+    });
+  };
+
+  const handleUpdateCustomer = () => {
+    if (!editingCustomer) return;
+    updateCustomerMutation.mutate({ 
+      customerId: editingCustomer.id, 
+      updates: editForm 
+    });
+  };
+
+  const handleDeleteCustomer = (customerId: number) => {
+    if (window.confirm("Are you sure you want to delete this customer? This will also delete all their rental agreements and cannot be undone.")) {
+      deleteCustomerMutation.mutate(customerId);
+    }
+  };
+
 
 
   const getStatusBadgeVariant = (status: string) => {
@@ -129,7 +217,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     }
   };
 
-  if (customersLoading || rentalsLoading) {
+  if (customersLoading || rentalsLoading || calendarLoading) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
@@ -152,6 +240,10 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           <TabsTrigger value="schedule" className="data-[state=active]:bg-white/80">
             <Calendar className="mr-2" size={16} />
             Vehicle Schedule
+          </TabsTrigger>
+          <TabsTrigger value="calendar" className="data-[state=active]:bg-white/80">
+            <Car className="mr-2" size={16} />
+            Booking Calendar
           </TabsTrigger>
         </TabsList>
 
@@ -228,6 +320,41 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           >
                             <Key size={16} />
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="p-2 text-blue-600 hover:text-blue-700"
+                            onClick={() => handleEditCustomer(customer)}
+                            title="Edit Customer"
+                          >
+                            <Edit size={16} />
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="p-2 text-red-600 hover:text-red-700"
+                                title="Delete Customer"
+                              >
+                                <Trash2 size={16} />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Customer</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete {customer.fullName}? This will also delete all their rental agreements and cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteCustomer(customer.id)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </td>
                     </tr>

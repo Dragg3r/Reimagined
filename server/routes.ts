@@ -389,19 +389,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Reset Customer Password (Staff)
-  app.patch("/api/staff/customers/:id/reset-password", async (req, res) => {
+  // Staff: Update Customer
+  app.patch("/api/staff/customers/:id", async (req, res) => {
     try {
       const customerId = parseInt(req.params.id);
-      const { newPassword } = req.body;
+      const updates = req.body;
       
-      const hashedPassword = await storage.hashPassword(newPassword);
-      await storage.updateCustomerPassword(customerId, hashedPassword);
+      // Hash password if it's being updated
+      if (updates.hashedPassword) {
+        updates.hashedPassword = await storage.hashPassword(updates.hashedPassword);
+      }
       
-      res.json({ message: "Password reset successfully" });
+      const updatedCustomer = await storage.updateCustomer(customerId, updates);
+      
+      // Remove sensitive data from response
+      const { hashedPassword: _password, ...safeCustomer } = updatedCustomer;
+      res.json(safeCustomer);
     } catch (error) {
-      console.error("Reset password error:", error);
-      res.status(500).json({ message: "Failed to reset password", error: error.message });
+      console.error("Customer update error:", error);
+      res.status(500).json({ message: "Failed to update customer" });
+    }
+  });
+
+  // Staff: Delete Customer
+  app.delete("/api/staff/customers/:id", async (req, res) => {
+    try {
+      const customerId = parseInt(req.params.id);
+      await storage.deleteCustomer(customerId);
+      
+      res.json({ message: "Customer deleted successfully" });
+    } catch (error) {
+      console.error("Customer deletion error:", error);
+      res.status(500).json({ message: "Failed to delete customer" });
+    }
+  });
+
+  // Staff: Get Calendar Bookings
+  app.get("/api/staff/calendar", async (req, res) => {
+    try {
+      const month = req.query.month ? parseInt(req.query.month as string) : undefined;
+      const year = req.query.year ? parseInt(req.query.year as string) : undefined;
+      
+      const bookings = await storage.getCalendarBookings(month, year);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Calendar bookings error:", error);
+      res.status(500).json({ message: "Failed to fetch calendar bookings" });
     }
   });
 
