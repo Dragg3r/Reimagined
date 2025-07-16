@@ -60,7 +60,7 @@
   }
 
   .dark body {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
     background-attachment: fixed;
   }
 
@@ -76,13 +76,13 @@
   }
 
   .dark .glass {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.6) 100%);
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(26, 26, 26, 0.6) 100%);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(59, 130, 246, 0.2),
-      inset 0 -1px 0 rgba(59, 130, 246, 0.1);
+      0 8px 32px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .glass:hover {
@@ -170,7 +170,7 @@
   }
 
   .dark .input-glass {
-    @apply placeholder-slate-400 text-slate-100;
+    @apply placeholder-slate-400 text-white;
   }
 
   .glass-card {
@@ -184,12 +184,12 @@
   }
 
   .dark .glass-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(26, 26, 26, 0.85) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 
-      0 20px 40px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(59, 130, 246, 0.3),
-      inset 0 -1px 0 rgba(59, 130, 246, 0.1);
+      0 20px 40px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .glass-card:hover {
@@ -203,8 +203,8 @@
   .dark .glass-card:hover {
     box-shadow: 
       0 32px 64px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(59, 130, 246, 0.4),
-      inset 0 -1px 0 rgba(59, 130, 246, 0.2);
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
   }
 
   .glass-button {
@@ -213,7 +213,7 @@
   }
 
   .dark .glass-button {
-    @apply bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/70 text-slate-200;
+    @apply bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/70 text-slate-100;
     box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.3);
   }
 
@@ -222,7 +222,7 @@
   }
 
   .dark .glass-input {
-    @apply bg-slate-800/50 border-slate-600/30 focus:bg-slate-700/70 text-slate-200;
+    @apply bg-slate-800/50 border-slate-600/30 focus:bg-slate-700/70 text-slate-100;
   }
 
   .status-badge {

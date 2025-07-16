@@ -166,6 +166,13 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Updated all UI components with proper dark mode styling
   - Improved visual consistency with blue accent colors for dark theme
   - Theme toggle provides seamless switching between light and dark modes
+- July 16, 2025. Enhanced Dark Mode Implementation:
+  - Removed vehicle schedule tab from staff dashboard, kept booking calendar
+  - Updated dark mode UI to use darker backgrounds (black/dark grey)
+  - Fixed text colors in dark mode to use white/bright text for better contrast
+  - Enhanced all glass morphism components with proper dark mode styling
+  - Improved table headers, customer names, and modal text visibility in dark mode
+  - Applied consistent dark mode styling across all UI components
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

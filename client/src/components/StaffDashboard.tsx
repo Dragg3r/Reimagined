@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import VehicleSchedule from "./VehicleSchedule";
+
 import BookingCalendar from "./BookingCalendar";
 import { 
   Users, FileText, Eye, Ban, Key, Check, Download, 
@@ -251,20 +251,16 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     <div className="animate-fade-in">
       <Tabs defaultValue="customers" className="w-full">
         <TabsList className="glass-card mb-6">
-          <TabsTrigger value="customers" className="data-[state=active]:bg-white/80">
+          <TabsTrigger value="customers" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
             <Users className="mr-2" size={16} />
             Customers
           </TabsTrigger>
-          <TabsTrigger value="rentals" className="data-[state=active]:bg-white/80">
+          <TabsTrigger value="rentals" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
             <FileText className="mr-2" size={16} />
             Rentals
           </TabsTrigger>
-          <TabsTrigger value="schedule" className="data-[state=active]:bg-white/80">
+          <TabsTrigger value="calendar" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
             <Calendar className="mr-2" size={16} />
-            Vehicle Schedule
-          </TabsTrigger>
-          <TabsTrigger value="calendar" className="data-[state=active]:bg-white/80">
-            <Car className="mr-2" size={16} />
             Booking Calendar
           </TabsTrigger>
         </TabsList>
@@ -275,7 +271,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             <div className="flex-1">
               <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-bold text-slate-800 flex items-center">
+                  <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
                     <Users className="mr-2" size={24} />
                     Customer Database
                   </h3>
@@ -292,19 +288,19 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Customer</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Status</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700">Actions</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-700">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200">Customer</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200">Status</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {customers?.map((customer: any) => (
-                    <tr key={customer.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <tr key={customer.id} className="border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                       <td className="py-4 px-4">
                         <div>
-                          <p className="font-semibold text-slate-800">{customer.fullName}</p>
-                          <p className="text-sm text-slate-600">{customer.email}</p>
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">{customer.fullName}</p>
+                          <p className="text-sm text-slate-600 dark:text-slate-400">{customer.email}</p>
                         </div>
                       </td>
                       <td className="py-4 px-4">
@@ -457,8 +453,8 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
       {resetPasswordId && (
         <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="glass rounded-2xl p-8 max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold text-slate-800 mb-4">Reset Customer Password</h3>
-            <p className="text-slate-600 mb-6">Enter the new IC/Passport number for this customer:</p>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">Reset Customer Password</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6">Enter the new IC/Passport number for this customer:</p>
             
             <Input
               type="password"
@@ -496,7 +492,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     <TabsContent value="rentals">
       <div className="glass-card p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-slate-800 flex items-center">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
             <FileText className="mr-2" size={24} />
             All Rental Agreements
           </h3>
@@ -514,10 +510,10 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             <div key={rental.id} className="glass p-4 rounded-xl">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">
                     {rental.agreementPdfUrl ? rental.agreementPdfUrl.split('/').pop() : `Rental-${rental.id}.pdf`}
                   </p>
-                  <div className="flex gap-4 text-sm text-slate-600 mt-1">
+                  <div className="flex gap-4 text-sm text-slate-600 dark:text-slate-400 mt-1">
                     <span>Customer ID: {rental.customerId}</span>
                     <span>Vehicle: {rental.vehicle}</span>
                     <span>{new Date(rental.createdAt).toLocaleDateString()}</span>
@@ -582,11 +578,6 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           ))}
         </div>
       </div>
-    </TabsContent>
-
-    {/* Vehicle Schedule Tab */}
-    <TabsContent value="schedule">
-      <VehicleSchedule />
     </TabsContent>
 
     {/* Booking Calendar Tab */}
