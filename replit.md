@@ -186,6 +186,15 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Improved image processing quality from 80% to 92% for better readability while maintaining compression
   - Enhanced calendar API to include customer names in booking data
   - Fixed missing IC file issue for Customer ID:7 (Haider waqas) by adding reupload functionality
+- July 17, 2025. Added Vehicle Management System:
+  - Created comprehensive vehicle management database schema with name, category, mileage limit, and active status
+  - Added Vehicle Management tab to staff dashboard with full CRUD operations
+  - Implemented vehicle creation, editing, and deletion functionality with proper validation
+  - Added vehicle listing with sortable table showing all vehicle information
+  - Created modal forms for adding/editing vehicles with category and mileage limit fields
+  - Integrated vehicle management with existing booking system for future enhancements
+  - Added proper API endpoints for vehicle management operations
+  - Enhanced staff dashboard with vehicle management capabilities alongside customer and rental management
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

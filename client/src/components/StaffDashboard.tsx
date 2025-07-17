@@ -35,6 +35,9 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [editingCustomer, setEditingCustomer] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [reuploadingIC, setReuploadingIC] = useState<number | null>(null);
+  const [editingVehicle, setEditingVehicle] = useState<any>(null);
+  const [vehicleForm, setVehicleForm] = useState<any>({});
+  const [showAddVehicle, setShowAddVehicle] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -57,6 +60,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     queryKey: ['/api/staff/check-customer-files'],
     queryFn: getQueryFn({ on401: "throw" }),
     enabled: false, // Only fetch when tab is accessed
+  });
+
+  const { data: vehicles, isLoading: vehiclesLoading } = useQuery({
+    queryKey: ['/api/staff/vehicles'],
+    queryFn: getQueryFn({ on401: "throw" }),
   });
 
   const updateStatusMutation = useMutation({
@@ -172,6 +180,70 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     },
   });
 
+  const createVehicleMutation = useMutation({
+    mutationFn: async (vehicle: any) => {
+      return apiRequest('POST', '/api/staff/vehicles', vehicle);
+    },
+    onSuccess: () => {
+      setShowAddVehicle(false);
+      setVehicleForm({});
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Created",
+        description: "Vehicle has been created successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Create Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateVehicleMutation = useMutation({
+    mutationFn: async ({ vehicleId, updates }: { vehicleId: number; updates: any }) => {
+      return apiRequest('PATCH', `/api/staff/vehicles/${vehicleId}`, updates);
+    },
+    onSuccess: () => {
+      setEditingVehicle(null);
+      setVehicleForm({});
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Updated",
+        description: "Vehicle has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteVehicleMutation = useMutation({
+    mutationFn: async (vehicleId: number) => {
+      return apiRequest('DELETE', `/api/staff/vehicles/${vehicleId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Deleted",
+        description: "Vehicle has been deleted successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteCustomerMutation = useMutation({
     mutationFn: async (customerId: number) => {
       return apiRequest('DELETE', `/api/staff/customers/${customerId}`);
@@ -257,6 +329,43 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     reuploadICMutation.mutate({ customerId, formData });
   };
 
+  const handleAddVehicle = () => {
+    setShowAddVehicle(true);
+    setVehicleForm({
+      name: '',
+      category: '',
+      mileageLimit: 0,
+      isActive: true
+    });
+  };
+
+  const handleEditVehicle = (vehicle: any) => {
+    setEditingVehicle(vehicle);
+    setVehicleForm({
+      name: vehicle.name || '',
+      category: vehicle.category || '',
+      mileageLimit: vehicle.mileageLimit || 0,
+      isActive: vehicle.isActive !== false
+    });
+  };
+
+  const handleSaveVehicle = () => {
+    if (editingVehicle) {
+      updateVehicleMutation.mutate({
+        vehicleId: editingVehicle.id,
+        updates: vehicleForm
+      });
+    } else {
+      createVehicleMutation.mutate(vehicleForm);
+    }
+  };
+
+  const handleDeleteVehicle = (vehicleId: number) => {
+    if (window.confirm("Are you sure you want to delete this vehicle? This action cannot be undone.")) {
+      deleteVehicleMutation.mutate(vehicleId);
+    }
+  };
+
   const handleUpdateCustomer = () => {
     if (!editingCustomer) return;
     updateCustomerMutation.mutate({ 
@@ -307,6 +416,10 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           <TabsTrigger value="calendar" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
             <Calendar className="mr-2" size={16} />
             Booking Calendar
+          </TabsTrigger>
+          <TabsTrigger value="vehicles" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
+            <Car className="mr-2" size={16} />
+            Vehicles
           </TabsTrigger>
           <TabsTrigger value="files" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
             <Search className="mr-2" size={16} />
@@ -691,6 +804,89 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
       <BookingCalendar bookings={calendarBookings || []} />
     </TabsContent>
 
+    {/* Vehicle Management Tab */}
+    <TabsContent value="vehicles">
+      <div className="glass-card p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
+            <Car className="mr-2" size={24} />
+            Vehicle Management
+          </h3>
+          <Button
+            onClick={handleAddVehicle}
+            className="btn-gradient"
+          >
+            <Plus className="mr-2" size={16} />
+            Add Vehicle
+          </Button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700">
+                <th className="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Vehicle Name</th>
+                <th className="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Category</th>
+                <th className="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Mileage Limit</th>
+                <th className="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Status</th>
+                <th className="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vehicles?.map((vehicle: any) => (
+                <tr key={vehicle.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td className="p-3">
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{vehicle.name}</span>
+                  </td>
+                  <td className="p-3">
+                    <span className="text-slate-600 dark:text-slate-400">{vehicle.category}</span>
+                  </td>
+                  <td className="p-3">
+                    <span className="text-slate-600 dark:text-slate-400">{vehicle.mileageLimit} km</span>
+                  </td>
+                  <td className="p-3">
+                    <Badge variant={vehicle.isActive ? "default" : "destructive"}>
+                      {vehicle.isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </td>
+                  <td className="p-3">
+                    <div className="flex space-x-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="p-2 text-blue-600 hover:text-blue-700"
+                        onClick={() => handleEditVehicle(vehicle)}
+                        title="Edit Vehicle"
+                      >
+                        <Edit size={16} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="p-2 text-red-600 hover:text-red-700"
+                        onClick={() => handleDeleteVehicle(vehicle.id)}
+                        title="Delete Vehicle"
+                        disabled={deleteVehicleMutation.isPending}
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {vehicles?.length === 0 && (
+          <div className="text-center py-12">
+            <Car className="mx-auto mb-4 text-slate-400" size={48} />
+            <p className="text-slate-600 dark:text-slate-400">No vehicles added yet. Click "Add Vehicle" to get started.</p>
+          </div>
+        )}
+      </div>
+    </TabsContent>
+
     {/* File Check Tab */}
     <TabsContent value="files">
       <div className="glass-card p-6">
@@ -764,6 +960,85 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
       </div>
     </TabsContent>
   </Tabs>
+
+  {/* Vehicle Form Modal */}
+  {(showAddVehicle || editingVehicle) && (
+    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="glass rounded-2xl p-8 max-w-md w-full mx-4">
+        <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-6">
+          {editingVehicle ? 'Edit Vehicle' : 'Add Vehicle'}
+        </h3>
+        
+        <div className="space-y-4">
+          <div>
+            <Label htmlFor="vehicleName" className="text-slate-700 dark:text-slate-300">Vehicle Name</Label>
+            <Input
+              id="vehicleName"
+              value={vehicleForm.name || ''}
+              onChange={(e) => setVehicleForm({...vehicleForm, name: e.target.value})}
+              placeholder="e.g., Toyota Camry"
+              className="input-glass"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="category" className="text-slate-700 dark:text-slate-300">Category</Label>
+            <Input
+              id="category"
+              value={vehicleForm.category || ''}
+              onChange={(e) => setVehicleForm({...vehicleForm, category: e.target.value})}
+              placeholder="e.g., Sedan, SUV, Luxury"
+              className="input-glass"
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="mileageLimit" className="text-slate-700 dark:text-slate-300">Mileage Limit (km)</Label>
+            <Input
+              id="mileageLimit"
+              type="number"
+              value={vehicleForm.mileageLimit || ''}
+              onChange={(e) => setVehicleForm({...vehicleForm, mileageLimit: parseInt(e.target.value) || 0})}
+              placeholder="e.g., 200"
+              className="input-glass"
+            />
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              id="isActive"
+              checked={vehicleForm.isActive !== false}
+              onChange={(e) => setVehicleForm({...vehicleForm, isActive: e.target.checked})}
+              className="rounded"
+            />
+            <Label htmlFor="isActive" className="text-slate-700 dark:text-slate-300">Active</Label>
+          </div>
+        </div>
+
+        <div className="flex space-x-4 mt-8">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setShowAddVehicle(false);
+              setEditingVehicle(null);
+              setVehicleForm({});
+            }}
+            className="flex-1"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSaveVehicle}
+            disabled={createVehicleMutation.isPending || updateVehicleMutation.isPending}
+            className="flex-1 btn-gradient"
+          >
+            {createVehicleMutation.isPending || updateVehicleMutation.isPending ? 'Saving...' : 'Save'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )}
 
   {/* Customer Edit Dialog */}
   <Dialog open={!!editingCustomer} onOpenChange={() => setEditingCustomer(null)}>

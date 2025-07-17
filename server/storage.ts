@@ -1,6 +1,6 @@
-import { customers, rentals, staff, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff } from "@shared/schema";
+import { customers, rentals, staff, vehicles, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, ne, lte, gte } from "drizzle-orm";
+import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface IStorage {
@@ -31,6 +31,13 @@ export interface IStorage {
 
   // Staff methods
   getStaffByUsername(username: string): Promise<Staff | undefined>;
+
+  // Vehicle methods
+  createVehicle(vehicle: InsertVehicle): Promise<Vehicle>;
+  getAllVehicles(): Promise<Vehicle[]>;
+  getVehicleById(id: number): Promise<Vehicle | undefined>;
+  updateVehicle(id: number, updates: Partial<InsertVehicle>): Promise<Vehicle>;
+  deleteVehicle(id: number): Promise<void>;
 
   // Auth helpers
   hashPassword(password: string): Promise<string>;
@@ -281,6 +288,46 @@ export class DatabaseStorage implements IStorage {
       .orderBy(rentals.startDate);
 
     return rentalBookings;
+  }
+
+  async getStaffByUsername(username: string): Promise<Staff | undefined> {
+    const [staffMember] = await db.select().from(staff).where(eq(staff.username, username));
+    return staffMember || undefined;
+  }
+
+  // Vehicle methods
+  async createVehicle(insertVehicle: InsertVehicle): Promise<Vehicle> {
+    const [vehicle] = await db.insert(vehicles).values(insertVehicle).returning();
+    return vehicle;
+  }
+
+  async getAllVehicles(): Promise<Vehicle[]> {
+    return await db.select().from(vehicles).orderBy(asc(vehicles.name));
+  }
+
+  async getVehicleById(id: number): Promise<Vehicle | undefined> {
+    const [vehicle] = await db.select().from(vehicles).where(eq(vehicles.id, id));
+    return vehicle || undefined;
+  }
+
+  async updateVehicle(id: number, updates: Partial<InsertVehicle>): Promise<Vehicle> {
+    const [vehicle] = await db.update(vehicles)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(vehicles.id, id))
+      .returning();
+    return vehicle;
+  }
+
+  async deleteVehicle(id: number): Promise<void> {
+    await db.delete(vehicles).where(eq(vehicles.id, id));
+  }
+
+  async hashPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, 12);
+  }
+
+  async comparePassword(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash);
   }
 }
 

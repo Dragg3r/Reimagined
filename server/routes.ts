@@ -71,6 +71,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vehicle management endpoints
+  app.get('/api/staff/vehicles', async (req, res) => {
+    try {
+      const vehicles = await storage.getAllVehicles();
+      res.json(vehicles);
+    } catch (error) {
+      console.error("Get vehicles error:", error);
+      res.status(500).json({ message: "Failed to retrieve vehicles" });
+    }
+  });
+
+  app.post('/api/staff/vehicles', async (req, res) => {
+    try {
+      const vehicle = await storage.createVehicle(req.body);
+      res.json(vehicle);
+    } catch (error) {
+      console.error("Create vehicle error:", error);
+      res.status(500).json({ message: "Failed to create vehicle" });
+    }
+  });
+
+  app.patch('/api/staff/vehicles/:id', async (req, res) => {
+    try {
+      const vehicleId = parseInt(req.params.id);
+      const vehicle = await storage.updateVehicle(vehicleId, req.body);
+      res.json(vehicle);
+    } catch (error) {
+      console.error("Update vehicle error:", error);
+      res.status(500).json({ message: "Failed to update vehicle" });
+    }
+  });
+
+  app.delete('/api/staff/vehicles/:id', async (req, res) => {
+    try {
+      const vehicleId = parseInt(req.params.id);
+      await storage.deleteVehicle(vehicleId);
+      res.json({ message: "Vehicle deleted successfully" });
+    } catch (error) {
+      console.error("Delete vehicle error:", error);
+      res.status(500).json({ message: "Failed to delete vehicle" });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {
