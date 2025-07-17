@@ -222,19 +222,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Process and watermark IC/Passport image
       console.log("Processing IC/Passport image...");
+      console.log("IC/Passport file details:", {
+        originalname: files.icPassport[0].originalname,
+        mimetype: files.icPassport[0].mimetype,
+        size: files.icPassport[0].size
+      });
+      
       const icPassportUrl = await imageProcessor.processAndWatermarkImage(
         files.icPassport[0].buffer, 
         files.icPassport[0].originalname
       );
-      console.log("IC/Passport image processed:", icPassportUrl);
+      console.log("IC/Passport image processed successfully:", icPassportUrl);
 
       // Process and watermark utility bill image
       console.log("Processing utility bill image...");
+      console.log("Utility bill file details:", {
+        originalname: files.utilityBill[0].originalname,
+        mimetype: files.utilityBill[0].mimetype,
+        size: files.utilityBill[0].size
+      });
+      
       const utilityBillUrl = await imageProcessor.processAndWatermarkImage(
         files.utilityBill[0].buffer, 
         files.utilityBill[0].originalname
       );
-      console.log("Utility bill image processed:", utilityBillUrl);
+      console.log("Utility bill image processed successfully:", utilityBillUrl);
 
       // Hash the IC/Passport number (password)
       console.log("Hashing password...");

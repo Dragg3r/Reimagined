@@ -23,8 +23,16 @@ export class ImageProcessor {
     const processedFilename = `processed_${Date.now()}_${filename}`;
     const outputPath = path.join(this.uploadsDir, processedFilename);
 
+    console.log('Processing image:', filename);
+    console.log('Output path:', outputPath);
+    console.log('Buffer size:', buffer.length);
+
     try {
+      // Ensure the uploads directory exists
+      await this.ensureDirectories();
+      
       // Process the image with proper watermark handling
+      console.log('Resizing and converting to JPEG...');
       const processedImage = await sharp(buffer)
         .resize(1200, 1200, { 
           fit: 'inside',
@@ -33,8 +41,11 @@ export class ImageProcessor {
         .jpeg({ quality: 92 })
         .toBuffer();
 
+      console.log('Processed image size:', processedImage.length);
+
       // Get the exact dimensions of the processed image
       const { width, height } = await sharp(processedImage).metadata();
+      console.log('Image dimensions:', { width, height });
       
       if (width && height) {
         // Create a watermark that matches the exact dimensions
@@ -49,6 +60,7 @@ export class ImageProcessor {
           </svg>
         `;
 
+        console.log('Applying watermark and saving to file...');
         // Apply watermark to the processed image
         await sharp(processedImage)
           .composite([{
@@ -58,23 +70,45 @@ export class ImageProcessor {
           .jpeg({ quality: 92 })
           .toFile(outputPath);
       } else {
+        console.log('Dimensions not available, saving without watermark...');
         // Fallback: save without watermark if dimensions are not available
         await sharp(processedImage).toFile(outputPath);
+      }
+
+      // Verify the file was created
+      try {
+        const stats = await fs.stat(outputPath);
+        console.log('File saved successfully. Size:', stats.size, 'bytes');
+      } catch (verifyError) {
+        console.error('File verification failed:', verifyError);
+        throw new Error('File was not saved successfully');
       }
 
       return `/uploads/${processedFilename}`;
     } catch (error) {
       console.error('Error processing image:', error);
-      // Fallback: save original image without processing if there's an error
-      await sharp(buffer)
-        .resize(1200, 1200, { 
-          fit: 'inside',
-          withoutEnlargement: true 
-        })
-        .jpeg({ quality: 92 })
-        .toFile(outputPath);
-
-      return `/uploads/${processedFilename}`;
+      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      
+      try {
+        // Fallback: save original image without processing if there's an error
+        console.log('Attempting fallback save...');
+        await sharp(buffer)
+          .resize(1200, 1200, { 
+            fit: 'inside',
+            withoutEnlargement: true 
+          })
+          .jpeg({ quality: 92 })
+          .toFile(outputPath);
+        
+        // Verify the fallback file was created
+        const stats = await fs.stat(outputPath);
+        console.log('Fallback file saved successfully. Size:', stats.size, 'bytes');
+        
+        return `/uploads/${processedFilename}`;
+      } catch (fallbackError) {
+        console.error('Fallback save also failed:', fallbackError);
+        throw new Error(`Image processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
     }
   }
 
