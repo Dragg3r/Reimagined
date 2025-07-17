@@ -464,7 +464,10 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           <p className="font-semibold text-slate-800 dark:text-slate-100">{customer.fullName}</p>
                           <p className="text-sm text-slate-600 dark:text-slate-400">{customer.email}</p>
                           {!customer.icPassportUrl && (
-                            <p className="text-xs text-red-600 dark:text-red-400">⚠️ Missing IC/Passport</p>
+                            <p className="text-xs text-red-600 dark:text-red-400">⚠️ Missing IC/Passport URL</p>
+                          )}
+                          {customer.icPassportUrl && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400">IC: {customer.icPassportUrl.split('/').pop()}</p>
                           )}
                         </div>
                       </td>
@@ -479,28 +482,39 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             size="sm"
                             variant="outline"
                             className="p-2"
-                            onClick={() => {
+                            onClick={async () => {
                               if (customer.icPassportUrl) {
-                                // First try to fetch the image to check if it exists
-                                fetch(customer.icPassportUrl)
-                                  .then(response => {
-                                    if (response.ok) {
-                                      window.open(customer.icPassportUrl, '_blank');
-                                    } else {
-                                      toast({
-                                        title: "Error",
-                                        description: "IC/Passport image file not found",
-                                        variant: "destructive",
-                                      });
-                                    }
-                                  })
-                                  .catch(() => {
+                                console.log('Attempting to view IC for customer:', customer.id);
+                                console.log('IC URL:', customer.icPassportUrl);
+                                
+                                try {
+                                  // First check if the file exists using our check endpoint
+                                  const filename = customer.icPassportUrl.split('/').pop();
+                                  console.log('Checking file existence for:', filename);
+                                  
+                                  const checkResponse = await fetch(`/api/check-file/${filename}`);
+                                  const checkData = await checkResponse.json();
+                                  console.log('File check result:', checkData);
+                                  
+                                  if (checkData.exists) {
+                                    console.log('File exists, opening in new tab');
+                                    window.open(customer.icPassportUrl, '_blank');
+                                  } else {
+                                    console.log('File does not exist');
                                     toast({
-                                      title: "Error",
-                                      description: "Failed to load IC/Passport image",
+                                      title: "File Not Found",
+                                      description: `IC/Passport file is missing from server. Customer: ${customer.fullName}`,
                                       variant: "destructive",
                                     });
+                                  }
+                                } catch (error) {
+                                  console.error('Error checking file:', error);
+                                  toast({
+                                    title: "Error",
+                                    description: "Failed to check IC/Passport file availability",
+                                    variant: "destructive",
                                   });
+                                }
                               } else {
                                 toast({
                                   title: "Error",

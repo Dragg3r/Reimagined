@@ -27,10 +27,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const filename = req.params.filename;
     const filepath = path.join(process.cwd(), 'uploads', filename);
     
+    console.log('Checking file existence:', filename);
+    console.log('Full path:', filepath);
+    
     fs.access(filepath, fs.constants.F_OK, (err) => {
       if (err) {
-        res.status(404).json({ exists: false });
+        console.log('File does not exist:', filename);
+        res.status(404).json({ exists: false, message: 'File not found' });
       } else {
+        console.log('File exists:', filename);
         res.json({ exists: true });
       }
     });
