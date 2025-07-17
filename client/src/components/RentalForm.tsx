@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -334,30 +334,30 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                   </SelectTrigger>
                   <SelectContent>
                     {vehiclesLoading ? (
-                      <div className="px-2 py-1 text-sm text-slate-500">Loading vehicles...</div>
+                      <SelectItem value="loading" disabled>Loading vehicles...</SelectItem>
+                    ) : vehicles.length === 0 ? (
+                      <SelectItem value="no-vehicles" disabled>No vehicles available</SelectItem>
                     ) : (
-                      (() => {
-                        const vehiclesByCategory = vehicles.reduce((acc, vehicle) => {
-                          if (!acc[vehicle.category]) {
-                            acc[vehicle.category] = [];
-                          }
-                          if (vehicle.isActive) {
+                      Object.entries(
+                        vehicles
+                          .filter(vehicle => vehicle.isActive)
+                          .reduce((acc, vehicle) => {
+                            if (!acc[vehicle.category]) {
+                              acc[vehicle.category] = [];
+                            }
                             acc[vehicle.category].push(vehicle);
-                          }
-                          return acc;
-                        }, {} as Record<string, any[]>);
-
-                        return Object.entries(vehiclesByCategory).map(([category, vehicleList]) => (
-                          <div key={category}>
-                            <div className="px-2 py-1 text-sm font-semibold text-slate-600">{category}</div>
-                            {vehicleList.map((vehicle) => (
-                              <SelectItem key={vehicle.id} value={vehicle.name}>
-                                {vehicle.name}
-                              </SelectItem>
-                            ))}
-                          </div>
-                        ));
-                      })()
+                            return acc;
+                          }, {} as Record<string, any[]>)
+                      ).map(([category, vehicleList]) => (
+                        <SelectGroup key={category}>
+                          <SelectLabel>{category}</SelectLabel>
+                          {vehicleList.map((vehicle) => (
+                            <SelectItem key={vehicle.id} value={vehicle.name}>
+                              {vehicle.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ))
                     )}
                   </SelectContent>
                 </Select>
