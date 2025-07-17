@@ -34,6 +34,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [newPassword, setNewPassword] = useState("");
   const [editingCustomer, setEditingCustomer] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
+  const [reuploadingIC, setReuploadingIC] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -142,6 +143,35 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     },
   });
 
+  const reuploadICMutation = useMutation({
+    mutationFn: async ({ customerId, formData }: { customerId: number; formData: FormData }) => {
+      const response = await fetch(`/api/customers/${customerId}/reupload-ic`, {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) {
+        throw new Error('Failed to upload IC/Passport');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      setReuploadingIC(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/customers'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/check-customer-files'] });
+      toast({
+        title: "IC/Passport Updated",
+        description: "IC/Passport image has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Upload Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteCustomerMutation = useMutation({
     mutationFn: async (customerId: number) => {
       return apiRequest('DELETE', `/api/staff/customers/${customerId}`);
@@ -216,6 +246,15 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
       icPassportNumber: customer.icPassportNumber || '',
       socialMediaHandle: customer.socialMediaHandle || ''
     });
+  };
+
+  const handleICReupload = (customerId: number, file: File | undefined) => {
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('icPassport', file);
+    
+    reuploadICMutation.mutate({ customerId, formData });
   };
 
   const handleUpdateCustomer = () => {
@@ -390,6 +429,30 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           >
                             <Edit size={16} />
                           </Button>
+                          <label
+                            htmlFor={`ic-upload-${customer.id}`}
+                            className="cursor-pointer"
+                          >
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="p-2 text-purple-600 hover:text-purple-700"
+                              title="Reupload IC/Passport"
+                              disabled={reuploadICMutation.isPending}
+                              asChild
+                            >
+                              <span>
+                                <Plus size={16} />
+                              </span>
+                            </Button>
+                          </label>
+                          <input
+                            id={`ic-upload-${customer.id}`}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleICReupload(customer.id, e.target.files?.[0])}
+                          />
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button

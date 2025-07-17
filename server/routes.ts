@@ -36,6 +36,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // IC/Passport reupload endpoint
+  app.post('/api/customers/:customerId/reupload-ic', upload.single('icPassport'), async (req, res) => {
+    try {
+      const { customerId } = req.params;
+      const customer = await storage.getCustomerById(parseInt(customerId));
+      
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "IC/Passport image is required" });
+      }
+
+      // Process and watermark the new IC/Passport image
+      const icPassportUrl = await imageProcessor.processAndWatermarkImage(
+        req.file.buffer, 
+        req.file.originalname
+      );
+
+      // Update customer with new IC/Passport URL
+      await storage.updateCustomer(parseInt(customerId), { 
+        icPassportUrl
+      });
+
+      res.json({ 
+        message: "IC/Passport image updated successfully",
+        icPassportUrl
+      });
+    } catch (error) {
+      console.error("IC reupload error:", error);
+      res.status(500).json({ message: "Failed to update IC/Passport image", error: error.message });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {

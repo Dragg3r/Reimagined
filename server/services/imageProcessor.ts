@@ -30,7 +30,7 @@ export class ImageProcessor {
           fit: 'inside',
           withoutEnlargement: true 
         })
-        .jpeg({ quality: 80 })
+        .jpeg({ quality: 92 })
         .toBuffer();
 
       // Get the exact dimensions of the processed image
@@ -55,7 +55,7 @@ export class ImageProcessor {
             input: Buffer.from(watermarkSvg),
             blend: 'overlay'
           }])
-          .jpeg({ quality: 80 })
+          .jpeg({ quality: 92 })
           .toFile(outputPath);
       } else {
         // Fallback: save without watermark if dimensions are not available
@@ -71,7 +71,7 @@ export class ImageProcessor {
           fit: 'inside',
           withoutEnlargement: true 
         })
-        .jpeg({ quality: 80 })
+        .jpeg({ quality: 92 })
         .toFile(outputPath);
 
       return `/uploads/${processedFilename}`;

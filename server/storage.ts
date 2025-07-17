@@ -267,7 +267,20 @@ export class DatabaseStorage implements IStorage {
       );
     }
 
-    return await db.select().from(rentals).where(conditions).orderBy(rentals.startDate);
+    const rentalBookings = await db.select({
+      id: rentals.id,
+      vehicle: rentals.vehicle,
+      startDate: rentals.startDate,
+      endDate: rentals.endDate,
+      customerId: rentals.customerId,
+      status: rentals.status,
+      customerName: customers.fullName
+    }).from(rentals)
+      .leftJoin(customers, eq(rentals.customerId, customers.id))
+      .where(conditions)
+      .orderBy(rentals.startDate);
+
+    return rentalBookings;
   }
 }
 

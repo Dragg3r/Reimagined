@@ -181,6 +181,11 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Implemented File Check tab in staff dashboard with detailed issue reporting
   - Enhanced error handling with toast notifications for failed file access
   - Added proper validation to prevent blank pages when viewing missing files
+  - Fixed booking calendar to show customer names instead of customer IDs
+  - Added IC/Passport reupload functionality for staff users with file upload capability
+  - Improved image processing quality from 80% to 92% for better readability while maintaining compression
+  - Enhanced calendar API to include customer names in booking data
+  - Fixed missing IC file issue for Customer ID:7 (Haider waqas) by adding reupload functionality
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

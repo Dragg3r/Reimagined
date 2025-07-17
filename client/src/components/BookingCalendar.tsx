@@ -153,7 +153,7 @@ export default function BookingCalendar({ bookings }: BookingCalendarProps) {
                       <div
                         key={booking.id}
                         className={`text-xs px-2 py-1 rounded-full text-white truncate ${getVehicleColor(booking.vehicle)}`}
-                        title={`${booking.vehicle} - Customer ID: ${booking.customerId}`}
+                        title={`${booking.vehicle} - ${booking.customerName || `Customer ID: ${booking.customerId}`}`}
                       >
                         <div className="flex items-center gap-1">
                           <Car className="h-3 w-3" />
