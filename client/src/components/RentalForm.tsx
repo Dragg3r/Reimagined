@@ -61,8 +61,8 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
 
   // Fetch vehicles from database
   const { data: vehicles = [], isLoading: vehiclesLoading } = useQuery({
-    queryKey: ['/api/staff/vehicles'],
-    queryFn: () => apiRequest('/api/staff/vehicles'),
+    queryKey: ['/api/vehicles'],
+    queryFn: () => apiRequest('/api/vehicles'),
   });
 
   const form = useForm<RentalFormData>({

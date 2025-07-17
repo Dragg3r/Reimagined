@@ -82,6 +82,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public vehicles endpoint for customer booking
+  app.get('/api/vehicles', async (req, res) => {
+    try {
+      const vehicles = await storage.getAllVehicles();
+      const activeVehicles = vehicles.filter(vehicle => vehicle.isActive);
+      res.json(activeVehicles);
+    } catch (error) {
+      console.error("Get vehicles error:", error);
+      res.status(500).json({ message: "Failed to retrieve vehicles" });
+    }
+  });
+
   app.post('/api/staff/vehicles', async (req, res) => {
     try {
       const vehicle = await storage.createVehicle(req.body);
