@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -332,26 +332,22 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <Label>Vehicle Selection</Label>
-                <Select onValueChange={(value) => form.setValue('vehicle', value)}>
-                  <SelectTrigger className="input-glass">
-                    <SelectValue placeholder={vehiclesLoading ? "Loading vehicles..." : "Select a vehicle"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vehiclesLoading ? (
-                      <SelectItem value="loading" disabled>Loading vehicles...</SelectItem>
-                    ) : vehicles.length === 0 ? (
-                      <SelectItem value="no-vehicles" disabled>No vehicles available</SelectItem>
-                    ) : (
-                      vehicles
-                        .filter(vehicle => vehicle.isActive)
-                        .map((vehicle) => (
-                          <SelectItem key={vehicle.id} value={vehicle.name}>
-                            {vehicle.name} ({vehicle.category})
-                          </SelectItem>
-                        ))
-                    )}
-                  </SelectContent>
-                </Select>
+                <select 
+                  className="input-glass h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                  onChange={(e) => form.setValue('vehicle', e.target.value)}
+                >
+                  <option value="">
+                    {vehiclesLoading ? "Loading vehicles..." : "Select a vehicle"}
+                  </option>
+                  {!vehiclesLoading && vehicles.length === 0 && (
+                    <option value="" disabled>No vehicles available</option>
+                  )}
+                  {!vehiclesLoading && vehicles.length > 0 && vehicles.map((vehicle) => (
+                    <option key={vehicle.id} value={vehicle.name}>
+                      {vehicle.name} ({vehicle.category})
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <Label>Color</Label>
