@@ -195,6 +195,14 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Integrated vehicle management with existing booking system for future enhancements
   - Added proper API endpoints for vehicle management operations
   - Enhanced staff dashboard with vehicle management capabilities alongside customer and rental management
+- July 17, 2025. Fixed PDF Agreement Access and Mobile Upload Issues:
+  - Enhanced image processing with comprehensive error handling and logging for mobile uploads
+  - Added file verification after processing to ensure IC/passport and utility bill files are saved correctly
+  - Improved PDF generation with better error handling and automatic file verification
+  - Fixed missing PDF files issue by implementing automatic regeneration functionality
+  - Added bulk PDF regeneration endpoint for restoring missing rental agreements
+  - Enhanced PDF download functionality with automatic regeneration when files are missing
+  - Successfully restored access to all rental agreement PDFs through regeneration system
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

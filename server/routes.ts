@@ -462,12 +462,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const customer = await storage.getCustomerById(rental.customerId);
           if (customer) {
+            console.log(`Regenerating PDF for customer: ${customer.fullName}, rental: ${rental.id}`);
             const newPdfUrl = await pdfGenerator.generateRentalAgreement(rental, customer);
             await storage.updateRentalPdf(rental.id, newPdfUrl);
             
             const newPdfPath = path.join(process.cwd(), newPdfUrl.startsWith('/') ? newPdfUrl.slice(1) : newPdfUrl);
+            console.log(`New PDF path: ${newPdfPath}`);
+            
             if (fs.existsSync(newPdfPath)) {
+              console.log(`PDF regenerated successfully, serving file`);
               return res.download(newPdfPath);
+            } else {
+              console.log(`PDF regeneration failed - file not found at ${newPdfPath}`);
             }
           }
         } catch (regenError) {

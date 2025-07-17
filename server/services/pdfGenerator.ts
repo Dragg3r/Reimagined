@@ -19,15 +19,41 @@ export class PDFGenerator {
   }
 
   async generateRentalAgreement(rental: Rental, customer: Customer): Promise<string> {
-    const filename = `${customer.fullName.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}-agreement.pdf`;
+    const filename = `${customer.fullName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '')}-${new Date().toISOString().split('T')[0]}-agreement.pdf`;
     const filePath = path.join(this.backupsDir, filename);
+
+    console.log('Generating PDF for rental:', rental.id);
+    console.log('Customer:', customer.fullName);
+    console.log('PDF filename:', filename);
+    console.log('PDF path:', filePath);
+
+    // Ensure the backups directory exists
+    await this.ensureBackupsDirectory();
 
     return new Promise((resolve, reject) => {
       const doc = new PDFDocument({ margin: 50 });
       const stream = fs.createWriteStream(filePath);
       
-      stream.on('error', reject);
-      stream.on('finish', () => resolve(`/backups/${filename}`));
+      stream.on('error', (error) => {
+        console.error('Stream error:', error);
+        reject(error);
+      });
+      
+      stream.on('finish', () => {
+        console.log('PDF generated successfully:', filePath);
+        // Verify the file exists and has content
+        if (fs.existsSync(filePath)) {
+          const stats = fs.statSync(filePath);
+          console.log('PDF file size:', stats.size, 'bytes');
+          if (stats.size > 0) {
+            resolve(`/backups/${filename}`);
+          } else {
+            reject(new Error('PDF file was created but is empty'));
+          }
+        } else {
+          reject(new Error('PDF file was not created'));
+        }
+      });
       
       doc.pipe(stream);
 
