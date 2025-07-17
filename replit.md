@@ -173,6 +173,14 @@ This is a comprehensive car rental management system for Drive KL Executive Sdn 
   - Enhanced all glass morphism components with proper dark mode styling
   - Improved table headers, customer names, and modal text visibility in dark mode
   - Applied consistent dark mode styling across all UI components
+- July 17, 2025. Fixed IC/Passport Viewing Issues and Added File Integrity Check:
+  - Fixed View IC button functionality with proper error handling for missing files
+  - Added customer file integrity checking system in admin dashboard
+  - Created comprehensive file check endpoint to identify missing IC/passport and utility bill files
+  - Added visual indicators in customer database for missing IC/passport files
+  - Implemented File Check tab in staff dashboard with detailed issue reporting
+  - Enhanced error handling with toast notifications for failed file access
+  - Added proper validation to prevent blank pages when viewing missing files
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

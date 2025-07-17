@@ -52,6 +52,12 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
+  const { data: fileCheckData, isLoading: fileCheckLoading, refetch: refetchFileCheck } = useQuery({
+    queryKey: ['/api/staff/check-customer-files'],
+    queryFn: getQueryFn({ on401: "throw" }),
+    enabled: false, // Only fetch when tab is accessed
+  });
+
   const updateStatusMutation = useMutation({
     mutationFn: async ({ customerId, status }: { customerId: number; status: string }) => {
       return apiRequest('PATCH', `/api/staff/customers/${customerId}/status`, { status });
@@ -263,6 +269,10 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             <Calendar className="mr-2" size={16} />
             Booking Calendar
           </TabsTrigger>
+          <TabsTrigger value="files" className="data-[state=active]:bg-white/80 dark:data-[state=active]:bg-slate-800/80">
+            <Search className="mr-2" size={16} />
+            File Check
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="customers">
@@ -301,6 +311,9 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         <div>
                           <p className="font-semibold text-slate-800 dark:text-slate-100">{customer.fullName}</p>
                           <p className="text-sm text-slate-600 dark:text-slate-400">{customer.email}</p>
+                          {!customer.icPassportUrl && (
+                            <p className="text-xs text-red-600 dark:text-red-400">⚠️ Missing IC/Passport</p>
+                          )}
                         </div>
                       </td>
                       <td className="py-4 px-4">
@@ -314,8 +327,38 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             size="sm"
                             variant="outline"
                             className="p-2"
-                            onClick={() => window.open(customer.icPassportUrl, '_blank')}
+                            onClick={() => {
+                              if (customer.icPassportUrl) {
+                                // First try to fetch the image to check if it exists
+                                fetch(customer.icPassportUrl)
+                                  .then(response => {
+                                    if (response.ok) {
+                                      window.open(customer.icPassportUrl, '_blank');
+                                    } else {
+                                      toast({
+                                        title: "Error",
+                                        description: "IC/Passport image file not found",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  })
+                                  .catch(() => {
+                                    toast({
+                                      title: "Error",
+                                      description: "Failed to load IC/Passport image",
+                                      variant: "destructive",
+                                    });
+                                  });
+                              } else {
+                                toast({
+                                  title: "Error",
+                                  description: "IC/Passport image not available",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
                             title="View IC"
+                            disabled={!customer.icPassportUrl}
                           >
                             <Eye size={16} />
                           </Button>
@@ -583,6 +626,79 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     {/* Booking Calendar Tab */}
     <TabsContent value="calendar">
       <BookingCalendar bookings={calendarBookings || []} />
+    </TabsContent>
+
+    {/* File Check Tab */}
+    <TabsContent value="files">
+      <div className="glass-card p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
+            <Search className="mr-2" size={24} />
+            Customer File Integrity Check
+          </h3>
+          <Button
+            onClick={() => refetchFileCheck()}
+            disabled={fileCheckLoading}
+            className="btn-gradient"
+          >
+            {fileCheckLoading ? 'Checking...' : 'Check Files'}
+          </Button>
+        </div>
+        
+        {fileCheckData && (
+          <div className="space-y-4">
+            <div className="flex gap-4 text-sm">
+              <div className="glass p-3 rounded-lg">
+                <span className="font-semibold">Total Customers: </span>
+                <span className="text-blue-600 dark:text-blue-400">{fileCheckData.totalCustomers}</span>
+              </div>
+              <div className="glass p-3 rounded-lg">
+                <span className="font-semibold">With Issues: </span>
+                <span className="text-red-600 dark:text-red-400">{fileCheckData.customersWithIssues}</span>
+              </div>
+            </div>
+            
+            {fileCheckData.issues?.length > 0 && (
+              <div className="space-y-3">
+                <h4 className="font-semibold text-slate-800 dark:text-slate-100">Issues Found:</h4>
+                {fileCheckData.issues.map((issue: any, index: number) => (
+                  <div key={index} className="glass p-4 rounded-lg border-l-4 border-red-500">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-slate-800 dark:text-slate-100">
+                          {issue.customerName} (ID: {issue.customerId})
+                        </p>
+                        <ul className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                          {issue.issues.map((problemText: string, issueIndex: number) => (
+                            <li key={issueIndex} className="flex items-center">
+                              <span className="text-red-500 mr-1">•</span>
+                              {problemText}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {fileCheckData.issues?.length === 0 && (
+              <div className="glass p-6 rounded-lg text-center">
+                <Check className="mx-auto mb-2 text-green-500" size={24} />
+                <p className="text-slate-600 dark:text-slate-400">All customer files are in good condition!</p>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {!fileCheckData && !fileCheckLoading && (
+          <div className="text-center py-12">
+            <Search className="mx-auto mb-4 text-slate-400" size={48} />
+            <p className="text-slate-600 dark:text-slate-400">Click "Check Files" to scan for missing customer files</p>
+          </div>
+        )}
+      </div>
     </TabsContent>
   </Tabs>
 

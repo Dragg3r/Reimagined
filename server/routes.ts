@@ -21,6 +21,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
   app.use('/backups', express.static(path.join(process.cwd(), 'backups')));
+  
+  // Check if file exists endpoint
+  app.get('/api/check-file/:filename', (req, res) => {
+    const filename = req.params.filename;
+    const filepath = path.join(process.cwd(), 'uploads', filename);
+    
+    fs.access(filepath, fs.constants.F_OK, (err) => {
+      if (err) {
+        res.status(404).json({ exists: false });
+      } else {
+        res.json({ exists: true });
+      }
+    });
+  });
+
+  // Check customer file integrity
+  app.get('/api/staff/check-customer-files', async (req, res) => {
+    try {
+      const customers = await storage.getAllCustomers();
+      const fileChecks = [];
+      
+      for (const customer of customers) {
+        const issues = [];
+        
+        // Check IC/Passport file
+        if (customer.icPassportUrl) {
+          const icFilePath = path.join(process.cwd(), customer.icPassportUrl);
+          try {
+            await fs.promises.access(icFilePath, fs.constants.F_OK);
+          } catch {
+            issues.push(`IC/Passport file missing: ${customer.icPassportUrl}`);
+          }
+        } else {
+          issues.push('IC/Passport URL not set');
+        }
+        
+        // Check utility bill file
+        if (customer.utilityBillUrl) {
+          const utilityFilePath = path.join(process.cwd(), customer.utilityBillUrl);
+          try {
+            await fs.promises.access(utilityFilePath, fs.constants.F_OK);
+          } catch {
+            issues.push(`Utility bill file missing: ${customer.utilityBillUrl}`);
+          }
+        } else {
+          issues.push('Utility bill URL not set');
+        }
+        
+        if (issues.length > 0) {
+          fileChecks.push({
+            customerId: customer.id,
+            customerName: customer.fullName,
+            issues
+          });
+        }
+      }
+      
+      res.json({ 
+        totalCustomers: customers.length,
+        customersWithIssues: fileChecks.length,
+        issues: fileChecks
+      });
+    } catch (error) {
+      console.error("File check error:", error);
+      res.status(500).json({ message: "Failed to check files", error: error.message });
+    }
+  });
 
   // Customer Registration
   app.post("/api/customers/register", upload.fields([
