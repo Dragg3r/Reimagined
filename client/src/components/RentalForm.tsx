@@ -60,9 +60,14 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
   const { customer } = useAuth();
 
   // Fetch vehicles from database
-  const { data: vehicles = [], isLoading: vehiclesLoading } = useQuery({
+  const { data: vehicles = [], isLoading: vehiclesLoading, error: vehiclesError } = useQuery({
     queryKey: ['/api/vehicles'],
   });
+
+  // Debug logging
+  console.log('Vehicles data:', vehicles);
+  console.log('Vehicles loading:', vehiclesLoading);
+  console.log('Vehicles error:', vehiclesError);
 
   const form = useForm<RentalFormData>({
     resolver: zodResolver(rentalFormSchema),
@@ -337,26 +342,13 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                     ) : vehicles.length === 0 ? (
                       <SelectItem value="no-vehicles" disabled>No vehicles available</SelectItem>
                     ) : (
-                      Object.entries(
-                        vehicles
-                          .filter(vehicle => vehicle.isActive)
-                          .reduce((acc, vehicle) => {
-                            if (!acc[vehicle.category]) {
-                              acc[vehicle.category] = [];
-                            }
-                            acc[vehicle.category].push(vehicle);
-                            return acc;
-                          }, {} as Record<string, any[]>)
-                      ).map(([category, vehicleList]) => (
-                        <SelectGroup key={category}>
-                          <SelectLabel>{category}</SelectLabel>
-                          {vehicleList.map((vehicle) => (
-                            <SelectItem key={vehicle.id} value={vehicle.name}>
-                              {vehicle.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      ))
+                      vehicles
+                        .filter(vehicle => vehicle.isActive)
+                        .map((vehicle) => (
+                          <SelectItem key={vehicle.id} value={vehicle.name}>
+                            {vehicle.name} ({vehicle.category})
+                          </SelectItem>
+                        ))
                     )}
                   </SelectContent>
                 </Select>
