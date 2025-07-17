@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertRentalSchema } from "@shared/schema";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { vehicles, getVehicleMileageInfo } from "@/lib/vehicles";
+import { availableColors, fuelLevels, getFuelLevelText } from "@/lib/vehicles";
 import { calculateRentalCosts, calculateTotalDays } from "@/lib/calculations";
 import SignaturePad from "@/components/ui/signature-pad";
 import { 
@@ -58,6 +58,12 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const { toast } = useToast();
   const { customer } = useAuth();
+
+  // Fetch vehicles from database
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useQuery({
+    queryKey: ['/api/staff/vehicles'],
+    queryFn: () => apiRequest('/api/staff/vehicles'),
+  });
 
   const form = useForm<RentalFormData>({
     resolver: zodResolver(rentalFormSchema),
@@ -222,15 +228,15 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
 
   // Auto-update mileage info when vehicle changes
   const selectedVehicle = watchedValues.vehicle;
-  const mileageInfo = selectedVehicle ? getVehicleMileageInfo(selectedVehicle) : null;
+  const selectedVehicleData = vehicles.find(v => v.name === selectedVehicle);
   
   // Auto-populate mileage fields when vehicle changes
   useEffect(() => {
-    if (mileageInfo) {
-      form.setValue('mileageLimit', mileageInfo.limit);
-      form.setValue('extraMileageCharge', mileageInfo.charge);
+    if (selectedVehicleData) {
+      form.setValue('mileageLimit', `${selectedVehicleData.mileageLimit} KM`);
+      form.setValue('extraMileageCharge', 'RM 2.50'); // Default charge, could be made configurable
     }
-  }, [mileageInfo, form]);
+  }, [selectedVehicleData, form]);
 
   // Check vehicle availability when dates or vehicle change
   useEffect(() => {
@@ -324,19 +330,35 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                 <Label>Vehicle Selection</Label>
                 <Select onValueChange={(value) => form.setValue('vehicle', value)}>
                   <SelectTrigger className="input-glass">
-                    <SelectValue placeholder="Select a vehicle" />
+                    <SelectValue placeholder={vehiclesLoading ? "Loading vehicles..." : "Select a vehicle"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(vehicles).map(([category, vehicleList]) => (
-                      <div key={category}>
-                        <div className="px-2 py-1 text-sm font-semibold text-slate-600">{category}</div>
-                        {vehicleList.map((vehicle) => (
-                          <SelectItem key={vehicle} value={vehicle}>
-                            {vehicle}
-                          </SelectItem>
-                        ))}
-                      </div>
-                    ))}
+                    {vehiclesLoading ? (
+                      <div className="px-2 py-1 text-sm text-slate-500">Loading vehicles...</div>
+                    ) : (
+                      (() => {
+                        const vehiclesByCategory = vehicles.reduce((acc, vehicle) => {
+                          if (!acc[vehicle.category]) {
+                            acc[vehicle.category] = [];
+                          }
+                          if (vehicle.isActive) {
+                            acc[vehicle.category].push(vehicle);
+                          }
+                          return acc;
+                        }, {} as Record<string, any[]>);
+
+                        return Object.entries(vehiclesByCategory).map(([category, vehicleList]) => (
+                          <div key={category}>
+                            <div className="px-2 py-1 text-sm font-semibold text-slate-600">{category}</div>
+                            {vehicleList.map((vehicle) => (
+                              <SelectItem key={vehicle.id} value={vehicle.name}>
+                                {vehicle.name}
+                              </SelectItem>
+                            ))}
+                          </div>
+                        ));
+                      })()
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -347,7 +369,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                     <SelectValue placeholder="Select color" />
                   </SelectTrigger>
                   <SelectContent>
-                    {['White', 'Silver', 'Black', 'Blue', 'Red', 'Green', 'Maroon', 'Others'].map((color) => (
+                    {availableColors.map((color) => (
                       <SelectItem key={color} value={color}>
                         {color}
                       </SelectItem>
@@ -358,7 +380,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
               <div>
                 <Label>Mileage Limit (KM)</Label>
                 <Input
-                  value={mileageInfo?.limit || ''}
+                  value={selectedVehicleData ? `${selectedVehicleData.mileageLimit} KM` : ''}
                   readOnly
                   className="bg-slate-100"
                   placeholder="Auto-calculated"
@@ -367,7 +389,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
               <div>
                 <Label>Extra Mileage Charges (RM/km)</Label>
                 <Input
-                  value={mileageInfo?.charge || ''}
+                  value="RM 2.50"
                   readOnly
                   className="bg-slate-100"
                   placeholder="Auto-calculated"
@@ -390,7 +412,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                   className="fuel-gauge"
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-2">
-                  {['Empty', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8', 'Full'].map((level, index) => (
+                  {fuelLevels.map((level, index) => (
                     <span key={index}>{level}</span>
                   ))}
                 </div>
