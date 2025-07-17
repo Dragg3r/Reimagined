@@ -183,10 +183,12 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
   };
 
   const onSubmit = (data: RentalFormData) => {
+    console.log("=== FORM SUBMISSION STARTED ===");
     console.log("Form submission started with data:", data);
     console.log("Vehicle photos:", vehiclePhotos);
     console.log("Payment proof:", paymentProof);
     console.log("Signature data:", signatureData);
+    console.log("Current customer:", customer);
     
     // Create submission data with proper validation bypassing
     const submissionData = {
@@ -199,6 +201,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       signatureData: signatureData || ""
     };
     
+    console.log("Submitting data:", submissionData);
     createRentalMutation.mutate(submissionData);
   };
 
@@ -711,11 +714,25 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
               </Button>
               <Button
                 onClick={() => {
-                  console.log("Generate Agreement button clicked");
+                  console.log("=== GENERATE AGREEMENT BUTTON CLICKED ===");
                   console.log("Form state:", form.getValues());
                   console.log("Form errors:", form.formState.errors);
                   console.log("Is form valid:", form.formState.isValid);
-                  form.handleSubmit(onSubmit)();
+                  console.log("Signature data available:", !!signatureData);
+                  console.log("Customer data:", customer);
+                  
+                  const formData = form.getValues();
+                  console.log("Current form values:", formData);
+                  
+                  if (!signatureData) {
+                    console.log("No signature data, button should be disabled");
+                    return;
+                  }
+                  
+                  console.log("Calling form.handleSubmit...");
+                  form.handleSubmit(onSubmit, (errors) => {
+                    console.log("Form validation errors:", errors);
+                  })();
                 }}
                 disabled={!signatureData || createRentalMutation.isPending || generateAgreementMutation.isPending}
                 className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white min-w-[200px]"
