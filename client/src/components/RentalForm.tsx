@@ -255,12 +255,13 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       if (vehicle && startDate && endDate) {
         setCheckingAvailability(true);
         try {
-          const response = await apiRequest({
-            url: '/api/rentals/check-availability',
-            method: 'POST',
-            body: { vehicle, startDate, endDate }
-          });
-          setAvailabilityStatus(response);
+          const response = await apiRequest(
+            'POST',
+            '/api/rentals/check-availability',
+            { vehicle, startDate, endDate }
+          );
+          const data = await response.json();
+          setAvailabilityStatus(data);
         } catch (error) {
           console.error('Failed to check availability:', error);
         } finally {
@@ -592,26 +593,38 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
               <div>
                 <Label>Rental Per Day (RM)</Label>
                 <Input
-                  {...form.register('rentalPerDay')}
+                  {...form.register('rentalPerDay', { 
+                    required: "Rental per day is required",
+                    valueAsNumber: false 
+                  })}
                   type="number"
                   step="0.01"
                   min="0"
                   inputMode="decimal"
                   className="input-glass"
-                  placeholder="0.00"
+                  placeholder="Enter daily rental rate"
                 />
+                {form.formState.errors.rentalPerDay && (
+                  <p className="text-red-500 text-sm mt-1">{form.formState.errors.rentalPerDay.message}</p>
+                )}
               </div>
               <div>
                 <Label>Deposit (RM)</Label>
                 <Input
-                  {...form.register('deposit')}
+                  {...form.register('deposit', { 
+                    required: "Deposit is required",
+                    valueAsNumber: false 
+                  })}
                   type="number"
                   step="0.01"
                   min="0"
                   inputMode="decimal"
                   className="input-glass"
-                  placeholder="0.00"
+                  placeholder="Enter deposit amount"
                 />
+                {form.formState.errors.deposit && (
+                  <p className="text-red-500 text-sm mt-1">{form.formState.errors.deposit.message}</p>
+                )}
               </div>
               <div>
                 <Label>Rental Subtotal (RM)</Label>
