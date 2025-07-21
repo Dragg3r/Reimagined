@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { insertDeliverySchema, type Delivery } from "@shared/schema";
 import { Truck, Plus, Trash2, MapPin, Clock, DollarSign } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { z } from "zod";
 
@@ -132,12 +132,15 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
               Add Delivery
             </Button>
           </DialogTrigger>
-          <DialogContent className="glass max-w-md sm:max-w-lg fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
+          <DialogContent className="stable-dialog">
             <DialogHeader>
               <DialogTitle className="flex items-center">
                 <Truck className="w-5 h-5 mr-2" />
                 Add New Delivery
               </DialogTitle>
+              <DialogDescription className="text-slate-600 dark:text-slate-400">
+                Track vehicle delivery with KM and expense details
+              </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

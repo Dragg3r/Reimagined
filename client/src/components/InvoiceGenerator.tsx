@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { insertInvoiceSchema, type Invoice } from "@shared/schema";
 import { Receipt, Plus, Trash2, Calendar, Car, DollarSign } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { z } from "zod";
 
@@ -122,12 +122,15 @@ export default function InvoiceGenerator() {
               Generate Invoice
             </Button>
           </DialogTrigger>
-          <DialogContent className="glass max-w-md sm:max-w-lg fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
+          <DialogContent className="stable-dialog">
             <DialogHeader>
               <DialogTitle className="flex items-center">
                 <Receipt className="w-5 h-5 mr-2" />
                 Generate New Invoice
               </DialogTitle>
+              <DialogDescription className="text-slate-600 dark:text-slate-400">
+                Create a new invoice for Drive KL Executive Sdn Bhd
+              </DialogDescription>
             </DialogHeader>
 
             {/* Company Info Display */}

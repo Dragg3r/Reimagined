@@ -73,6 +73,13 @@
     @apply bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-white/30 dark:border-slate-600/30 text-slate-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-slate-700/90 font-medium rounded-xl px-6 py-3 transition-all duration-200;
   }
 
+  /* Stable Dialog for Forms */
+  .stable-dialog {
+    @apply fixed top-1/2 left-1/2 w-full max-w-md sm:max-w-lg max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-y-auto;
+    transform: translate(-50%, -50%) !important;
+    position: fixed !important;
+  }
+
   /* Animation Classes */
   .animate-fade-in {
     @apply animate-in fade-in-0 slide-in-from-bottom-4 duration-500;
