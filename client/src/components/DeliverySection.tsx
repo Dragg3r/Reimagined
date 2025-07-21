@@ -250,7 +250,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
 
       {/* Delivery List */}
       <div className="grid gap-4">
-        {!deliveries?.length ? (
+        {!Array.isArray(deliveries) || deliveries.length === 0 ? (
           <div className="glass rounded-xl p-8 text-center">
             <Truck className="w-12 h-12 mx-auto mb-4 text-slate-400" />
             <p className="text-slate-600 dark:text-slate-400">No delivery records yet</p>
@@ -259,7 +259,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
             </p>
           </div>
         ) : (
-          deliveries.map((delivery: Delivery) => (
+          Array.isArray(deliveries) && deliveries.map((delivery: Delivery) => (
             <Card key={delivery.id} className="glass">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">

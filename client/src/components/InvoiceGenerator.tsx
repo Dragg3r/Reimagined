@@ -44,6 +44,8 @@ export default function InvoiceGenerator() {
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
+  const invoiceList = Array.isArray(invoices) ? invoices : [];
+
   const createMutation = useMutation({
     mutationFn: async (data: InvoiceFormData) => {
       // Ensure totalAmount is sent as string
@@ -273,7 +275,7 @@ export default function InvoiceGenerator() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {invoices.map((invoice: Invoice) => (
+          {invoiceList.map((invoice: Invoice) => (
             <Card key={invoice.id} className="glass">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">

@@ -30,9 +30,9 @@ export default function TermsConditions({ onViewChange }: TermsConditionsProps) 
         title: "Terms Accepted",
         description: "You can now proceed with your rental booking.",
       });
-      // Navigate to booking form after accepting terms
+      // Navigate to rental form after accepting terms
       setTimeout(() => {
-        onViewChange('booking-form');
+        onViewChange('rental-form');
       }, 1000);
     },
     onError: (error: Error) => {

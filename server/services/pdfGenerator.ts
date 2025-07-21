@@ -287,39 +287,103 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
   // Generate invoice PDF (returns buffer for download)
   async generateInvoicePDF(invoice: any): Promise<Buffer> {
     return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ margin: 50 });
+      const doc = new PDFDocument({ margin: 50, size: 'A4' });
       const chunks: Buffer[] = [];
       
       doc.on('data', (chunk) => chunks.push(chunk));
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      // Header
-      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
-      doc.fontSize(16).font('Helvetica').text('INVOICE', { align: 'center' });
-      doc.moveDown();
+      // Add DKL logo if available
+      const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
+      if (fs.existsSync(logoPath)) {
+        try {
+          doc.image(logoPath, 50, 50, { width: 80, height: 80 });
+        } catch (error) {
+          console.error('Error adding logo:', error);
+        }
+      }
 
-      // Invoice details
-      doc.fontSize(12).font('Helvetica');
-      doc.text(`Invoice #: ${invoice.id}`);
-      doc.text(`Customer: ${invoice.customerName}`);
-      doc.text(`Date: ${new Date(invoice.invoiceDate).toLocaleDateString()}`);
-      doc.text(`Vehicle: ${invoice.vehicleRented}`);
-      doc.text(`Duration: ${invoice.totalDays} days`);
-      doc.text(`Total Amount: RM ${invoice.totalAmount}`);
-      doc.moveDown();
+      // Company Header
+      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 150, 70, { align: 'left' });
+      doc.fontSize(12).font('Helvetica').text('Premium Car Rental Services', 150, 95);
+      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@drivekl.com', 150, 110);
+      
+      // Invoice Title
+      doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
+      doc.fillColor('#000000');
+      
+      // Invoice details box
+      doc.rect(350, 100, 200, 80).stroke();
+      doc.fontSize(10).font('Helvetica-Bold').text('Invoice #:', 360, 110);
+      doc.font('Helvetica').text(`INV-${String(invoice.id).padStart(4, '0')}`, 420, 110);
+      
+      doc.font('Helvetica-Bold').text('Date:', 360, 125);
+      doc.font('Helvetica').text(new Date(invoice.invoiceDate).toLocaleDateString('en-GB'), 420, 125);
+      
+      doc.font('Helvetica-Bold').text('Due Date:', 360, 140);
+      doc.font('Helvetica').text(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB'), 420, 140);
+      
+      doc.font('Helvetica-Bold').text('Status:', 360, 155);
+      doc.font('Helvetica').fillColor('#059669').text('PENDING', 420, 155);
+      doc.fillColor('#000000');
 
-      // Company bank details
-      doc.fontSize(14).font('Helvetica-Bold').text('Payment Details:');
-      doc.fontSize(12).font('Helvetica');
-      doc.text('Bank: UOB Bank');
-      doc.text('Account Number: 7203015678');
-      doc.text('Account Name: Drive KL Executive Sdn Bhd');
-      doc.moveDown();
+      // Customer details
+      doc.fontSize(14).font('Helvetica-Bold').text('Bill To:', 50, 220);
+      doc.fontSize(12).font('Helvetica').text(invoice.customerName, 50, 240);
+      doc.text('Customer ID: #' + String(invoice.customerId || 'N/A'), 50, 255);
 
-      // Terms
-      doc.fontSize(10).font('Helvetica');
-      doc.text('Please transfer the payment to the above account and send the payment proof for verification.');
+      // Invoice items table
+      const tableTop = 300;
+      doc.fontSize(12).font('Helvetica-Bold');
+      
+      // Table header
+      doc.rect(50, tableTop, 500, 25).fillAndStroke('#f3f4f6', '#e5e7eb');
+      doc.fillColor('#374151').text('Description', 60, tableTop + 8);
+      doc.text('Vehicle', 200, tableTop + 8);
+      doc.text('Days', 350, tableTop + 8);
+      doc.text('Amount (RM)', 450, tableTop + 8);
+      
+      // Table content
+      doc.fillColor('#000000').font('Helvetica');
+      const itemY = tableTop + 35;
+      doc.rect(50, itemY, 500, 25).stroke();
+      doc.text('Car Rental Service', 60, itemY + 8);
+      doc.text(invoice.vehicleRented, 200, itemY + 8);
+      doc.text(invoice.totalDays.toString(), 350, itemY + 8);
+      doc.text(parseFloat(invoice.totalAmount).toFixed(2), 450, itemY + 8);
+
+      // Total section
+      const totalY = itemY + 50;
+      doc.fontSize(14).font('Helvetica-Bold');
+      doc.text('Total Amount:', 350, totalY);
+      doc.fontSize(16).fillColor('#2563eb').text(`RM ${parseFloat(invoice.totalAmount).toFixed(2)}`, 450, totalY);
+      doc.fillColor('#000000');
+
+      // Payment details section
+      const paymentY = totalY + 60;
+      doc.fontSize(16).font('Helvetica-Bold').fillColor('#1f2937').text('Payment Information', 50, paymentY);
+      doc.fillColor('#000000');
+      
+      doc.rect(50, paymentY + 20, 500, 120).fillAndStroke('#f9fafb', '#e5e7eb');
+      
+      doc.fontSize(12).font('Helvetica-Bold').text('Bank Details:', 60, paymentY + 35);
+      doc.font('Helvetica');
+      doc.text('Bank Name: United Overseas Bank (UOB)', 60, paymentY + 55);
+      doc.text('Account Number: 7203015678', 60, paymentY + 70);
+      doc.text('Account Name: Drive KL Executive Sdn Bhd', 60, paymentY + 85);
+      doc.text('Currency: Malaysian Ringgit (MYR)', 60, paymentY + 100);
+      
+      doc.fontSize(10).font('Helvetica-Bold').fillColor('#dc2626');
+      doc.text('Important: Please include your invoice number (INV-' + String(invoice.id).padStart(4, '0') + ') in payment reference.', 60, paymentY + 120);
+      doc.fillColor('#000000');
+
+      // Footer
+      const footerY = doc.page.height - 100;
+      doc.fontSize(10).font('Helvetica').fillColor('#6b7280');
+      doc.text('Thank you for choosing Drive KL Executive!', 50, footerY);
+      doc.text('For enquiries, contact us at +60 17-382 8678 or info@drivekl.com', 50, footerY + 15);
+      doc.text('This is a computer-generated invoice. No signature required.', 50, footerY + 30);
 
       doc.end();
     });
