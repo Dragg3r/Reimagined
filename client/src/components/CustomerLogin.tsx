@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { LogIn, ArrowLeft, Mail, Key } from "lucide-react";
+import { LogIn, ArrowLeft, Mail } from "lucide-react";
 import { z } from "zod";
 
 type LoginData = z.infer<typeof loginSchema>;
@@ -37,12 +37,8 @@ export default function CustomerLogin({ onViewChange }: CustomerLoginProps) {
         description: "Welcome back to Drive KL Executive!",
       });
       
-      // Check if customer has accepted terms
-      if (!customer.hasAcceptedTerms) {
-        onViewChange('terms-conditions');
-      } else {
-        onViewChange('rental-form');
-      }
+      // Always show terms for every booking
+      onViewChange('terms-conditions');
     },
     onError: (error: Error) => {
       toast({
@@ -58,69 +54,55 @@ export default function CustomerLogin({ onViewChange }: CustomerLoginProps) {
   };
 
   return (
-    <div className="max-w-md mx-auto animate-fade-in">
-      <div className="glass rounded-2xl p-8">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-            <LogIn className="text-white" size={24} />
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center p-4">
+      <div className="w-full max-w-md animate-fade-in">
+        <div className="glass rounded-2xl p-6 sm:p-8">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+              <LogIn className="text-white" size={24} />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Welcome Back</h2>
+            <p className="text-slate-600 dark:text-slate-400">Drive KL Executive • Email Access</p>
           </div>
-          <h2 className="text-2xl font-bold text-slate-800">Welcome back to Drive KL</h2>
-          <p className="text-slate-600">Sign in to your account</p>
+
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-2">
+              <Label className="flex items-center text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <Mail className="mr-2" size={16} />
+                Email Address
+              </Label>
+              <Input
+                {...form.register('email')}
+                type="email"
+                placeholder="your.email@example.com"
+                className="glass-input w-full"
+              />
+              {form.formState.errors.email && (
+                <p className="text-red-500 text-xs mt-1">{form.formState.errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="flex space-x-4">
+              <Button
+                type="button"
+                onClick={() => onViewChange('role-selection')}
+                variant="outline"
+                className="flex-1"
+              >
+                <ArrowLeft className="mr-2" size={16} />
+                Back
+              </Button>
+              <Button
+                type="submit"
+                disabled={loginMutation.isPending}
+                className="flex-1 btn-gradient"
+              >
+                <LogIn className="mr-2" size={16} />
+                {loginMutation.isPending ? 'Signing In...' : 'Sign In'}
+              </Button>
+            </div>
+          </form>
         </div>
-
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div>
-            <Label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
-              <Mail className="mr-2" size={16} />
-              Email Address
-            </Label>
-            <Input
-              {...form.register('email')}
-              type="email"
-              className="input-glass"
-              placeholder="Enter your email"
-            />
-            {form.formState.errors.email && (
-              <p className="text-red-500 text-xs mt-1">{form.formState.errors.email.message}</p>
-            )}
-          </div>
-
-          <div>
-            <Label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
-              <Key className="mr-2" size={16} />
-              IC / Passport Number
-            </Label>
-            <Input
-              {...form.register('password')}
-              type="password"
-              className="input-glass"
-              placeholder="Enter your IC/Passport number"
-            />
-            {form.formState.errors.password && (
-              <p className="text-red-500 text-xs mt-1">{form.formState.errors.password.message}</p>
-            )}
-          </div>
-
-          <div className="flex space-x-4">
-            <Button
-              type="button"
-              onClick={() => onViewChange('role-selection')}
-              variant="outline"
-              className="flex-1"
-            >
-              <ArrowLeft className="mr-2" size={16} />
-              Back
-            </Button>
-            <Button
-              type="submit"
-              disabled={loginMutation.isPending}
-              className="flex-1 btn-gradient"
-            >
-              <LogIn className="mr-2" size={16} />
-              {loginMutation.isPending ? 'Signing In...' : 'Sign In'}
-            </Button>
-          </div>
-        </form>
       </div>
     </div>
   );

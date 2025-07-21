@@ -1,16 +1,13 @@
-import { customers, rentals, staff, vehicles, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle } from "@shared/schema";
+import { customers, rentals, staff, vehicles, deliveries, invoices, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
-import bcrypt from "bcrypt";
 
 export interface IStorage {
   // Customer methods
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   getCustomerByEmail(email: string): Promise<Customer | undefined>;
   getCustomerById(id: number): Promise<Customer | undefined>;
-  updateCustomerTermsAcceptance(id: number): Promise<void>;
   updateCustomerStatus(id: number, status: string): Promise<void>;
-  updateCustomerPassword(id: number, hashedPassword: string): Promise<void>;
   updateCustomer(id: number, updates: Partial<InsertCustomer>): Promise<Customer>;
   deleteCustomer(id: number): Promise<void>;
   getAllCustomers(): Promise<Customer[]>;
@@ -22,6 +19,7 @@ export interface IStorage {
   getRentalsByCustomer(customerId: number): Promise<Rental[]>;
   getAllRentals(): Promise<Rental[]>;
   deleteRental(id: number): Promise<void>;
+  getRentalsPDF(filter?: string): Promise<{ rentals: Rental[], buffer?: Buffer }>;
   
   // Vehicle scheduling methods
   checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean>;
@@ -39,9 +37,16 @@ export interface IStorage {
   updateVehicle(id: number, updates: Partial<InsertVehicle>): Promise<Vehicle>;
   deleteVehicle(id: number): Promise<void>;
 
-  // Auth helpers
-  hashPassword(password: string): Promise<string>;
-  comparePassword(password: string, hash: string): Promise<boolean>;
+  // Delivery methods
+  createDelivery(delivery: InsertDelivery): Promise<Delivery>;
+  getAllDeliveries(): Promise<Delivery[]>;
+  getDeliveriesByStaff(staffId: number): Promise<Delivery[]>;
+  deleteDelivery(id: number): Promise<void>;
+
+  // Invoice methods
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+  getAllInvoices(): Promise<Invoice[]>;
+  deleteInvoice(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -69,24 +74,10 @@ export class DatabaseStorage implements IStorage {
     return customer || undefined;
   }
 
-  async updateCustomerTermsAcceptance(id: number): Promise<void> {
-    await db
-      .update(customers)
-      .set({ hasAcceptedTerms: true })
-      .where(eq(customers.id, id));
-  }
-
   async updateCustomerStatus(id: number, status: string): Promise<void> {
     await db
       .update(customers)
       .set({ status })
-      .where(eq(customers.id, id));
-  }
-
-  async updateCustomerPassword(id: number, hashedPassword: string): Promise<void> {
-    await db
-      .update(customers)
-      .set({ hashedPassword })
       .where(eq(customers.id, id));
   }
 
@@ -147,13 +138,7 @@ export class DatabaseStorage implements IStorage {
     return staffMember || undefined;
   }
 
-  async hashPassword(password: string): Promise<string> {
-    return await bcrypt.hash(password, 12);
-  }
 
-  async comparePassword(password: string, hash: string): Promise<boolean> {
-    return await bcrypt.compare(password, hash);
-  }
 
   async checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean> {
     let conditions = and(
@@ -290,11 +275,6 @@ export class DatabaseStorage implements IStorage {
     return rentalBookings;
   }
 
-  async getStaffByUsername(username: string): Promise<Staff | undefined> {
-    const [staffMember] = await db.select().from(staff).where(eq(staff.username, username));
-    return staffMember || undefined;
-  }
-
   // Vehicle methods
   async createVehicle(insertVehicle: InsertVehicle): Promise<Vehicle> {
     const [vehicle] = await db.insert(vehicles).values(insertVehicle).returning();
@@ -322,12 +302,66 @@ export class DatabaseStorage implements IStorage {
     await db.delete(vehicles).where(eq(vehicles.id, id));
   }
 
-  async hashPassword(password: string): Promise<string> {
-    return bcrypt.hash(password, 12);
+  // Delivery methods
+  async createDelivery(insertDelivery: InsertDelivery): Promise<Delivery> {
+    const [delivery] = await db.insert(deliveries).values(insertDelivery).returning();
+    return delivery;
   }
 
-  async comparePassword(password: string, hash: string): Promise<boolean> {
-    return bcrypt.compare(password, hash);
+  async getAllDeliveries(): Promise<Delivery[]> {
+    return await db.select().from(deliveries).orderBy(desc(deliveries.createdAt));
+  }
+
+  async getDeliveriesByStaff(staffId: number): Promise<Delivery[]> {
+    return await db.select().from(deliveries)
+      .where(eq(deliveries.staffId, staffId))
+      .orderBy(desc(deliveries.createdAt));
+  }
+
+  async deleteDelivery(id: number): Promise<void> {
+    await db.delete(deliveries).where(eq(deliveries.id, id));
+  }
+
+  // Invoice methods
+  async createInvoice(insertInvoice: InsertInvoice): Promise<Invoice> {
+    const [invoice] = await db.insert(invoices).values(insertInvoice).returning();
+    return invoice;
+  }
+
+  async getAllInvoices(): Promise<Invoice[]> {
+    return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+  }
+
+  async deleteInvoice(id: number): Promise<void> {
+    await db.delete(invoices).where(eq(invoices.id, id));
+  }
+
+  async getRentalsPDF(filter?: string): Promise<{ rentals: Rental[], buffer?: Buffer }> {
+    let conditions: any = ne(rentals.status, 'cancelled');
+    
+    if (filter && filter !== 'ALL') {
+      const now = new Date();
+      let dateThreshold: Date;
+      
+      switch (filter) {
+        case '3days':
+          dateThreshold = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+          break;
+        case '7days':
+          dateThreshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case '30days':
+          dateThreshold = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          break;
+        default:
+          dateThreshold = new Date(0); // All time
+      }
+      
+      conditions = and(conditions, gte(rentals.createdAt, dateThreshold));
+    }
+
+    const rentalsList = await db.select().from(rentals).where(conditions).orderBy(desc(rentals.createdAt));
+    return { rentals: rentalsList };
   }
 }
 

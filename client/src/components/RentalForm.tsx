@@ -50,7 +50,8 @@ interface RentalFormProps {
 }
 
 export default function RentalForm({ onViewChange, onComplete }: RentalFormProps) {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0); // Start with step 0 for Terms & Conditions
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [vehiclePhotos, setVehiclePhotos] = useState<File[]>([]);
   const [paymentProof, setPaymentProof] = useState<File | null>(null);
   const [signatureData, setSignatureData] = useState<string>('');

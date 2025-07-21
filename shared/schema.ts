@@ -6,7 +6,6 @@ export const customers = pgTable("customers", {
   id: serial("id").primaryKey(),
   fullName: text("full_name").notNull(),
   email: text("email").notNull().unique(),
-  hashedPassword: text("hashed_password").notNull(), // IC/Passport hashed
   phone: text("phone").notNull(),
   address: text("address").notNull(),
   icPassportNumber: text("ic_passport_number"),
@@ -14,7 +13,6 @@ export const customers = pgTable("customers", {
   utilityBillUrl: text("utility_bill_url"),
   socialMediaHandle: text("social_media_handle"), // Instagram username or Facebook ID
   status: text("status").notNull().default("active"), // active, blacklisted
-  hasAcceptedTerms: boolean("has_accepted_terms").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -59,10 +57,31 @@ export const vehicles = pgTable("vehicles", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const deliveries = pgTable("deliveries", {
+  id: serial("id").primaryKey(),
+  staffId: integer("staff_id").references(() => staff.id).notNull(),
+  staffName: text("staff_name").notNull(),
+  vehicleDelivered: text("vehicle_delivered").notNull(),
+  deliveryTime: timestamp("delivery_time").notNull(),
+  fromLocation: text("from_location").notNull(),
+  toLocation: text("to_location").notNull(),
+  totalKm: decimal("total_km", { precision: 10, scale: 2 }).notNull(),
+  miscExpense: decimal("misc_expense", { precision: 10, scale: 2 }).notNull().default("0"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const invoices = pgTable("invoices", {
+  id: serial("id").primaryKey(),
+  invoiceDate: timestamp("invoice_date").notNull(),
+  vehicleRented: text("vehicle_rented").notNull(),
+  totalDays: integer("total_days").notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
   createdAt: true,
-  hasAcceptedTerms: true,
   status: true,
 }).partial({
   utilityBillUrl: true,
@@ -76,9 +95,18 @@ export const insertRentalSchema = createInsertSchema(rentals).omit({
   agreementPdfUrl: true,
 });
 
+export const insertDeliverySchema = createInsertSchema(deliveries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertInvoiceSchema = createInsertSchema(invoices).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
 });
 
 export const staffLoginSchema = z.object({
@@ -99,3 +127,7 @@ export type InsertRental = z.infer<typeof insertRentalSchema>;
 export type Staff = typeof staff.$inferSelect;
 export type Vehicle = typeof vehicles.$inferSelect;
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
+export type Delivery = typeof deliveries.$inferSelect;
+export type InsertDelivery = z.infer<typeof insertDeliverySchema>;
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;

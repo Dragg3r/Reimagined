@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCustomerSchema, loginSchema, staffLoginSchema, insertRentalSchema } from "@shared/schema";
+import { insertCustomerSchema, loginSchema, staffLoginSchema, insertRentalSchema, insertDeliverySchema, insertInvoiceSchema } from "@shared/schema";
 import { imageProcessor } from "./services/imageProcessor";
 import { pdfGenerator } from "./services/pdfGenerator";
 import { emailService } from "./services/emailService";
@@ -195,10 +195,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Files:", req.files);
       
       // Validate only the required fields from the request body
-      const { fullName, email, hashedPassword, phone, address, icPassportNumber, socialMediaHandle } = req.body;
+      const { fullName, email, phone, address, icPassportNumber, socialMediaHandle } = req.body;
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
-      console.log("Extracted fields:", { fullName, email, hashedPassword, phone, address, icPassportNumber, socialMediaHandle });
+      console.log("Extracted fields:", { fullName, email, phone, address, icPassportNumber, socialMediaHandle });
       console.log("Files check:", { icPassport: files?.icPassport, utilityBill: files?.utilityBill });
       
       if (!files?.icPassport?.[0]) {
@@ -210,7 +210,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Validate required fields
-      if (!fullName || !email || !hashedPassword || !phone || !address) {
+      if (!fullName || !email || !phone || !address) {
         return res.status(400).json({ message: "All required fields must be provided" });
       }
 
@@ -248,15 +248,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("Utility bill image processed successfully:", utilityBillUrl);
 
-      // Hash the IC/Passport number (password)
-      console.log("Hashing password...");
-      const hashedPasswordValue = await storage.hashPassword(hashedPassword);
-
       console.log("Creating customer in database...");
       const newCustomer = await storage.createCustomer({
         fullName,
         email,
-        hashedPassword: hashedPasswordValue,
         phone,
         address,
         icPassportNumber: icPassportNumber || null,
@@ -266,10 +261,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       console.log("Customer created successfully:", newCustomer.id);
-      
-      // Remove sensitive data from response
-      const { hashedPassword: _password, ...safeCustomer } = newCustomer;
-      res.json(safeCustomer);
+      res.json(newCustomer);
     } catch (error) {
       console.error("Registration error:", error);
       console.error("Error stack:", error instanceof Error ? error.stack : "No stack trace");
@@ -280,24 +272,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Customer Login
   app.post("/api/customers/login", async (req, res) => {
     try {
-      const { email, password } = loginSchema.parse(req.body);
+      const { email } = loginSchema.parse(req.body);
       
       const customer = await storage.getCustomerByEmail(email);
       if (!customer) {
-        return res.status(401).json({ message: "Invalid credentials" });
+        return res.status(401).json({ message: "Customer not found with this email address" });
       }
 
       if (customer.status === "blacklisted") {
         return res.status(403).json({ message: "Account has been suspended" });
       }
 
-      const isValidPassword = await storage.comparePassword(password, customer.hashedPassword);
-      if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      const { hashedPassword: _, ...safeCustomer } = customer;
-      res.json(safeCustomer);
+      res.json(customer);
     } catch (error) {
       console.error("Login error:", error);
       res.status(400).json({ message: "Login failed", error: error.message });
@@ -747,6 +733,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get schedule error:", error);
       res.status(500).json({ message: "Failed to get vehicle schedule", error: error.message });
+    }
+  });
+
+  // Delivery endpoints
+  app.post("/api/staff/deliveries", async (req, res) => {
+    try {
+      const deliveryData = insertDeliverySchema.parse(req.body);
+      const delivery = await storage.createDelivery(deliveryData);
+      res.json(delivery);
+    } catch (error) {
+      console.error("Create delivery error:", error);
+      res.status(400).json({ message: "Failed to create delivery", error: error.message });
+    }
+  });
+
+  app.get("/api/staff/deliveries", async (req, res) => {
+    try {
+      const deliveries = await storage.getAllDeliveries();
+      res.json(deliveries);
+    } catch (error) {
+      console.error("Get deliveries error:", error);
+      res.status(500).json({ message: "Failed to get deliveries", error: error.message });
+    }
+  });
+
+  app.delete("/api/staff/deliveries/:id", async (req, res) => {
+    try {
+      const deliveryId = parseInt(req.params.id);
+      await storage.deleteDelivery(deliveryId);
+      res.json({ message: "Delivery deleted successfully" });
+    } catch (error) {
+      console.error("Delete delivery error:", error);
+      res.status(500).json({ message: "Failed to delete delivery", error: error.message });
+    }
+  });
+
+  // Invoice endpoints
+  app.post("/api/staff/invoices", async (req, res) => {
+    try {
+      const invoiceData = insertInvoiceSchema.parse(req.body);
+      const invoice = await storage.createInvoice(invoiceData);
+      res.json(invoice);
+    } catch (error) {
+      console.error("Create invoice error:", error);
+      res.status(400).json({ message: "Failed to create invoice", error: error.message });
+    }
+  });
+
+  app.get("/api/staff/invoices", async (req, res) => {
+    try {
+      const invoices = await storage.getAllInvoices();
+      res.json(invoices);
+    } catch (error) {
+      console.error("Get invoices error:", error);
+      res.status(500).json({ message: "Failed to get invoices", error: error.message });
+    }
+  });
+
+  app.delete("/api/staff/invoices/:id", async (req, res) => {
+    try {
+      const invoiceId = parseInt(req.params.id);
+      await storage.deleteInvoice(invoiceId);
+      res.json({ message: "Invoice deleted successfully" });
+    } catch (error) {
+      console.error("Delete invoice error:", error);
+      res.status(500).json({ message: "Failed to delete invoice", error: error.message });
+    }
+  });
+
+  // Download Rentals PDF endpoint
+  app.get("/api/staff/rentals/download", async (req, res) => {
+    try {
+      const filter = req.query.filter as string;
+      const result = await storage.getRentalsPDF(filter);
+      
+      // TODO: Generate actual PDF with the rental data
+      // For now, return the rental data
+      res.json({
+        message: `Downloaded ${result.rentals.length} rental(s)`,
+        count: result.rentals.length,
+        rentals: result.rentals
+      });
+    } catch (error) {
+      console.error("Download rentals PDF error:", error);
+      res.status(500).json({ message: "Failed to download rentals PDF", error: error.message });
     }
   });
 

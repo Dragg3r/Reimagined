@@ -13,7 +13,6 @@ import { z } from "zod";
 const registrationSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email("Please enter a valid email"),
-  hashedPassword: z.string().min(6, "Password must be at least 6 characters"),
   phone: z.string().min(10, "Please enter a valid phone number"),
   address: z.string().min(10, "Please enter your complete address"),
   icPassportNumber: z.string().min(1, "IC/Passport number is required"),
@@ -36,7 +35,6 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
     defaultValues: {
       fullName: "",
       email: "",
-      hashedPassword: "",
       phone: "",
       address: "",
       icPassportNumber: "",
@@ -50,7 +48,6 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
       const formData = new FormData();
       formData.append('fullName', data.fullName);
       formData.append('email', data.email);
-      formData.append('hashedPassword', data.hashedPassword);
       formData.append('phone', data.phone);
       formData.append('address', data.address);
       formData.append('icPassportNumber', data.icPassportNumber);
