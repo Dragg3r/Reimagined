@@ -240,6 +240,94 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       align: 'justify'
     });
   }
+
+  // Generate invoice PDF
+  async generateInvoice(invoice: any): Promise<string> {
+    const filename = `invoice-${invoice.id}-${new Date().toISOString().split('T')[0]}.pdf`;
+    const filePath = path.join(this.backupsDir, filename);
+
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 50 });
+      const stream = fs.createWriteStream(filePath);
+      
+      stream.on('error', reject);
+      stream.on('finish', () => {
+        if (fs.existsSync(filePath) && fs.statSync(filePath).size > 0) {
+          resolve(`/backups/${filename}`);
+        } else {
+          reject(new Error('Invoice PDF generation failed'));
+        }
+      });
+      
+      doc.pipe(stream);
+
+      // Header
+      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+      doc.fontSize(16).font('Helvetica').text('INVOICE', { align: 'center' });
+      doc.moveDown();
+
+      // Invoice details
+      doc.fontSize(12).font('Helvetica');
+      doc.text(`Invoice #: ${invoice.id}`);
+      doc.text(`Customer: ${invoice.customerName}`);
+      doc.text(`Date: ${new Date(invoice.invoiceDate).toLocaleDateString()}`);
+      doc.text(`Vehicle: ${invoice.vehicleRented}`);
+      doc.text(`Duration: ${invoice.totalDays} days`);
+      doc.text(`Total Amount: RM ${invoice.totalAmount}`);
+      doc.moveDown();
+
+      // Company bank details
+      doc.text('Payment Details:');
+      doc.text('UOB Bank - Account: 7203015678');
+
+      doc.end();
+    });
+  }
+
+  // Generate rental report PDF
+  async generateRentalReportPDF(rentals: any[], filter?: string): Promise<Buffer> {
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 50 });
+      const chunks: Buffer[] = [];
+      
+      doc.on('data', (chunk) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+
+      // Header
+      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+      doc.fontSize(16).font('Helvetica').text('RENTAL AGREEMENTS REPORT', { align: 'center' });
+      doc.moveDown();
+
+      // Filter info
+      if (filter && filter !== 'ALL') {
+        doc.fontSize(12).text(`Filter: ${filter.replace(/(\d+)/, '$1 ')}`);
+      }
+      doc.text(`Generated: ${new Date().toLocaleDateString()}`);
+      doc.text(`Total Rentals: ${rentals.length}`);
+      doc.moveDown();
+
+      // Rentals list
+      rentals.forEach((rental, index) => {
+        if (index > 0) doc.moveDown();
+        
+        doc.fontSize(12).font('Helvetica-Bold').text(`Rental #${rental.id}`);
+        doc.font('Helvetica');
+        doc.text(`Customer ID: ${rental.customerId}`);
+        doc.text(`Vehicle: ${rental.vehicle}`);
+        doc.text(`Start: ${new Date(rental.startDate).toLocaleDateString()}`);
+        doc.text(`End: ${new Date(rental.endDate).toLocaleDateString()}`);
+        doc.text(`Total: RM ${rental.totalPrice}`);
+        doc.text(`Status: ${rental.status}`);
+        
+        if (index < rentals.length - 1) {
+          doc.text('─'.repeat(50));
+        }
+      });
+
+      doc.end();
+    });
+  }
 }
 
 export const pdfGenerator = new PDFGenerator();

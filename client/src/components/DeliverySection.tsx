@@ -13,8 +13,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { z } from "zod";
 
-const deliveryFormSchema = insertDeliverySchema.extend({
+const deliveryFormSchema = z.object({
+  staffId: z.number(),
+  staffName: z.string(),
+  vehicleDelivered: z.string().min(1, "Vehicle is required"),
   deliveryTime: z.string().min(1, "Delivery time is required"),
+  fromLocation: z.string().min(1, "From location is required"),
+  toLocation: z.string().min(1, "To location is required"),
+  totalKm: z.string().min(1, "Total KM is required"),
+  miscExpense: z.string().min(1, "Misc expense is required"),
 });
 
 type DeliveryFormData = z.infer<typeof deliveryFormSchema>;
@@ -43,7 +50,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
     },
   });
 
-  const { data: deliveries, isLoading } = useQuery({
+  const { data: deliveries = [], isLoading } = useQuery({
     queryKey: ['/api/staff/deliveries'],
     queryFn: getQueryFn({ on401: "throw" }),
   });
@@ -53,8 +60,8 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
       const deliveryData = {
         ...data,
         deliveryTime: new Date(data.deliveryTime),
-        totalKm: data.totalKm,
-        miscExpense: data.miscExpense,
+        totalKm: parseFloat(data.totalKm),
+        miscExpense: parseFloat(data.miscExpense),
       };
       return apiRequest('POST', '/api/staff/deliveries', deliveryData);
     },

@@ -72,6 +72,7 @@ export const deliveries = pgTable("deliveries", {
 
 export const invoices = pgTable("invoices", {
   id: serial("id").primaryKey(),
+  customerName: text("customer_name").notNull(),
   invoiceDate: timestamp("invoice_date").notNull(),
   vehicleRented: text("vehicle_rented").notNull(),
   totalDays: integer("total_days").notNull(),

@@ -739,12 +739,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delivery endpoints
   app.post("/api/staff/deliveries", async (req, res) => {
     try {
-      const deliveryData = insertDeliverySchema.parse(req.body);
-      const delivery = await storage.createDelivery(deliveryData);
+      // Convert the deliveryTime string to Date object and ensure numeric values
+      const deliveryData = {
+        ...req.body,
+        deliveryTime: new Date(req.body.deliveryTime),
+        totalKm: parseFloat(req.body.totalKm),
+        miscExpense: parseFloat(req.body.miscExpense)
+      };
+      
+      const validatedData = insertDeliverySchema.parse(deliveryData);
+      const delivery = await storage.createDelivery(validatedData);
       res.json(delivery);
     } catch (error) {
       console.error("Create delivery error:", error);
-      res.status(400).json({ message: "Failed to create delivery", error: error.message });
+      res.status(400).json({ message: "Failed to create delivery", error: (error as Error).message });
     }
   });
 
@@ -754,7 +762,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(deliveries);
     } catch (error) {
       console.error("Get deliveries error:", error);
-      res.status(500).json({ message: "Failed to get deliveries", error: error.message });
+      res.status(500).json({ message: "Failed to get deliveries", error: (error as Error).message });
     }
   });
 
@@ -765,19 +773,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Delivery deleted successfully" });
     } catch (error) {
       console.error("Delete delivery error:", error);
-      res.status(500).json({ message: "Failed to delete delivery", error: error.message });
+      res.status(500).json({ message: "Failed to delete delivery", error: (error as Error).message });
     }
   });
 
   // Invoice endpoints
   app.post("/api/staff/invoices", async (req, res) => {
     try {
-      const invoiceData = insertInvoiceSchema.parse(req.body);
-      const invoice = await storage.createInvoice(invoiceData);
+      // Convert the invoiceDate string to Date object
+      const invoiceData = {
+        ...req.body,
+        invoiceDate: new Date(req.body.invoiceDate),
+        totalAmount: parseFloat(req.body.totalAmount)
+      };
+      
+      const validatedData = insertInvoiceSchema.parse(invoiceData);
+      const invoice = await storage.createInvoice(validatedData);
+      
+      // Generate PDF invoice
+      try {
+        const pdfPath = await pdfGenerator.generateInvoice(invoice);
+        console.log("Invoice PDF generated:", pdfPath);
+      } catch (pdfError) {
+        console.error("PDF generation error:", pdfError);
+        // Continue without failing the invoice creation
+      }
+      
       res.json(invoice);
     } catch (error) {
       console.error("Create invoice error:", error);
-      res.status(400).json({ message: "Failed to create invoice", error: error.message });
+      res.status(400).json({ message: "Failed to create invoice", error: (error as Error).message });
     }
   });
 
@@ -808,16 +833,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filter = req.query.filter as string;
       const result = await storage.getRentalsPDF(filter);
       
-      // TODO: Generate actual PDF with the rental data
-      // For now, return the rental data
-      res.json({
-        message: `Downloaded ${result.rentals.length} rental(s)`,
-        count: result.rentals.length,
-        rentals: result.rentals
-      });
+      // Generate actual PDF with the rental data
+      const pdfBuffer = await pdfGenerator.generateRentalReportPDF(result.rentals, filter);
+      
+      // Set headers for PDF download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="rental-report-${new Date().toISOString().split('T')[0]}.pdf"`);
+      res.setHeader('Content-Length', pdfBuffer.length);
+      
+      // Send the PDF buffer
+      res.send(pdfBuffer);
     } catch (error) {
       console.error("Download rentals PDF error:", error);
-      res.status(500).json({ message: "Failed to download rentals PDF", error: error.message });
+      res.status(500).json({ message: "Failed to download rentals PDF", error: (error as Error).message });
     }
   });
 

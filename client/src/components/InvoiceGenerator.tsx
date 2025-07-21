@@ -7,46 +7,46 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { insertInvoiceSchema, type Invoice } from "@shared/schema";
+import { type Invoice } from "@shared/schema";
 import { Receipt, Plus, Trash2, Calendar, Car, DollarSign } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { z } from "zod";
 
-const invoiceFormSchema = insertInvoiceSchema.extend({
+const invoiceFormSchema = z.object({
+  customerName: z.string().min(1, "Customer name is required"),
   invoiceDate: z.string().min(1, "Invoice date is required"),
+  vehicleRented: z.string().min(1, "Vehicle rented is required"),
+  totalDays: z.number().min(1, "Total days must be at least 1"),
+  totalAmount: z.number().min(0, "Total amount must be greater than 0"),
 });
 
 type InvoiceFormData = z.infer<typeof invoiceFormSchema>;
 
 export default function InvoiceGenerator() {
-  const [showAddForm, setShowAddForm] = useState(false);
   const { toast } = useToast();
+  const [showAddForm, setShowAddForm] = useState(false);
   const queryClient = useQueryClient();
 
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
+      customerName: "",
       invoiceDate: new Date().toISOString().split('T')[0],
       vehicleRented: "",
       totalDays: 1,
-      totalAmount: "0",
+      totalAmount: 0,
     },
   });
 
-  const { data: invoices, isLoading } = useQuery({
+  const { data: invoices = [], isLoading } = useQuery({
     queryKey: ['/api/staff/invoices'],
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
   const createMutation = useMutation({
     mutationFn: async (data: InvoiceFormData) => {
-      const invoiceData = {
-        ...data,
-        invoiceDate: new Date(data.invoiceDate),
-        totalAmount: data.totalAmount,
-      };
-      return apiRequest('POST', '/api/staff/invoices', invoiceData);
+      return apiRequest('POST', '/api/staff/invoices', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/invoices'] });
@@ -142,6 +142,17 @@ export default function InvoiceGenerator() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-4">
                 <div>
+                  <Label htmlFor="customerName" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Customer Name
+                  </Label>
+                  <Input
+                    {...form.register("customerName")}
+                    placeholder="Enter customer name"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
                   <Label htmlFor="invoiceDate" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                     Invoice Date
                   </Label>
@@ -180,7 +191,7 @@ export default function InvoiceGenerator() {
                     Total Amount (RM)
                   </Label>
                   <Input
-                    {...form.register("totalAmount")}
+                    {...form.register("totalAmount", { valueAsNumber: true })}
                     type="number"
                     step="0.01"
                     placeholder="0.00"
@@ -211,82 +222,80 @@ export default function InvoiceGenerator() {
         </Dialog>
       </div>
 
-      {/* Invoice List */}
-      <div className="grid gap-4">
-        {!invoices?.length ? (
-          <div className="glass rounded-xl p-8 text-center">
-            <Receipt className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-            <p className="text-slate-600 dark:text-slate-400">No invoices generated yet</p>
-            <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">
-              Generate your first invoice to get started
-            </p>
-          </div>
-        ) : (
-          invoices.map((invoice: Invoice) => (
+      {/* Invoices List */}
+      {invoices.length === 0 ? (
+        <Card className="glass">
+          <CardContent className="p-8 text-center">
+            <Receipt className="w-16 h-16 mx-auto mb-4 text-slate-400" />
+            <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">No Invoices Generated</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-4">Generate your first invoice to get started</p>
+            <Button 
+              onClick={() => setShowAddForm(true)}
+              className="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Generate First Invoice
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4">
+          {invoices.map((invoice: Invoice) => (
             <Card key={invoice.id} className="glass">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg flex items-center">
+                  <CardTitle className="flex items-center text-lg">
                     <Receipt className="w-5 h-5 mr-2 text-purple-600" />
-                    Invoice #{invoice.id.toString().padStart(4, '0')}
+                    Invoice #{invoice.id}
                   </CardTitle>
-                  <div className="flex items-center space-x-2">
-                    <div className="text-right">
-                      <p className="font-bold text-lg text-green-600">
-                        RM {parseFloat(invoice.totalAmount).toFixed(2)}
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                      onClick={() => deleteMutation.mutate(invoice.id)}
-                      disabled={deleteMutation.isPending}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    onClick={() => deleteMutation.mutate(invoice.id)}
+                    variant="outline"
+                    size="sm"
+                    className="text-red-600 hover:text-red-700"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </div>
               </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                  <div className="flex items-center">
-                    <Calendar className="w-4 h-4 mr-2 text-blue-500" />
+              <CardContent>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-slate-600 dark:text-slate-400">Date</p>
-                      <p className="font-medium">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Date</p>
+                      <p className="font-medium text-slate-800 dark:text-slate-100">
                         {new Date(invoice.invoiceDate).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center">
-                    <Car className="w-4 h-4 mr-2 text-orange-500" />
+                  <div className="flex items-center space-x-2">
+                    <Car className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-slate-600 dark:text-slate-400">Vehicle</p>
-                      <p className="font-medium">{invoice.vehicleRented}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Vehicle</p>
+                      <p className="font-medium text-slate-800 dark:text-slate-100">{invoice.vehicleRented}</p>
                     </div>
                   </div>
-                  
-                  <div className="text-center">
-                    <p className="text-slate-600 dark:text-slate-400">Duration</p>
-                    <p className="font-bold text-blue-600">
-                      {invoice.totalDays} {invoice.totalDays === 1 ? 'day' : 'days'}
-                    </p>
+                  <div className="flex items-center space-x-2">
+                    <DollarSign className="w-4 h-4 text-slate-400" />
+                    <div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Amount</p>
+                      <p className="font-medium text-slate-800 dark:text-slate-100">RM {invoice.totalAmount}</p>
+                    </div>
                   </div>
-                </div>
-                
-                <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
-                  <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
-                    <span>Drive KL Executive Sdn Bhd • UOB Bank - 7203015678</span>
-                    <span>Generated: {new Date(invoice.createdAt).toLocaleDateString()}</span>
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="w-4 h-4 text-slate-400" />
+                    <div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Days</p>
+                      <p className="font-medium text-slate-800 dark:text-slate-100">{invoice.totalDays}</p>
+                    </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
