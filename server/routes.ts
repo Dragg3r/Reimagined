@@ -283,10 +283,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Account has been suspended" });
       }
 
-      res.json(customer);
+      // Return customer without sensitive fields
+      res.json({
+        id: customer.id,
+        fullName: customer.fullName,
+        email: customer.email,
+        phone: customer.phone,
+        address: customer.address,
+        status: customer.status,
+        icPassportNumber: customer.icPassportNumber,
+        icPassportUrl: customer.icPassportUrl,
+        utilityBillUrl: customer.utilityBillUrl,
+        socialMediaHandle: customer.socialMediaHandle,
+        createdAt: customer.createdAt
+      });
     } catch (error) {
       console.error("Login error:", error);
-      res.status(400).json({ message: "Login failed", error: error.message });
+      res.status(400).json({ message: "Login failed", error: (error as Error).message });
     }
   });
 
@@ -780,11 +793,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Invoice endpoints
   app.post("/api/staff/invoices", async (req, res) => {
     try {
-      // Convert the invoiceDate string to Date object
+      // Convert the invoiceDate string to Date object and ensure totalAmount is string
       const invoiceData = {
         ...req.body,
         invoiceDate: new Date(req.body.invoiceDate),
-        totalAmount: parseFloat(req.body.totalAmount)
+        totalAmount: req.body.totalAmount.toString()
       };
       
       const validatedData = insertInvoiceSchema.parse(invoiceData);

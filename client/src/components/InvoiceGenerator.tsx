@@ -46,7 +46,12 @@ export default function InvoiceGenerator() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InvoiceFormData) => {
-      return apiRequest('POST', '/api/staff/invoices', data);
+      // Ensure totalAmount is sent as string
+      const invoiceData = {
+        ...data,
+        totalAmount: data.totalAmount.toString()
+      };
+      return apiRequest('POST', '/api/staff/invoices', invoiceData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/invoices'] });

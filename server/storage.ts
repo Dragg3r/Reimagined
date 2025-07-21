@@ -336,6 +336,16 @@ export class DatabaseStorage implements IStorage {
     await db.delete(invoices).where(eq(invoices.id, id));
   }
 
+  async updateCustomerTermsAcceptance(customerId: number): Promise<void> {
+    await db.update(customers)
+      .set({ 
+        status: 'active',
+        // Note: We're using status field to track terms acceptance
+        // since we removed password-based auth
+      })
+      .where(eq(customers.id, customerId));
+  }
+
   async getRentalsPDF(filter?: string): Promise<{ rentals: Rental[], buffer?: Buffer }> {
     let conditions: any = ne(rentals.status, 'cancelled');
     
