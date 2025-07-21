@@ -346,6 +346,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(customers.id, customerId));
   }
 
+  async getInvoiceById(id: number): Promise<Invoice | null> {
+    const result = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
+    return result[0] || null;
+  }
+
   async getRentalsPDF(filter?: string): Promise<{ rentals: Rental[], buffer?: Buffer }> {
     let conditions: any = ne(rentals.status, 'cancelled');
     

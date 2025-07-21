@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { type Invoice } from "@shared/schema";
-import { Receipt, Plus, Trash2, Calendar, Car, DollarSign } from "lucide-react";
+import { Receipt, Plus, Trash2, Calendar, Car, DollarSign, Download, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { z } from "zod";
@@ -93,6 +93,34 @@ export default function InvoiceGenerator() {
 
   const onSubmit = (data: InvoiceFormData) => {
     createMutation.mutate(data);
+  };
+
+  const downloadInvoicePDF = async (invoice: Invoice) => {
+    try {
+      const response = await fetch(`/api/staff/invoices/${invoice.id}/download`);
+      if (!response.ok) throw new Error('Failed to download invoice');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `invoice-${invoice.id}-${new Date(invoice.invoiceDate).toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Download Complete",
+        description: "Invoice PDF has been downloaded successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Download Failed",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {
@@ -253,14 +281,24 @@ export default function InvoiceGenerator() {
                     <Receipt className="w-5 h-5 mr-2 text-purple-600" />
                     Invoice #{invoice.id}
                   </CardTitle>
-                  <Button
-                    onClick={() => deleteMutation.mutate(invoice.id)}
-                    variant="outline"
-                    size="sm"
-                    className="text-red-600 hover:text-red-700"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button
+                      onClick={() => downloadInvoicePDF(invoice)}
+                      variant="outline"
+                      size="sm"
+                      className="text-blue-600 hover:text-blue-700"
+                    >
+                      <Download className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      onClick={() => deleteMutation.mutate(invoice.id)}
+                      variant="outline"
+                      size="sm"
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>

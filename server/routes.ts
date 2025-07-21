@@ -836,7 +836,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Invoice deleted successfully" });
     } catch (error) {
       console.error("Delete invoice error:", error);
-      res.status(500).json({ message: "Failed to delete invoice", error: error.message });
+      res.status(500).json({ message: "Failed to delete invoice", error: (error as Error).message });
+    }
+  });
+
+  // Download Invoice PDF endpoint
+  app.get("/api/staff/invoices/:id/download", async (req, res) => {
+    try {
+      const invoiceId = parseInt(req.params.id);
+      const invoice = await storage.getInvoiceById(invoiceId);
+      
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Generate PDF for the invoice
+      const pdfBuffer = await pdfGenerator.generateInvoicePDF(invoice);
+      
+      // Set headers for PDF download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="invoice-${invoice.id}-${new Date(invoice.invoiceDate).toISOString().split('T')[0]}.pdf"`);
+      res.setHeader('Content-Length', pdfBuffer.length);
+      
+      // Send the PDF buffer
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Download invoice PDF error:", error);
+      res.status(500).json({ message: "Failed to download invoice PDF", error: (error as Error).message });
     }
   });
 

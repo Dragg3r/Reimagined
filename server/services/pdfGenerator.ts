@@ -241,7 +241,7 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
     });
   }
 
-  // Generate invoice PDF
+  // Generate invoice PDF (saves to file)
   async generateInvoice(invoice: any): Promise<string> {
     const filename = `invoice-${invoice.id}-${new Date().toISOString().split('T')[0]}.pdf`;
     const filePath = path.join(this.backupsDir, filename);
@@ -279,6 +279,47 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       // Company bank details
       doc.text('Payment Details:');
       doc.text('UOB Bank - Account: 7203015678');
+
+      doc.end();
+    });
+  }
+
+  // Generate invoice PDF (returns buffer for download)
+  async generateInvoicePDF(invoice: any): Promise<Buffer> {
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 50 });
+      const chunks: Buffer[] = [];
+      
+      doc.on('data', (chunk) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+
+      // Header
+      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+      doc.fontSize(16).font('Helvetica').text('INVOICE', { align: 'center' });
+      doc.moveDown();
+
+      // Invoice details
+      doc.fontSize(12).font('Helvetica');
+      doc.text(`Invoice #: ${invoice.id}`);
+      doc.text(`Customer: ${invoice.customerName}`);
+      doc.text(`Date: ${new Date(invoice.invoiceDate).toLocaleDateString()}`);
+      doc.text(`Vehicle: ${invoice.vehicleRented}`);
+      doc.text(`Duration: ${invoice.totalDays} days`);
+      doc.text(`Total Amount: RM ${invoice.totalAmount}`);
+      doc.moveDown();
+
+      // Company bank details
+      doc.fontSize(14).font('Helvetica-Bold').text('Payment Details:');
+      doc.fontSize(12).font('Helvetica');
+      doc.text('Bank: UOB Bank');
+      doc.text('Account Number: 7203015678');
+      doc.text('Account Name: Drive KL Executive Sdn Bhd');
+      doc.moveDown();
+
+      // Terms
+      doc.fontSize(10).font('Helvetica');
+      doc.text('Please transfer the payment to the above account and send the payment proof for verification.');
 
       doc.end();
     });

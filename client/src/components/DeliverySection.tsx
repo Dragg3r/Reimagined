@@ -57,12 +57,14 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
 
   const createMutation = useMutation({
     mutationFn: async (data: DeliveryFormData) => {
+      console.log("Submitting delivery data:", data);
       const deliveryData = {
         ...data,
         deliveryTime: new Date(data.deliveryTime),
         totalKm: parseFloat(data.totalKm),
         miscExpense: parseFloat(data.miscExpense),
       };
+      console.log("Processed delivery data:", deliveryData);
       return apiRequest('POST', '/api/staff/deliveries', deliveryData);
     },
     onSuccess: () => {
@@ -75,9 +77,10 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
       });
     },
     onError: (error: Error) => {
+      console.error("Delivery creation error:", error);
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to create delivery",
         variant: "destructive",
       });
     },
