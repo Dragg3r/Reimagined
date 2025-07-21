@@ -298,15 +298,15 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
       if (fs.existsSync(logoPath)) {
         try {
-          doc.image(logoPath, 50, 50, { width: 80, height: 80 });
+          doc.image(logoPath, 50, 50, { width: 60, height: 60 });
         } catch (error) {
           console.error('Error adding logo:', error);
         }
       }
 
       // Company Header
-      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 150, 70, { align: 'left' });
-      doc.fontSize(12).font('Helvetica').text('Premium Car Rental Services', 150, 95);
+      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 120, 60, { align: 'left' });
+      doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 120, 85);
       doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@drivekl.com', 150, 110);
       
       // Invoice Title
@@ -325,13 +325,12 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.font('Helvetica').text(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB'), 420, 140);
       
       doc.font('Helvetica-Bold').text('Status:', 360, 155);
-      doc.font('Helvetica').fillColor('#059669').text('PENDING', 420, 155);
+      doc.font('Helvetica').fillColor('#059669').text('PAID', 420, 155);
       doc.fillColor('#000000');
 
       // Customer details
       doc.fontSize(14).font('Helvetica-Bold').text('Bill To:', 50, 220);
       doc.fontSize(12).font('Helvetica').text(invoice.customerName, 50, 240);
-      doc.text('Customer ID: #' + String(invoice.customerId || 'N/A'), 50, 255);
 
       // Invoice items table
       const tableTop = 300;
@@ -348,7 +347,7 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.fillColor('#000000').font('Helvetica');
       const itemY = tableTop + 35;
       doc.rect(50, itemY, 500, 25).stroke();
-      doc.text('Car Rental Service', 60, itemY + 8);
+      doc.text('Vehicle Rental Service', 60, itemY + 8);
       doc.text(invoice.vehicleRented, 200, itemY + 8);
       doc.text(invoice.totalDays.toString(), 350, itemY + 8);
       doc.text(parseFloat(invoice.totalAmount).toFixed(2), 450, itemY + 8);
@@ -367,12 +366,13 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       
       doc.rect(50, paymentY + 20, 500, 120).fillAndStroke('#f9fafb', '#e5e7eb');
       
-      doc.fontSize(12).font('Helvetica-Bold').text('Bank Details:', 60, paymentY + 35);
+      doc.fontSize(12).font('Helvetica-Bold').text('Bank Transfer Details:', 60, paymentY + 35);
       doc.font('Helvetica');
       doc.text('Bank Name: United Overseas Bank (UOB)', 60, paymentY + 55);
       doc.text('Account Number: 7203015678', 60, paymentY + 70);
       doc.text('Account Name: Drive KL Executive Sdn Bhd', 60, paymentY + 85);
       doc.text('Currency: Malaysian Ringgit (MYR)', 60, paymentY + 100);
+      doc.text('Swift Code: UOVBMYKL', 60, paymentY + 115);
       
       doc.fontSize(10).font('Helvetica-Bold').fillColor('#dc2626');
       doc.text('Important: Please include your invoice number (INV-' + String(invoice.id).padStart(4, '0') + ') in payment reference.', 60, paymentY + 120);

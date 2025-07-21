@@ -752,12 +752,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delivery endpoints
   app.post("/api/staff/deliveries", async (req, res) => {
     try {
-      // Convert the deliveryTime string to Date object and ensure numeric values
+      // Convert the deliveryTime string to Date object and ensure numeric values are strings
       const deliveryData = {
         ...req.body,
         deliveryTime: new Date(req.body.deliveryTime),
-        totalKm: parseFloat(req.body.totalKm),
-        miscExpense: parseFloat(req.body.miscExpense)
+        totalKm: String(req.body.totalKm),
+        miscExpense: String(req.body.miscExpense)
       };
       
       const validatedData = insertDeliverySchema.parse(deliveryData);
