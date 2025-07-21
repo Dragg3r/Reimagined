@@ -132,7 +132,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
               Add Delivery
             </Button>
           </DialogTrigger>
-          <DialogContent className="glass">
+          <DialogContent className="glass max-w-md sm:max-w-lg fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center">
                 <Truck className="w-5 h-5 mr-2" />
@@ -141,79 +141,91 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
             </DialogHeader>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div>
-                  <Label htmlFor="vehicleDelivered">Vehicle Delivered</Label>
+                  <Label htmlFor="vehicleDelivered" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Vehicle Delivered
+                  </Label>
                   <Input
                     {...form.register("vehicleDelivered")}
                     placeholder="e.g., BMW X5"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="deliveryTime">Delivery Time</Label>
+                  <Label htmlFor="deliveryTime" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Delivery Time
+                  </Label>
                   <Input
                     {...form.register("deliveryTime")}
                     type="datetime-local"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="fromLocation">From Location</Label>
+                  <Label htmlFor="fromLocation" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    From Location
+                  </Label>
                   <Input
                     {...form.register("fromLocation")}
                     placeholder="Starting location"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="toLocation">To Location</Label>
+                  <Label htmlFor="toLocation" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    To Location
+                  </Label>
                   <Input
                     {...form.register("toLocation")}
                     placeholder="Destination"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalKm">Total KM</Label>
+                  <Label htmlFor="totalKm" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Total KM
+                  </Label>
                   <Input
                     {...form.register("totalKm")}
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="miscExpense">Misc Expense (RM)</Label>
+                  <Label htmlFor="miscExpense" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Misc Expense (RM)
+                  </Label>
                   <Input
                     {...form.register("miscExpense")}
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
               </div>
 
-              <div className="flex space-x-3 pt-4">
+              <div className="flex space-x-3 pt-6 border-t border-slate-200 dark:border-slate-700">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddForm(false)}
-                  className="flex-1"
+                  className="flex-1 py-3 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600"
+                  className="flex-1 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold"
                 >
                   {createMutation.isPending ? "Adding..." : "Add Delivery"}
                 </Button>

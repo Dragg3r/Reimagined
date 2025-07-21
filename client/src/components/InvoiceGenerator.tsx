@@ -122,7 +122,7 @@ export default function InvoiceGenerator() {
               Generate Invoice
             </Button>
           </DialogTrigger>
-          <DialogContent className="glass">
+          <DialogContent className="glass max-w-md sm:max-w-lg fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center">
                 <Receipt className="w-5 h-5 mr-2" />
@@ -137,60 +137,68 @@ export default function InvoiceGenerator() {
             </div>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <div>
-                  <Label htmlFor="invoiceDate">Invoice Date</Label>
+                  <Label htmlFor="invoiceDate" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Invoice Date
+                  </Label>
                   <Input
                     {...form.register("invoiceDate")}
                     type="date"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="vehicleRented">Vehicle Rented</Label>
+                  <Label htmlFor="vehicleRented" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Vehicle Rented
+                  </Label>
                   <Input
                     {...form.register("vehicleRented")}
                     placeholder="e.g., BMW X5 White"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalDays">Total Days</Label>
+                  <Label htmlFor="totalDays" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Total Days
+                  </Label>
                   <Input
                     {...form.register("totalDays", { valueAsNumber: true })}
                     type="number"
                     min="1"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalAmount">Total Amount (RM)</Label>
+                  <Label htmlFor="totalAmount" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Total Amount (RM)
+                  </Label>
                   <Input
                     {...form.register("totalAmount")}
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="glass-input"
+                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
               </div>
 
-              <div className="flex space-x-3 pt-4">
+              <div className="flex space-x-3 pt-6 border-t border-slate-200 dark:border-slate-700">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddForm(false)}
-                  className="flex-1"
+                  className="flex-1 py-3 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-purple-500 to-indigo-600"
+                  className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold"
                 >
                   {createMutation.isPending ? "Generating..." : "Generate Invoice"}
                 </Button>
