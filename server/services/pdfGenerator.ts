@@ -58,7 +58,7 @@ export class PDFGenerator {
       doc.pipe(stream);
 
     // Header
-    doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+    doc.fontSize(20).font('Helvetica-Bold').text('BUDGET PLUS TRANSPORTATION SDN BHD', { align: 'center' });
     doc.fontSize(16).font('Helvetica').text('CAR RENTAL AGREEMENT', { align: 'center' });
     doc.moveDown();
 
@@ -198,35 +198,35 @@ export class PDFGenerator {
     doc.fontSize(12).font('Helvetica');
     
     const terms = `
-This Agreement outlines the terms for vehicle rental from Drive KL Executive Sdn Bhd. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.
+This Agreement outlines the terms for vehicle rental from Budget Plus Transportation Sdn Bhd. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.
 
 1. RENTAL PERIOD AND VEHICLE USAGE
 
-1.1. Genting Highland Usage Fee: An additional surcharge (RM150-RM350, vehicle-dependent) applies for Genting Highlands travel. Declare and settle this fee with Drive KL Executive Sdn Bhd before departure.
+1.1. Genting Highland Usage Fee: An additional surcharge (RM150-RM350, vehicle-dependent) applies for Genting Highlands travel. Declare and settle this fee with Budget Plus Transportation Sdn Bhd before departure.
 
 1.2. Early Termination of Rental: No refunds or partial refunds are provided for early returns. The Renter must honor the original booking duration.
 
-1.3. Late Return Penalty: Vehicles returned late incur a RM 25-300 per hour penalty, unless Drive KL Executive Sdn Bhd provides prior written agreement.
+1.3. Late Return Penalty: Vehicles returned late incur a RM 25-300 per hour penalty, unless Budget Plus Transportation Sdn Bhd provides prior written agreement.
 
-1.4. Mileage Limits & Charges: Exceeding any daily mileage cap results in an overage charge (RM1.50–RM5.00/km), payable to Drive KL Executive Sdn Bhd.
+1.4. Mileage Limits & Charges: Exceeding any daily mileage cap results in an overage charge (RM1.50–RM5.00/km), payable to Budget Plus Transportation Sdn Bhd.
 
-1.5. Fuel Level Requirement: Return vehicles with the same fuel level as received. Drive KL Executive Sdn Bhd will impose a RM50–RM200 refueling charge if not met.
+1.5. Fuel Level Requirement: Return vehicles with the same fuel level as received. Budget Plus Transportation Sdn Bhd will impose a RM50–RM200 refueling charge if not met.
 
 2. DRIVER AUTHORIZATION & RESPONSIBILITIES
 
-2.1. Unregistered Drivers Prohibited: Only authorized individuals listed in this Agreement may drive the vehicle. Any unregistered driver voids this Agreement and forfeits the full deposit to Drive KL Executive Sdn Bhd.
+2.1. Unregistered Drivers Prohibited: Only authorized individuals listed in this Agreement may drive the vehicle. Any unregistered driver voids this Agreement and forfeits the full deposit to Budget Plus Transportation Sdn Bhd.
 
-2.2. Traffic Violations & Summons: The Renter is solely responsible for all traffic fines, parking summons, and toll charges incurred during the rental period. Outstanding penalties will be deducted from the deposit by Drive KL Executive Sdn Bhd.
+2.2. Traffic Violations & Summons: The Renter is solely responsible for all traffic fines, parking summons, and toll charges incurred during the rental period. Outstanding penalties will be deducted from the deposit by Budget Plus Transportation Sdn Bhd.
 
 3. VEHICLE CARE AND PROHIBITED ACTIONS
 
-3.1. Unauthorized Workshop Visits: Renters are strictly prohibited from sending the vehicle to any external workshop. Violations result in immediate agreement termination by Drive KL Executive Sdn Bhd and full deposit forfeiture. All repairs must be coordinated with Drive KL Executive Sdn Bhd.
+3.1. Unauthorized Workshop Visits: Renters are strictly prohibited from sending the vehicle to any external workshop. Violations result in immediate agreement termination by Budget Plus Transportation Sdn Bhd and full deposit forfeiture. All repairs must be coordinated with Budget Plus Transportation Sdn Bhd.
 
-3.2. Vehicle Misuse & Reckless Behavior: Vehicle abuse (e.g., drifting, burnouts, unauthorized decals/stickers, aggressive revving, off-road use, redlining while idle) is strictly forbidden. This results in full deposit forfeiture to Drive KL Executive Sdn Bhd and potential legal action.
+3.2. Vehicle Misuse & Reckless Behavior: Vehicle abuse (e.g., drifting, burnouts, unauthorized decals/stickers, aggressive revving, off-road use, redlining while idle) is strictly forbidden. This results in full deposit forfeiture to Budget Plus Transportation Sdn Bhd and potential legal action.
 
-3.3. Speed Limit Violations: Speeding is monitored via GPS/dash cam. A first offense results in a written warning from Drive KL Executive Sdn Bhd. A second offense leads to immediate rental termination and full deposit forfeiture, with no exceptions.
+3.3. Speed Limit Violations: Speeding is monitored via GPS/dash cam. A first offense results in a written warning from Budget Plus Transportation Sdn Bhd. A second offense leads to immediate rental termination and full deposit forfeiture, with no exceptions.
 
-3.4. Smoking & Vaping Strictly Prohibited: A RM300 cleaning fee will be charged by Drive KL Executive Sdn Bhd if the interior smells of smoke, vape, or strong odors.
+3.4. Smoking & Vaping Strictly Prohibited: A RM300 cleaning fee will be charged by Budget Plus Transportation Sdn Bhd if the interior smells of smoke, vape, or strong odors.
 
 4. INSURANCE COVERAGE AND DAMAGES
 
