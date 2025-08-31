@@ -294,8 +294,8 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      // Add BPCR logo if available
-      const logoPath = path.join(process.cwd(), 'server/assets/bpcr-logo.png');
+      // Add DKL logo if available
+      const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
       if (fs.existsSync(logoPath)) {
         try {
           doc.image(logoPath, 50, 50, { width: 60, height: 60 });
@@ -305,9 +305,9 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       }
 
       // Company Header
-      doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS TRANSPORTATION SDN BHD', 120, 60, { align: 'left' });
+      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 120, 60, { align: 'left' });
       doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 120, 85);
-      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@budgetplus.com', 150, 110);
+      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@drivekl.com', 150, 110);
       
       // Invoice Title
       doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
