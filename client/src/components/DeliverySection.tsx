@@ -138,7 +138,13 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
         <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
           <DialogTrigger asChild>
             <Button 
-              onClick={() => setShowAddForm(true)}
+              onClick={(e) => {
+                console.log("Add Delivery button clicked!");
+                console.log("Current showAddForm state:", showAddForm);
+                e.preventDefault();
+                setShowAddForm(true);
+                console.log("After setting showAddForm to true");
+              }}
               className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
             >
               <Plus className="w-4 h-4 mr-2" />
