@@ -483,6 +483,79 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                 <Download className="w-4 h-4 mr-1" />
                                 PDF
                               </Button>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  try {
+                                    const response = await fetch(`/api/rentals/${rental.id}/send-email`, {
+                                      method: 'POST',
+                                    });
+                                    const result = await response.json();
+                                    
+                                    if (result.success) {
+                                      toast({
+                                        title: "Email Sent!",
+                                        description: `Agreement sent to ${result.recipient}`,
+                                      });
+                                    } else {
+                                      toast({
+                                        title: "Email Failed",
+                                        description: result.message || "Failed to send email",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "Email Error",
+                                      description: "Failed to send email agreement",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                              >
+                                <Mail className="w-4 h-4 mr-1" />
+                                Email
+                              </Button>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  try {
+                                    const response = await fetch(`/api/rentals/${rental.id}/send-whatsapp`, {
+                                      method: 'POST',
+                                    });
+                                    const result = await response.json();
+                                    
+                                    if (result.success && result.whatsappUrl) {
+                                      window.open(result.whatsappUrl, '_blank');
+                                      toast({
+                                        title: "WhatsApp Opened!",
+                                        description: `Ready to send to ${result.recipient}`,
+                                      });
+                                    } else {
+                                      toast({
+                                        title: "WhatsApp Failed",
+                                        description: result.message || "Failed to generate WhatsApp link",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "WhatsApp Error",
+                                      description: "Failed to generate WhatsApp message",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                              >
+                                <Phone className="w-4 h-4 mr-1" />
+                                WhatsApp
+                              </Button>
                             </div>
                           </div>
                         </div>

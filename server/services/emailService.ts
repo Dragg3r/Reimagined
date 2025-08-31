@@ -20,13 +20,13 @@ export class EmailService {
     const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
     
     const mailOptions = {
-      from: process.env.SMTP_FROM || "noreply@drivekl.com",
+      from: process.env.SMTP_FROM || "noreply@budgetplus.com.my",
       to: customer.email,
-      subject: "Your Budget Plus Rental Agreement",
+      subject: "Your Budget Plus Transport Rental Agreement",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Budget Plus Transportation</h1>
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">Budget Plus Transport Sdn Bhd</h1>
             <p style="margin: 10px 0 0 0; font-size: 16px;">Your Rental Agreement is Ready</p>
           </div>
           
@@ -34,7 +34,7 @@ export class EmailService {
             <h2 style="color: #333; margin-top: 0;">Dear ${customer.fullName},</h2>
             
             <p style="color: #666; line-height: 1.6;">
-              Thank you for choosing Budget Plus Transportation for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
+              Thank you for choosing Budget Plus Transport Sdn Bhd for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
             </p>
             
             <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
@@ -58,13 +58,13 @@ export class EmailService {
             
             <p style="color: #666; line-height: 1.6;">
               Thank you for your business!<br>
-              <strong>Budget Plus Transportation Team</strong>
+              <strong>Budget Plus Transport Team</strong>
             </p>
           </div>
           
           <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
-            <p style="margin: 0;">Budget Plus Transportation Sdn Bhd</p>
-            <p style="margin: 5px 0 0 0;">Premium Car Rental Services</p>
+            <p style="margin: 0;">Budget Plus Transport Sdn Bhd</p>
+            <p style="margin: 5px 0 0 0;">Professional Car Rental Services</p>
           </div>
         </div>
       `,

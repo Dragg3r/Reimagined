@@ -5,6 +5,7 @@ import { insertCustomerSchema, loginSchema, staffLoginSchema, insertRentalSchema
 import { imageProcessor } from "./services/imageProcessor";
 import { pdfGenerator } from "./services/pdfGenerator";
 import { emailService } from "./services/emailService";
+import { whatsappService } from "./services/whatsappService";
 import multer from "multer";
 import express from "express";
 import path from "path";
@@ -486,6 +487,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Download error:", error);
       res.status(500).json({ message: "Failed to download agreement", error: error.message });
+    }
+  });
+
+  // Send rental agreement via email
+  app.post("/api/rentals/:id/send-email", async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      const rental = await storage.getRentalById(rentalId);
+      
+      if (!rental) {
+        return res.status(404).json({ message: "Rental not found" });
+      }
+
+      const customer = await storage.getCustomerById(rental.customerId);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      // Check if PDF exists, generate if needed
+      let pdfPath = rental.agreementPdfUrl;
+      if (!pdfPath || !fs.existsSync(path.join(process.cwd(), pdfPath.startsWith('/') ? pdfPath.slice(1) : pdfPath))) {
+        console.log("PDF not found, generating new one...");
+        pdfPath = await pdfGenerator.generateRentalAgreement(rental, customer);
+        await storage.updateRentalPdf(rental.id, pdfPath);
+      }
+
+      // Send email with PDF attachment
+      await emailService.sendRentalAgreement(customer, pdfPath, rental);
+
+      res.json({
+        success: true,
+        message: `Agreement sent successfully to ${customer.email}`,
+        recipient: customer.email
+      });
+
+    } catch (error) {
+      console.error("Email sending error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to send email", 
+        error: error.message 
+      });
+    }
+  });
+
+  // Send rental agreement via WhatsApp
+  app.post("/api/rentals/:id/send-whatsapp", async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      const rental = await storage.getRentalById(rentalId);
+      
+      if (!rental) {
+        return res.status(404).json({ message: "Rental not found" });
+      }
+
+      const customer = await storage.getCustomerById(rental.customerId);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      if (!customer.phone) {
+        return res.status(400).json({ message: "Customer phone number not available" });
+      }
+
+      // Check if PDF exists, generate if needed
+      let pdfPath = rental.agreementPdfUrl;
+      if (!pdfPath || !fs.existsSync(path.join(process.cwd(), pdfPath.startsWith('/') ? pdfPath.slice(1) : pdfPath))) {
+        console.log("PDF not found, generating new one...");
+        pdfPath = await pdfGenerator.generateRentalAgreement(rental, customer);
+        await storage.updateRentalPdf(rental.id, pdfPath);
+      }
+
+      // Generate WhatsApp link with message
+      const result = await whatsappService.sendDocument(customer.phone, pdfPath, customer.fullName, rental);
+
+      res.json({
+        success: true,
+        message: `WhatsApp link generated for ${customer.fullName}`,
+        whatsappUrl: result.url,
+        recipient: customer.phone
+      });
+
+    } catch (error) {
+      console.error("WhatsApp sending error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to generate WhatsApp link", 
+        error: error.message 
+      });
     }
   });
 
