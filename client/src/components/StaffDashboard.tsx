@@ -10,7 +10,7 @@ import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -132,14 +132,35 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               <p className="text-sm text-slate-600">Welcome, {staff.username}</p>
             </div>
           </div>
-          <Button
-            onClick={() => onViewChange('role-selection')}
-            variant="ghost"
-            size="sm"
-            className="text-slate-600 hover:text-red-600"
-          >
-            <LogOut className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button
+              onClick={() => onViewChange('role-selection')}
+              variant="ghost"
+              size="sm"
+              className="text-slate-600 hover:text-blue-600"
+              title="Home"
+            >
+              <Home className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={() => onViewChange('staff-login')}
+              variant="ghost"
+              size="sm"
+              className="text-slate-600 hover:text-slate-800"
+              title="Back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={() => onViewChange('role-selection')}
+              variant="ghost"
+              size="sm"
+              className="text-slate-600 hover:text-red-600"
+              title="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </div>
 

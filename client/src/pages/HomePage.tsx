@@ -8,7 +8,7 @@ import StaffDashboard from "@/components/StaffDashboard";
 import StaffLogin from "@/components/StaffLogin";
 import FinalConfirmation from "@/components/FinalConfirmation";
 import { useAuth } from "@/hooks/useAuth";
-import { Car, Bell } from "lucide-react";
+import { Car, Bell, ArrowLeft, Home } from "lucide-react";
 import bpcrLogoPath from "@assets/LogoBPCR-Small_1756613296893.png";
 
 type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'final-confirmation';
@@ -57,6 +57,37 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex items-center space-x-2">
+            <button 
+              onClick={() => setCurrentView('role-selection')}
+              className="p-2 rounded-lg glass-dark text-slate-700 hover:text-blue-600 transition-colors"
+              title="Home"
+            >
+              <Home size={16} />
+            </button>
+            <button 
+              onClick={() => {
+                // Simple back navigation logic
+                if (currentView === 'customer-login' || currentView === 'staff-login') {
+                  setCurrentView('role-selection');
+                } else if (currentView === 'customer-registration') {
+                  setCurrentView('role-selection'); 
+                } else if (currentView === 'terms-conditions') {
+                  setCurrentView('customer-login');
+                } else if (currentView === 'rental-form') {
+                  setCurrentView('terms-conditions');
+                } else if (currentView === 'final-confirmation') {
+                  setCurrentView('rental-form');
+                } else if (currentView === 'staff-dashboard') {
+                  setCurrentView('staff-login');
+                } else {
+                  setCurrentView('role-selection');
+                }
+              }}
+              className="p-2 rounded-lg glass-dark text-slate-700 hover:text-slate-900 transition-colors"
+              title="Back"
+            >
+              <ArrowLeft size={16} />
+            </button>
             <button className="p-2 rounded-lg glass-dark text-slate-700 hover:text-primary transition-colors">
               <Bell size={16} />
             </button>
