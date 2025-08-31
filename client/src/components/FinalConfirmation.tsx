@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Download, Home } from "lucide-react";
+import { CheckCircle, Download, Home, Mail, Phone, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface FinalConfirmationProps {
   onViewChange: (view: string) => void;
@@ -7,9 +9,80 @@ interface FinalConfirmationProps {
 }
 
 export default function FinalConfirmation({ onViewChange, agreementData }: FinalConfirmationProps) {
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [whatsappLoading, setWhatsappLoading] = useState(false);
+  const { toast } = useToast();
+
   const handleDownload = () => {
     if (agreementData?.downloadUrl) {
       window.open(agreementData.downloadUrl, '_blank');
+    }
+  };
+
+  const handleSendEmail = async () => {
+    if (!agreementData?.rental?.id) return;
+    
+    setEmailLoading(true);
+    try {
+      const response = await fetch(`/api/rentals/${agreementData.rental.id}/send-email`, {
+        method: 'POST',
+      });
+      const result = await response.json();
+      
+      if (result.success) {
+        toast({
+          title: "Email Sent!",
+          description: `Agreement sent to ${result.recipient}`,
+        });
+      } else {
+        toast({
+          title: "Email Failed",
+          description: result.message || "Failed to send email",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Email Error",
+        description: "Failed to send email agreement",
+        variant: "destructive",
+      });
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  const handleSendWhatsApp = async () => {
+    if (!agreementData?.rental?.id) return;
+    
+    setWhatsappLoading(true);
+    try {
+      const response = await fetch(`/api/rentals/${agreementData.rental.id}/send-whatsapp`, {
+        method: 'POST',
+      });
+      const result = await response.json();
+      
+      if (result.success && result.whatsappUrl) {
+        window.open(result.whatsappUrl, '_blank');
+        toast({
+          title: "WhatsApp Opened!",
+          description: `Ready to send to ${result.recipient}`,
+        });
+      } else {
+        toast({
+          title: "WhatsApp Failed",
+          description: result.message || "Failed to generate WhatsApp link",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "WhatsApp Error",
+        description: "Failed to generate WhatsApp message",
+        variant: "destructive",
+      });
+    } finally {
+      setWhatsappLoading(false);
     }
   };
 
@@ -46,18 +119,48 @@ export default function FinalConfirmation({ onViewChange, agreementData }: Final
           </div>
         </div>
 
-        <div className="flex justify-center space-x-4">
-          <Button 
-            onClick={handleDownload}
-            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3"
-          >
-            <Download className="mr-2" size={16} />
-            Download PDF
-          </Button>
+        <div className="flex flex-col items-center space-y-4">
+          <div className="flex justify-center space-x-4 flex-wrap gap-2">
+            <Button 
+              onClick={handleSendEmail}
+              disabled={emailLoading}
+              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3"
+            >
+              {emailLoading ? (
+                <Loader2 className="mr-2 animate-spin" size={16} />
+              ) : (
+                <Mail className="mr-2" size={16} />
+              )}
+              Send via Email
+            </Button>
+            
+            <Button 
+              onClick={handleSendWhatsApp}
+              disabled={whatsappLoading}
+              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3"
+            >
+              {whatsappLoading ? (
+                <Loader2 className="mr-2 animate-spin" size={16} />
+              ) : (
+                <Phone className="mr-2" size={16} />
+              )}
+              Send via WhatsApp
+            </Button>
+            
+            <Button 
+              onClick={handleDownload}
+              variant="outline"
+              className="px-6 py-3"
+            >
+              <Download className="mr-2" size={16} />
+              Download PDF
+            </Button>
+          </div>
+          
           <Button 
             onClick={() => onViewChange('role-selection')}
             variant="outline" 
-            className="px-8 py-3"
+            className="px-8 py-2"
           >
             <Home className="mr-2" size={16} />
             Return Home

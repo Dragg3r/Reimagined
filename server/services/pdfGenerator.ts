@@ -146,7 +146,7 @@ export class PDFGenerator {
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('👤 CUSTOMER INFORMATION', 60, headerY + 8);
+       .text('CUSTOMER INFORMATION', 60, headerY + 8);
     
     doc.fillColor('#000000');
     doc.y = headerY + 45;
@@ -191,7 +191,7 @@ export class PDFGenerator {
         
         doc.fontSize(12).font('Helvetica-Bold')
            .fillColor('#2b6cb0')
-           .text('📄 IDENTIFICATION DOCUMENT', 60, photoHeaderY);
+           .text('IDENTIFICATION DOCUMENT', 60, photoHeaderY);
         
         // Photo frame with border
         const photoFrameY = photoHeaderY + 25;
@@ -229,7 +229,7 @@ export class PDFGenerator {
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('🚗 VEHICLE INFORMATION', 60, headerY + 8);
+       .text('VEHICLE INFORMATION', 60, headerY + 8);
     
     doc.fillColor('#000000');
     doc.y = headerY + 45;
@@ -257,7 +257,7 @@ export class PDFGenerator {
     
     doc.text(`RM ${rental.extraMileageCharge}/km`, 430, startY);
     doc.text(this.getFuelLevelText(rental.fuelLevel), 430, startY + 25);
-    doc.text(`${rental.currentMileage ? rental.currentMileage.toLocaleString() : 'N/A'} km`, 430, startY + 50);
+    doc.text(`${rental.currentMileage || 0} km`, 430, startY + 50);
     
     doc.y = startY + 90;
   }
@@ -273,7 +273,7 @@ export class PDFGenerator {
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('📅 RENTAL PERIOD', 60, headerY + 8);
+       .text('RENTAL PERIOD', 60, headerY + 8);
     
     doc.fillColor('#000000');
     doc.y = headerY + 45;
@@ -319,7 +319,7 @@ export class PDFGenerator {
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('💰 PAYMENT BREAKDOWN', 60, headerY + 8);
+       .text('PAYMENT BREAKDOWN', 60, headerY + 8);
     
     doc.fillColor('#000000');
     doc.y = headerY + 45;
@@ -478,7 +478,7 @@ export class PDFGenerator {
     
     doc.fontSize(18).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('📸 VEHICLE CONDITION DOCUMENTATION', 60, 65);
+       .text('VEHICLE CONDITION DOCUMENTATION', 60, 65);
     
     doc.fillColor('#000000');
     doc.y = 110;
@@ -568,10 +568,8 @@ export class PDFGenerator {
   }
 
   private addModernSignatureSection(doc: PDFKit.PDFDocument, rental: Rental, customer: Customer) {
-    // Check if we need a new page
-    if (doc.y > 600) {
-      doc.addPage();
-    }
+    // Always start signature section on a new page to avoid overlap
+    doc.addPage();
     
     // Modern signature header
     doc.rect(50, doc.y, 500, 40)
@@ -579,7 +577,7 @@ export class PDFGenerator {
     
     doc.fontSize(18).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('✍️ DIGITAL SIGNATURE & AGREEMENT', 60, doc.y - 25);
+       .text('DIGITAL SIGNATURE & AGREEMENT', 60, doc.y - 25);
     
     doc.fillColor('#000000');
     doc.y += 50;
@@ -666,17 +664,17 @@ export class PDFGenerator {
 
   private formatPhotoLabel(photoType: string): string {
     const labels: { [key: string]: string } = {
-      'front': '🚗 Front View',
-      'back': '🚗 Rear View',
-      'left': '🚗 Left Side',
-      'right': '🚗 Right Side', 
-      'interior': '🚗 Interior View',
-      'frontWithCustomer': '📸 Customer with Vehicle',
-      'dashboard': '🚗 Dashboard',
-      'engine': '🔧 Engine Bay'
+      'front': 'Front View',
+      'back': 'Rear View',
+      'left': 'Left Side',
+      'right': 'Right Side', 
+      'interior': 'Interior View',
+      'frontWithCustomer': 'Customer with Vehicle',
+      'dashboard': 'Dashboard',
+      'engine': 'Engine Bay'
     };
     
-    return labels[photoType] || `📸 ${photoType.charAt(0).toUpperCase() + photoType.slice(1)}`;
+    return labels[photoType] || `${photoType.charAt(0).toUpperCase() + photoType.slice(1)}`;
   }
 
   // Generate invoice PDF (saves to file)
