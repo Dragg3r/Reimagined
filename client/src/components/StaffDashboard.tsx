@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -624,6 +625,7 @@ function VehicleManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/vehicles'] }); // Also invalidate public vehicles
       toast({
         title: "Vehicle Created",
         description: "Vehicle has been created successfully.",
@@ -646,6 +648,7 @@ function VehicleManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/vehicles'] }); // Also invalidate public vehicles
       toast({
         title: "Vehicle Updated",
         description: "Vehicle has been updated successfully.",
@@ -669,6 +672,7 @@ function VehicleManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/vehicles'] }); // Also invalidate public vehicles
       toast({
         title: "Vehicle Deleted",
         description: "Vehicle has been deleted successfully.",
