@@ -94,33 +94,33 @@ export class PDFGenerator {
   }
 
   private addModernHeader(doc: PDFKit.PDFDocument) {
-    // Add logo with professional positioning
-    const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
+    // Add Budget Plus logo with professional positioning
+    const logoPath = path.join(process.cwd(), 'server/assets/budget-plus-logo.png');
     if (fs.existsSync(logoPath)) {
       try {
-        doc.image(logoPath, 50, 50, { width: 120, height: 40 });
+        doc.image(logoPath, 50, 50, { width: 140, height: 50 });
       } catch (error) {
         console.error('Error adding logo:', error);
       }
     }
 
-    // Modern header styling with gradient-like text effects
-    doc.fontSize(28).font('Helvetica-Bold')
+    // Modern header styling with Budget Plus branding
+    doc.fontSize(26).font('Helvetica-Bold')
        .fillColor('#1a365d')
-       .text('DRIVE KL RENTAL SYSTEM', 200, 50, { align: 'left' });
+       .text('BUDGET PLUS TRANSPORT SDN BHD', 220, 55, { align: 'left' });
     
-    doc.fontSize(14).font('Helvetica')
+    doc.fontSize(13).font('Helvetica')
        .fillColor('#4a5568')
-       .text('Executive Car Rental Services', 200, 80);
+       .text('Professional Car Rental Services', 220, 80);
     
-    doc.fontSize(10)
+    doc.fontSize(9)
        .fillColor('#718096')
-       .text('Phone: +60 17-382 8678 | Email: drivekl@rental.com', 200, 100);
+       .text('Phone: +60 17-382 8678 | Email: info@budgetplus.com.my', 220, 95);
 
     // Professional subtitle with accent color
-    doc.fontSize(24).font('Helvetica-Bold')
-       .fillColor('#2b6cb0')
-       .text('RENTAL AGREEMENT', 350, 130, { align: 'center' });
+    doc.fontSize(22).font('Helvetica-Bold')
+       .fillColor('#c53030')
+       .text('VEHICLE RENTAL AGREEMENT', 200, 125, { align: 'center' });
     
     // Reset color for body text
     doc.fillColor('#000000');
@@ -128,24 +128,28 @@ export class PDFGenerator {
     // Add decorative line
     doc.strokeColor('#e2e8f0')
        .lineWidth(2)
-       .moveTo(50, 170)
-       .lineTo(550, 170)
+       .moveTo(50, 150)
+       .lineTo(550, 150)
        .stroke();
     
-    doc.y = 190; // Set position for next content
+    doc.y = 170; // Set position for next content
   }
 
   private addCustomerSection(doc: PDFKit.PDFDocument, customer: Customer) {
-    // Section header with modern styling
-    doc.rect(50, doc.y, 500, 35)
+    // Add some spacing before section
+    doc.y += 10;
+    
+    // Section header with proper positioning
+    const headerY = doc.y;
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#f7fafc', '#e2e8f0');
     
-    doc.fontSize(16).font('Helvetica-Bold')
+    doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('👤 CUSTOMER INFORMATION', 60, doc.y - 25);
+       .text('👤 CUSTOMER INFORMATION', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 20;
+    doc.y = headerY + 45;
     
     // Customer details in a clean grid layout
     const startY = doc.y;
@@ -181,18 +185,22 @@ export class PDFGenerator {
     // Add customer IC/Passport photo with modern frame
     if (customer.icPassportUrl && fs.existsSync(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')))) {
       try {
-        // Modern photo section
+        // Modern photo section with proper spacing
+        doc.y += 10;
+        const photoHeaderY = doc.y;
+        
         doc.fontSize(12).font('Helvetica-Bold')
            .fillColor('#2b6cb0')
-           .text('📄 IDENTIFICATION DOCUMENT', 60, doc.y + 10);
+           .text('📄 IDENTIFICATION DOCUMENT', 60, photoHeaderY);
         
         // Photo frame with border
-        doc.rect(60, doc.y + 35, 220, 140)
+        const photoFrameY = photoHeaderY + 25;
+        doc.rect(60, photoFrameY, 220, 140)
            .lineWidth(2)
            .strokeColor('#e2e8f0')
            .stroke();
         
-        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 65, doc.y + 40, { 
+        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 65, photoFrameY + 5, { 
           width: 210, 
           height: 130,
           fit: [210, 130],
@@ -200,7 +208,7 @@ export class PDFGenerator {
           valign: 'center'
         });
         
-        doc.y += 185;
+        doc.y = photoFrameY + 150;
       } catch (error) {
         console.error('Error adding IC/Passport photo:', error);
         doc.y += 20;
@@ -211,16 +219,20 @@ export class PDFGenerator {
   }
 
   private addVehicleSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    // Section header
-    doc.rect(50, doc.y, 500, 35)
+    // Add spacing before section
+    doc.y += 15;
+    
+    // Section header with proper positioning
+    const headerY = doc.y;
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#f0fff4', '#9ae6b4');
     
-    doc.fontSize(16).font('Helvetica-Bold')
+    doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('🚗 VEHICLE INFORMATION', 60, doc.y - 25);
+       .text('🚗 VEHICLE INFORMATION', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 20;
+    doc.y = headerY + 45;
     
     const startY = doc.y;
     doc.fontSize(11).font('Helvetica-Bold')
@@ -251,51 +263,66 @@ export class PDFGenerator {
   }
 
   private addRentalDetailsSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    // Section header
-    doc.rect(50, doc.y, 500, 35)
+    // Add spacing before section
+    doc.y += 15;
+    
+    // Section header with proper positioning
+    const headerY = doc.y;
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#fff5f5', '#fc8181');
     
-    doc.fontSize(16).font('Helvetica-Bold')
+    doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('📅 RENTAL PERIOD', 60, doc.y - 25);
+       .text('📅 RENTAL PERIOD', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 20;
+    doc.y = headerY + 45;
     
     const startY = doc.y;
     
-    // Rental period in a modern card layout
-    doc.rect(60, startY, 480, 60)
+    // Rental period in a modern card layout with proper spacing
+    const cardY = doc.y;
+    doc.rect(60, cardY, 480, 55)
        .fillAndStroke('#f8fafc', '#cbd5e0');
     
-    doc.fontSize(12).font('Helvetica-Bold')
+    doc.fontSize(11).font('Helvetica-Bold')
        .fillColor('#2b6cb0');
     
-    doc.text('Start Date', 80, startY + 15);
-    doc.text('End Date', 250, startY + 15);
-    doc.text('Duration', 420, startY + 15);
+    doc.text('Start Date', 80, cardY + 12);
+    doc.text('End Date', 250, cardY + 12);
+    doc.text('Duration', 420, cardY + 12);
     
-    doc.fontSize(14).font('Helvetica')
+    doc.fontSize(12).font('Helvetica')
        .fillColor('#1a202c');
     
-    doc.text(new Date(rental.startDate).toLocaleDateString('en-GB'), 80, startY + 35);
-    doc.text(new Date(rental.endDate).toLocaleDateString('en-GB'), 250, startY + 35);
-    doc.text(`${rental.totalDays} Days`, 420, startY + 35);
+    doc.text(new Date(rental.startDate).toLocaleDateString('en-GB'), 80, cardY + 30);
+    doc.text(new Date(rental.endDate).toLocaleDateString('en-GB'), 250, cardY + 30);
+    doc.text(`${rental.totalDays} Days`, 420, cardY + 30);
     
-    doc.y = startY + 80;
+    doc.y = cardY + 70;
   }
 
   private addPaymentSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    // Section header
-    doc.rect(50, doc.y, 500, 35)
+    // Check if we need a new page
+    if (doc.y > 650) {
+      doc.addPage();
+      doc.y = 50;
+    }
+    
+    // Add spacing before section
+    doc.y += 15;
+    
+    // Section header with proper positioning
+    const headerY = doc.y;
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#fffaf0', '#f6ad55');
     
-    doc.fontSize(16).font('Helvetica-Bold')
+    doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('💰 PAYMENT BREAKDOWN', 60, doc.y - 25);
+       .text('💰 PAYMENT BREAKDOWN', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 30;
+    doc.y = headerY + 45;
     
     // Payment table
     const tableY = doc.y;
@@ -361,7 +388,7 @@ export class PDFGenerator {
     // Introduction with modern styling
     doc.fontSize(11).font('Helvetica')
        .fillColor('#4a5568')
-       .text('This Agreement outlines the terms for vehicle rental from Drive KL Rental System. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.', {
+       .text('This Agreement outlines the terms for vehicle rental from Budget Plus Transport Sdn Bhd. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.', {
          width: 500,
          align: 'justify'
        });
@@ -631,7 +658,7 @@ export class PDFGenerator {
     doc.moveDown(4);
     doc.fontSize(9).font('Helvetica')
        .fillColor('#718096')
-       .text('This document was digitally generated and contains legally binding terms. For inquiries, contact Drive KL Rental System at drivekl@rental.com', {
+       .text('This document was digitally generated and contains legally binding terms. For inquiries, contact Budget Plus Transport Sdn Bhd at info@budgetplus.com.my', {
          width: 500,
          align: 'center'
        });
