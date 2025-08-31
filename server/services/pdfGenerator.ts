@@ -110,9 +110,6 @@ export class PDFGenerator {
        .text('BUDGET PLUS TRANSPORT SDN BHD', 220, 55, { align: 'left' });
     
     
-    doc.fontSize(9)
-       .fillColor('#718096')
-       .text('Phone: +60 17-382 8678 | Email: info@budgetplus.com.my', 220, 95);
 
     // Professional subtitle with accent color
     doc.fontSize(22).font('Helvetica-Bold')
@@ -653,7 +650,7 @@ export class PDFGenerator {
     doc.moveDown(4);
     doc.fontSize(9).font('Helvetica')
        .fillColor('#718096')
-       .text('This document was digitally generated and contains legally binding terms. For inquiries, contact Budget Plus Transport Sdn Bhd at info@budgetplus.com.my', {
+       .text('This document was digitally generated and contains legally binding terms. For inquiries, contact Budget Plus Transport Sdn Bhd at info@budgetplus.com.my', 60, doc.y, {
          width: 500,
          align: 'center'
        });
@@ -740,7 +737,6 @@ export class PDFGenerator {
       // Company Header (adjusted position to avoid logo overlap)
       doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', 160, 60, { align: 'left' });
       doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 160, 85);
-      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@bpcr.com', 160, 110);
       
       // Invoice Title
       doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
