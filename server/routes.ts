@@ -548,11 +548,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = staffLoginSchema.parse(req.body);
       
-      // For now, use hardcoded credentials as specified
-      if (username === "Akib" && password === "1234") {
+      // Staff credentials (case-insensitive usernames)
+      const staffCredentials = [
+        { id: 1, username: "Akib", password: "1234" },
+        { id: 2, username: "MohammadR", password: "5839" },
+        { id: 3, username: "Mohanad", password: "8386" },
+        { id: 4, username: "Office", password: "9090" },
+        { id: 5, username: "Abonawaf", password: "9090" }
+      ];
+
+      // Find matching staff (case-insensitive username comparison)
+      const matchingStaff = staffCredentials.find(staff => 
+        staff.username.toLowerCase() === username.toLowerCase() && 
+        staff.password === password
+      );
+
+      if (matchingStaff) {
         res.json({ 
-          id: 1, 
-          username: "Akib",
+          id: matchingStaff.id, 
+          username: matchingStaff.username,
           message: "Login successful" 
         });
       } else {
