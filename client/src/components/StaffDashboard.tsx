@@ -315,8 +315,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                               variant="outline"
                               onClick={() => {
                                 if (customer.icPassportUrl) {
-                                  const filename = customer.icPassportUrl.split('/').pop();
-                                  window.open(`/uploads/${filename}`, '_blank');
+                                  window.open(customer.icPassportUrl, '_blank');
                                 } else {
                                   toast({
                                     title: "No Document",
@@ -336,8 +335,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                               variant="outline"
                               onClick={() => {
                                 if (customer.utilityBillUrl) {
-                                  const filename = customer.utilityBillUrl.split('/').pop();
-                                  window.open(`/uploads/${filename}`, '_blank');
+                                  window.open(customer.utilityBillUrl, '_blank');
                                 } else {
                                   toast({
                                     title: "No Document",
@@ -455,9 +453,38 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         </div>
                         
                         <div className="mt-4 pt-3 border-t border-slate-200">
-                          <p className="text-xs text-slate-500">
-                            Customer ID: {rental.customerId} • Created: {new Date(rental.createdAt).toLocaleDateString()}
-                          </p>
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs text-slate-500">
+                              Customer ID: {rental.customerId} • Created: {new Date(rental.createdAt).toLocaleDateString()}
+                            </p>
+                            <div className="flex items-center space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  try {
+                                    if (rental.agreementPdfUrl) {
+                                      // Try direct download first
+                                      window.open(rental.agreementPdfUrl, '_blank');
+                                    } else {
+                                      // Generate PDF if not available
+                                      window.open(`/api/rentals/${rental.id}/download-agreement`, '_blank');
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "Download Error",
+                                      description: "Failed to download PDF agreement",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              >
+                                <Download className="w-4 h-4 mr-1" />
+                                PDF
+                              </Button>
+                            </div>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -583,7 +610,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                 ) : (
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <p className="text-slate-600">Showing {staffLogs.length} activity logs</p>
+                      <p className="text-slate-600">Showing latest {Math.min(staffLogs.length, 15)} of {staffLogs.length} activity logs</p>
                       <Button
                         onClick={() => {
                           setChangelogAuthenticated(false);
@@ -607,6 +634,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                       ) : (
                         staffLogs
                           .sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                          .slice(0, 15)
                           .map((log: any) => {
                             const isLogin = log.action === 'STAFF_LOGIN';
                             const actionColor = isLogin ? 'text-green-600' : log.action.includes('DELETE') ? 'text-red-600' : 'text-blue-600';
