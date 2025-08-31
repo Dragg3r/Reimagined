@@ -629,7 +629,14 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 const vehicleSchema = z.object({
   name: z.string().min(1, "Vehicle name is required"),
   category: z.string().min(1, "Category is required"),
-  mileageLimit: z.number().min(0, "Mileage limit must be 0 or greater"),
+  mileageLimit: z.union([z.number(), z.string()]).transform((val) => {
+    if (typeof val === 'string') {
+      if (val === '') return 0;
+      const num = parseInt(val);
+      return isNaN(num) ? 0 : num;
+    }
+    return val;
+  }).refine((val) => val >= 0, "Mileage limit must be 0 or greater"),
   isActive: z.boolean().default(true),
 });
 
@@ -825,7 +832,14 @@ function VehicleManagement() {
                           type="number"
                           placeholder="e.g., 300"
                           className="input-glass"
-                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === '') {
+                              field.onChange('');
+                            } else {
+                              field.onChange(parseInt(value) || 0);
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />
