@@ -10,7 +10,7 @@ import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,9 +28,28 @@ interface StaffDashboardProps {
 
 export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [selectedFilter, setSelectedFilter] = useState("ALL");
+  const [changelogAuth, setChangelogAuth] = useState({ username: "", password: "" });
+  const [changelogAuthenticated, setChangelogAuthenticated] = useState(false);
+  const [staffLogs, setStaffLogs] = useState([]);
   const { toast } = useToast();
   const { staff } = useAuth();
   const queryClient = useQueryClient();
+
+  // Helper function to create staff logs
+  const createStaffLog = async (action: string, targetType: string, targetId?: number, details?: any) => {
+    try {
+      await apiRequest('POST', '/api/staff/logs', {
+        staffId: staff?.id || 0,
+        staffUsername: staff?.username || 'Unknown',
+        action,
+        targetType,
+        targetId,
+        details: details || {}
+      });
+    } catch (error) {
+      console.error('Failed to create staff log:', error);
+    }
+  };
 
   const { data: customers, isLoading: customersLoading } = useQuery({
     queryKey: ['/api/staff/customers'],
@@ -54,10 +73,15 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ customerId, status }: { customerId: number; status: string }) => {
-      return apiRequest('PATCH', `/api/staff/customers/${customerId}/status`, { status });
+      return apiRequest('PATCH', `/api/staff/customers/${customerId}/status`, { 
+        status, 
+        staffId: staff?.id,
+        staffUsername: staff?.username 
+      });
     },
-    onSuccess: () => {
+    onSuccess: async (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/staff/customers'] });
+      await createStaffLog('customer_status_updated', 'customer', variables.customerId, { newStatus: variables.status });
       toast({
         title: "Status Updated",
         description: "Customer status has been updated successfully.",
@@ -124,7 +148,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
         <div className="max-w-7xl mx-auto">
           <Tabs defaultValue="customers" className="space-y-6">
             {/* Mobile-Optimized Tab List */}
-            <TabsList className="glass grid grid-cols-6 h-auto p-1 gap-1">
+            <TabsList className="glass grid grid-cols-7 h-auto p-1 gap-1">
               <TabsTrigger 
                 value="customers" 
                 className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
@@ -166,6 +190,13 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               >
                 <Car className="w-4 h-4 mb-1" />
                 Vehicles
+              </TabsTrigger>
+              <TabsTrigger 
+                value="changelog" 
+                className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
+              >
+                <Shield className="w-4 h-4 mb-1" />
+                Changelog
               </TabsTrigger>
             </TabsList>
 
@@ -383,6 +414,150 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             {/* Vehicles Tab */}
             <TabsContent value="vehicles" className="space-y-4">
               <VehicleManagement />
+            </TabsContent>
+
+            {/* Changelog Tab */}
+            <TabsContent value="changelog" className="space-y-4">
+              <div className="glass rounded-xl p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-slate-800 flex items-center">
+                    <Shield className="w-5 h-5 mr-2 text-blue-500" />
+                    Staff Activity Changelog
+                  </h2>
+                </div>
+
+                {!changelogAuthenticated ? (
+                  <div className="max-w-md mx-auto">
+                    <div className="text-center mb-6">
+                      <Shield className="w-12 h-12 mx-auto mb-4 text-yellow-500" />
+                      <h3 className="text-lg font-semibold text-slate-800 mb-2">Restricted Access</h3>
+                      <p className="text-slate-600">Please enter superstaff credentials to view the changelog</p>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Username</label>
+                        <input
+                          type="text"
+                          value={changelogAuth.username}
+                          onChange={(e) => setChangelogAuth(prev => ({ ...prev, username: e.target.value }))}
+                          className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter username"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                        <input
+                          type="password"
+                          value={changelogAuth.password}
+                          onChange={(e) => setChangelogAuth(prev => ({ ...prev, password: e.target.value }))}
+                          className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter password"
+                        />
+                      </div>
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/staff/logs/view', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(changelogAuth)
+                            });
+                            
+                            if (response.ok) {
+                              const logs = await response.json();
+                              setStaffLogs(logs);
+                              setChangelogAuthenticated(true);
+                              toast({
+                                title: "Access Granted",
+                                description: "Changelog loaded successfully."
+                              });
+                            } else {
+                              toast({
+                                title: "Access Denied",
+                                description: "Invalid superstaff credentials.",
+                                variant: "destructive"
+                              });
+                            }
+                          } catch (error) {
+                            toast({
+                              title: "Error",
+                              description: "Failed to authenticate. Please try again.",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
+                      >
+                        <Shield className="w-4 h-4 mr-2" />
+                        Access Changelog
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-slate-600">Showing {staffLogs.length} activity logs</p>
+                      <Button
+                        onClick={() => {
+                          setChangelogAuthenticated(false);
+                          setStaffLogs([]);
+                          setChangelogAuth({ username: "", password: "" });
+                        }}
+                        variant="outline"
+                        size="sm"
+                      >
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Lock
+                      </Button>
+                    </div>
+
+                    <div className="space-y-3 max-h-96 overflow-y-auto">
+                      {staffLogs.length === 0 ? (
+                        <div className="text-center py-8">
+                          <Clock className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+                          <p className="text-slate-600">No activity logs found</p>
+                        </div>
+                      ) : (
+                        staffLogs.map((log: any) => (
+                          <div key={log.id} className="glass-dark rounded-lg p-4 border border-slate-200">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center">
+                                <Badge className="w-4 h-4 mr-2 text-blue-500" />
+                                <span className="font-medium text-slate-800">{log.staffUsername}</span>
+                                <span className="text-sm text-slate-500 ml-2">ID: {log.staffId}</span>
+                              </div>
+                              <span className="text-xs text-slate-500">
+                                {new Date(log.timestamp).toLocaleString()}
+                              </span>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                              <div>
+                                <span className="text-slate-600">Action:</span>
+                                <span className="font-medium ml-2">{log.action}</span>
+                              </div>
+                              <div>
+                                <span className="text-slate-600">Target:</span>
+                                <span className="font-medium ml-2">{log.targetType} #{log.targetId}</span>
+                              </div>
+                            </div>
+                            
+                            {log.details && Object.keys(log.details).length > 0 && (
+                              <div className="mt-3 pt-3 border-t border-slate-200">
+                                <span className="text-xs text-slate-600">Details:</span>
+                                <pre className="text-xs text-slate-700 mt-1 bg-slate-50 p-2 rounded">
+                                  {JSON.stringify(log.details, null, 2)}
+                                </pre>
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </TabsContent>
           </Tabs>
         </div>

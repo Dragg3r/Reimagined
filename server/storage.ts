@@ -1,4 +1,4 @@
-import { customers, rentals, staff, vehicles, deliveries, invoices, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice } from "@shared/schema";
+import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
 
@@ -47,6 +47,10 @@ export interface IStorage {
   createInvoice(invoice: InsertInvoice): Promise<Invoice>;
   getAllInvoices(): Promise<Invoice[]>;
   deleteInvoice(id: number): Promise<void>;
+
+  // Staff logging methods
+  createStaffLog(log: InsertStaffLog): Promise<StaffLog>;
+  getAllStaffLogs(): Promise<StaffLog[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -377,6 +381,19 @@ export class DatabaseStorage implements IStorage {
 
     const rentalsList = await db.select().from(rentals).where(conditions).orderBy(desc(rentals.createdAt));
     return { rentals: rentalsList };
+  }
+
+  // Staff logging methods
+  async createStaffLog(log: InsertStaffLog): Promise<StaffLog> {
+    const [staffLog] = await db
+      .insert(staffLogs)
+      .values(log)
+      .returning();
+    return staffLog;
+  }
+
+  async getAllStaffLogs(): Promise<StaffLog[]> {
+    return await db.select().from(staffLogs).orderBy(desc(staffLogs.timestamp));
   }
 }
 

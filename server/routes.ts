@@ -554,7 +554,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { id: 2, username: "MohammadR", password: "5839" },
         { id: 3, username: "Mohanad", password: "8386" },
         { id: 4, username: "Office", password: "9090" },
-        { id: 5, username: "Abonawaf", password: "9090" }
+        { id: 5, username: "Abonawaf", password: "0088" },
+        { id: 6, username: "Shah", password: "1723" },
+        { id: 7, username: "Husna", password: "5234" },
+        { id: 8, username: "Omnawaf", password: "0088" },
+        { id: 99, username: "superstaff", password: "7145" }
       ];
 
       // Find matching staff (case-insensitive username comparison)
@@ -594,14 +598,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/staff/customers/:id/reset-password", async (req, res) => {
     try {
       const customerId = parseInt(req.params.id);
-      const { newPassword } = req.body;
+      const { newPassword, staffId, staffUsername } = req.body;
       
       if (!newPassword || newPassword.length < 4) {
         return res.status(400).json({ message: "Password must be at least 4 characters" });
       }
 
+      const customer = await storage.getCustomerById(customerId);
       const hashedPassword = await storage.hashPassword(newPassword);
       await storage.updateCustomerPassword(customerId, hashedPassword);
+      
+      // Log the action
+      await storage.createStaffLog({
+        staffId: staffId || 1,
+        staffUsername: staffUsername || 'Unknown',
+        action: 'customer_password_reset',
+        targetType: 'customer',
+        targetId: customerId,
+        details: { customerName: customer?.fullName, ipAddress: req.ip }
+      });
       
       res.json({ message: "Password reset successfully" });
     } catch (error) {
@@ -640,13 +655,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/staff/customers/:id/status", async (req, res) => {
     try {
       const customerId = parseInt(req.params.id);
-      const { status } = req.body;
+      const { status, staffId, staffUsername } = req.body;
       
       if (!['active', 'blacklisted'].includes(status)) {
         return res.status(400).json({ message: "Invalid status" });
       }
 
+      const customer = await storage.getCustomerById(customerId);
+      const oldStatus = customer?.status;
+      
       await storage.updateCustomerStatus(customerId, status);
+      
+      // Log the action
+      await storage.createStaffLog({
+        staffId: staffId || 1,
+        staffUsername: staffUsername || 'Unknown',
+        action: 'customer_status_updated',
+        targetType: 'customer',
+        targetId: customerId,
+        details: { oldStatus, newStatus: status, customerName: customer?.fullName }
+      });
+      
       res.json({ message: "Customer status updated successfully" });
     } catch (error) {
       console.error("Update status error:", error);
@@ -680,7 +709,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/staff/customers/:id", async (req, res) => {
     try {
       const customerId = parseInt(req.params.id);
+      const { staffId, staffUsername } = req.body;
+      
+      const customer = await storage.getCustomerById(customerId);
       await storage.deleteCustomer(customerId);
+      
+      // Log the action
+      await storage.createStaffLog({
+        staffId: staffId || 1,
+        staffUsername: staffUsername || 'Unknown',
+        action: 'customer_deleted',
+        targetType: 'customer',
+        targetId: customerId,
+        details: { customerName: customer?.fullName, customerEmail: customer?.email }
+      });
       
       res.json({ message: "Customer deleted successfully" });
     } catch (error) {
@@ -899,6 +941,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Download rentals PDF error:", error);
       res.status(500).json({ message: "Failed to download rentals PDF", error: (error as Error).message });
+    }
+  });
+
+  // Staff Logging Routes
+  
+  // Create Staff Log
+  app.post("/api/staff/logs", async (req, res) => {
+    try {
+      const logData = req.body;
+      const staffLog = await storage.createStaffLog(logData);
+      res.json(staffLog);
+    } catch (error) {
+      console.error("Create staff log error:", error);
+      res.status(500).json({ message: "Failed to create staff log", error: error.message });
+    }
+  });
+
+  // Get All Staff Logs (Protected - requires superstaff authentication)
+  app.post("/api/staff/logs/view", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Verify superstaff credentials
+      if (username?.toLowerCase() !== "superstaff" || password !== "7145") {
+        return res.status(401).json({ message: "Access denied. Superstaff credentials required." });
+      }
+      
+      const logs = await storage.getAllStaffLogs();
+      res.json(logs);
+    } catch (error) {
+      console.error("Get staff logs error:", error);
+      res.status(500).json({ message: "Failed to get staff logs", error: error.message });
     }
   });
 

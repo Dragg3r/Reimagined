@@ -80,6 +80,17 @@ export const invoices = pgTable("invoices", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const staffLogs = pgTable("staff_logs", {
+  id: serial("id").primaryKey(),
+  staffId: integer("staff_id").notNull(),
+  staffUsername: text("staff_username").notNull(),
+  action: text("action").notNull(), // "customer_created", "customer_updated", "customer_deleted", "rental_deleted", etc.
+  targetType: text("target_type").notNull(), // "customer", "rental", "vehicle", etc.
+  targetId: integer("target_id"), // ID of the affected record
+  details: jsonb("details").default({}), // Additional details about the action
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
 export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
   createdAt: true,
@@ -121,8 +132,15 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   updatedAt: true,
 });
 
+export const insertStaffLogSchema = createInsertSchema(staffLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type Customer = typeof customers.$inferSelect;
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
+export type StaffLog = typeof staffLogs.$inferSelect;
+export type InsertStaffLog = z.infer<typeof insertStaffLogSchema>;
 export type Rental = typeof rentals.$inferSelect;
 export type InsertRental = z.infer<typeof insertRentalSchema>;
 export type Staff = typeof staff.$inferSelect;
