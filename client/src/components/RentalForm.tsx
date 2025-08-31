@@ -149,8 +149,9 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
     mutationFn: async (rentalId: number) => {
       console.log("Generating agreement for rental ID:", rentalId);
       const response = await apiRequest('POST', `/api/rentals/${rentalId}/generate-agreement`);
-      console.log("Agreement generation response:", response);
-      return response;
+      const data = await response.json();
+      console.log("Agreement generation response:", data);
+      return data;
     },
     onSuccess: (data) => {
       console.log("Agreement generated successfully:", data);
