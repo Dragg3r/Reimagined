@@ -25,7 +25,7 @@ export interface IStorage {
   checkVehicleAvailability(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<boolean>;
   getVehicleSchedule(vehicle: string, month?: number, year?: number): Promise<Rental[]>;
   getConflictingRentals(vehicle: string, startDate: Date, endDate: Date, excludeRentalId?: number): Promise<Rental[]>;
-  getCalendarBookings(month?: number, year?: number): Promise<Rental[]>;
+  getCalendarBookings(month?: number, year?: number): Promise<any[]>;
 
   // Staff methods
   getStaffByUsername(username: string): Promise<Staff | undefined>;
@@ -237,7 +237,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(rentals).where(conditions);
   }
 
-  async getCalendarBookings(month?: number, year?: number): Promise<Rental[]> {
+  async getCalendarBookings(month?: number, year?: number): Promise<any[]> {
     let conditions = ne(rentals.status, 'cancelled');
 
     if (month && year) {
@@ -260,7 +260,7 @@ export class DatabaseStorage implements IStorage {
             gte(rentals.endDate, endOfMonth)
           )
         )
-      );
+      ) as any;
     }
 
     const rentalBookings = await db.select({

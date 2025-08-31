@@ -259,7 +259,7 @@ export default function InvoiceGenerator() {
       </div>
 
       {/* Invoices List */}
-      {invoices.length === 0 ? (
+      {(!invoices || (invoices as any[]).length === 0) ? (
         <Card className="glass">
           <CardContent className="p-8 text-center">
             <Receipt className="w-16 h-16 mx-auto mb-4 text-slate-400" />

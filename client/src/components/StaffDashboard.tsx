@@ -234,13 +234,13 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                     <Users className="w-8 h-8 mx-auto mb-2 text-blue-500 animate-pulse" />
                     <p>Loading customers...</p>
                   </div>
-                ) : !customers?.length ? (
+                ) : !customers || (customers as Customer[]).length === 0 ? (
                   <div className="glass rounded-xl p-8 text-center">
                     <Users className="w-12 h-12 mx-auto mb-4 text-slate-400" />
                     <p className="text-slate-600">No customers found</p>
                   </div>
                 ) : (
-                  customers.map((customer: Customer) => (
+                  (customers as Customer[]).map((customer: Customer) => (
                     <Card key={customer.id} className="glass hover:shadow-lg transition-all duration-300">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -305,6 +305,70 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             </div>
                           </div>
                         </div>
+                        
+                        {/* Document viewing section */}
+                        <div className="mt-4 pt-3 border-t border-slate-200">
+                          <p className="text-sm font-medium text-slate-700 mb-2">Customer Documents</p>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                if (customer.icPassportUrl) {
+                                  const filename = customer.icPassportUrl.split('/').pop();
+                                  window.open(`/uploads/${filename}`, '_blank');
+                                } else {
+                                  toast({
+                                    title: "No Document",
+                                    description: "IC/Passport document not found",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <Badge className="w-4 h-4 mr-1" />
+                              View IC/Passport
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                if (customer.utilityBillUrl) {
+                                  const filename = customer.utilityBillUrl.split('/').pop();
+                                  window.open(`/uploads/${filename}`, '_blank');
+                                } else {
+                                  toast({
+                                    title: "No Document",
+                                    description: "Utility bill document not found",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                              className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                            >
+                              <FileText className="w-4 h-4 mr-1" />
+                              View Bill
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                // Show customer information in a modal or expandable section
+                                toast({
+                                  title: "Customer Information",
+                                  description: `IC/Passport: ${customer.icPassportNumber || 'N/A'} | Address: ${customer.address} | Social Media: ${customer.socialMediaHandle || 'N/A'}`,
+                                });
+                              }}
+                              className="text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                            >
+                              <Eye className="w-4 h-4 mr-1" />
+                              View Info
+                            </Button>
+                          </div>
+                        </div>
                       </CardContent>
                     </Card>
                   ))
@@ -344,13 +408,13 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                     <FileText className="w-8 h-8 mx-auto mb-2 text-blue-500 animate-pulse" />
                     <p>Loading rentals...</p>
                   </div>
-                ) : !rentals?.length ? (
+                ) : !rentals || (rentals as Rental[]).length === 0 ? (
                   <div className="glass rounded-xl p-8 text-center">
                     <FileText className="w-12 h-12 mx-auto mb-4 text-slate-400" />
                     <p className="text-slate-600">No rental agreements found</p>
                   </div>
                 ) : (
-                  rentals.map((rental: Rental) => (
+                  (rentals as Rental[]).map((rental: Rental) => (
                     <Card key={rental.id} className="glass hover:shadow-lg transition-all duration-300">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
@@ -415,7 +479,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                     <p>Loading calendar...</p>
                   </div>
                 ) : (
-                  <BookingCalendar bookings={calendarBookings || []} />
+                  <BookingCalendar bookings={(calendarBookings as any[]) || []} />
                 )}
               </div>
             </TabsContent>
@@ -874,14 +938,14 @@ function VehicleManagement() {
             <Car className="w-8 h-8 mx-auto mb-2 text-blue-500 animate-pulse" />
             <p>Loading vehicles...</p>
           </div>
-        ) : !vehicles.length ? (
+        ) : !vehicles || (vehicles as any[]).length === 0 ? (
           <div className="glass rounded-xl p-8 text-center">
             <Car className="w-12 h-12 mx-auto mb-4 text-slate-400" />
             <p className="text-slate-600">No vehicles found</p>
             <p className="text-sm text-slate-500 mt-2">Add your first vehicle to get started</p>
           </div>
         ) : (
-          vehicles.map((vehicle: any) => (
+          (vehicles as any[]).map((vehicle: any) => (
             <Card key={vehicle.id} className="glass hover:shadow-lg transition-all duration-300">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
