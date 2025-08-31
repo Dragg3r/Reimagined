@@ -30,25 +30,25 @@ export class WhatsAppService {
   }
 
   private createWhatsAppMessage(customerName: string, rentalDetails: any, pdfUrl?: string): string {
-    // Use current host for PDF links
-    const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
+    // Use proper domain for PDF links
+    const baseUrl = process.env.BASE_URL || 'https://budgetplusrental.xyz';
     const fullPdfUrl = pdfUrl ? `${baseUrl}${pdfUrl}` : '';
     
     return `Hello ${customerName}!
 
-Your Budget Plus Transport rental agreement is ready! 📄
+Your Budget Plus Transport rental agreement is ready!
 
 *Rental Details:*
-🚗 Vehicle: ${rentalDetails.vehicle} - ${rentalDetails.color}
-📅 Period: ${new Date(rentalDetails.startDate).toLocaleDateString()} - ${new Date(rentalDetails.endDate).toLocaleDateString()}
-💰 Total: RM ${rentalDetails.grandTotal}
+Vehicle: ${rentalDetails.vehicle} - ${rentalDetails.color}
+Period: ${new Date(rentalDetails.startDate).toLocaleDateString()} - ${new Date(rentalDetails.endDate).toLocaleDateString()}
+Total: RM ${rentalDetails.grandTotal}
 
-📎 *Download your agreement here:*
+*Download your agreement here:*
 ${fullPdfUrl}
 
 Please save this document for your records. If you have any questions, feel free to contact us.
 
-Thank you for choosing Budget Plus Transport Sdn Bhd! 🙏
+Thank you for choosing Budget Plus Transport Sdn Bhd!
 
 --
 Budget Plus Transport Team`;

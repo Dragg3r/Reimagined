@@ -556,6 +556,46 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                 <Phone className="w-4 h-4 mr-1" />
                                 WhatsApp
                               </Button>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  if (window.confirm(`Are you sure you want to delete this rental agreement for ${rental.vehicle}? This action cannot be undone.`)) {
+                                    try {
+                                      const response = await fetch(`/api/staff/rentals/${rental.id}`, {
+                                        method: 'DELETE',
+                                      });
+                                      
+                                      if (response.ok) {
+                                        toast({
+                                          title: "Rental Deleted!",
+                                          description: `Rental agreement for ${rental.vehicle} has been deleted.`,
+                                        });
+                                        // Refresh the rentals list
+                                        window.location.reload();
+                                      } else {
+                                        const errorData = await response.json();
+                                        toast({
+                                          title: "Delete Failed",
+                                          description: errorData.message || "Failed to delete rental agreement",
+                                          variant: "destructive",
+                                        });
+                                      }
+                                    } catch (error) {
+                                      toast({
+                                        title: "Delete Error",
+                                        description: "Failed to delete rental agreement",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  }
+                                }}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-4 h-4 mr-1" />
+                                Delete
+                              </Button>
                             </div>
                           </div>
                         </div>
