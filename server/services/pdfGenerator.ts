@@ -109,9 +109,6 @@ export class PDFGenerator {
        .fillColor('#1a365d')
        .text('BUDGET PLUS TRANSPORT SDN BHD', 220, 55, { align: 'left' });
     
-    doc.fontSize(13).font('Helvetica')
-       .fillColor('#4a5568')
-       .text('Professional Car Rental Services', 220, 80);
     
     doc.fontSize(9)
        .fillColor('#718096')
@@ -380,7 +377,7 @@ export class PDFGenerator {
     
     doc.fontSize(18).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('📋 TERMS & CONDITIONS', 60, 65, { align: 'left' });
+       .text('TERMS & CONDITIONS', 60, 65, { align: 'left' });
     
     doc.fillColor('#000000');
     doc.y = 110;

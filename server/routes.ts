@@ -559,8 +559,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.updateRentalPdf(rental.id, pdfPath);
       }
 
-      // Generate WhatsApp link with message
-      const result = await whatsappService.sendDocument(customer.phone, pdfPath, customer.fullName, rental);
+      // Generate WhatsApp link with message and PDF URL
+      const pdfUrl = `/api/rentals/${rental.id}/download-agreement`;
+      const result = await whatsappService.sendDocument(customer.phone, pdfPath, customer.fullName, rental, pdfUrl);
 
       res.json({
         success: true,
