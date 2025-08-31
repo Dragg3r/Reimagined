@@ -130,8 +130,8 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
             <Truck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Deliveries</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Manage delivery records</p>
+            <h2 className="text-xl font-bold text-slate-800 ">Deliveries</h2>
+            <p className="text-sm text-slate-600 ">Manage delivery records</p>
           </div>
         </div>
 
@@ -148,7 +148,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                 <Truck className="w-5 h-5 mr-2" />
                 Add New Delivery
               </DialogTitle>
-              <DialogDescription className="text-slate-600 dark:text-slate-400">
+              <DialogDescription className="text-slate-600 ">
                 Track vehicle delivery with KM and expense details
               </DialogDescription>
             </DialogHeader>
@@ -156,51 +156,51 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="vehicleDelivered" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="vehicleDelivered" className="block text-sm font-medium text-slate-700  mb-2">
                     Vehicle Delivered
                   </Label>
                   <Input
                     {...form.register("vehicleDelivered")}
                     placeholder="e.g., BMW X5"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="deliveryTime" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="deliveryTime" className="block text-sm font-medium text-slate-700  mb-2">
                     Delivery Time
                   </Label>
                   <Input
                     {...form.register("deliveryTime")}
                     type="datetime-local"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="fromLocation" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="fromLocation" className="block text-sm font-medium text-slate-700  mb-2">
                     From Location
                   </Label>
                   <Input
                     {...form.register("fromLocation")}
                     placeholder="Starting location"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="toLocation" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="toLocation" className="block text-sm font-medium text-slate-700  mb-2">
                     To Location
                   </Label>
                   <Input
                     {...form.register("toLocation")}
                     placeholder="Destination"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalKm" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="totalKm" className="block text-sm font-medium text-slate-700  mb-2">
                     Total KM
                   </Label>
                   <Input
@@ -208,12 +208,12 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="miscExpense" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="miscExpense" className="block text-sm font-medium text-slate-700  mb-2">
                     Misc Expense (RM)
                   </Label>
                   <Input
@@ -221,17 +221,17 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300  rounded-lg bg-white  text-slate-900  focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
               </div>
 
-              <div className="flex space-x-3 pt-6 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex space-x-3 pt-6 border-t border-slate-200 ">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddForm(false)}
-                  className="flex-1 py-3 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300"
+                  className="flex-1 py-3 border-slate-300  text-slate-700 "
                 >
                   Cancel
                 </Button>
@@ -253,8 +253,8 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
         {!Array.isArray(deliveries) || deliveries.length === 0 ? (
           <div className="glass rounded-xl p-8 text-center">
             <Truck className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-            <p className="text-slate-600 dark:text-slate-400">No delivery records yet</p>
-            <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">
+            <p className="text-slate-600 ">No delivery records yet</p>
+            <p className="text-sm text-slate-500  mt-1">
               Add your first delivery to get started
             </p>
           </div>
@@ -283,7 +283,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                   <div className="flex items-center">
                     <Clock className="w-4 h-4 mr-2 text-blue-500" />
                     <div>
-                      <p className="text-slate-600 dark:text-slate-400">Time</p>
+                      <p className="text-slate-600 ">Time</p>
                       <p className="font-medium">
                         {new Date(delivery.deliveryTime).toLocaleString()}
                       </p>
@@ -293,7 +293,7 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                   <div className="flex items-center">
                     <MapPin className="w-4 h-4 mr-2 text-orange-500" />
                     <div>
-                      <p className="text-slate-600 dark:text-slate-400">Route</p>
+                      <p className="text-slate-600 ">Route</p>
                       <p className="font-medium text-xs">
                         {delivery.fromLocation} → {delivery.toLocation}
                       </p>
@@ -301,18 +301,18 @@ export default function DeliverySection({ staffId, staffName }: DeliverySectionP
                   </div>
                   
                   <div className="text-center">
-                    <p className="text-slate-600 dark:text-slate-400">Distance</p>
+                    <p className="text-slate-600 ">Distance</p>
                     <p className="font-bold text-purple-600">{delivery.totalKm} KM</p>
                   </div>
                   
                   <div className="text-center">
-                    <p className="text-slate-600 dark:text-slate-400">Expense</p>
+                    <p className="text-slate-600 ">Expense</p>
                     <p className="font-bold text-green-600">RM {delivery.miscExpense}</p>
                   </div>
                 </div>
                 
-                <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="mt-3 pt-3 border-t border-slate-200 ">
+                  <p className="text-xs text-slate-500 ">
                     Added by {delivery.staffName} • {new Date(delivery.createdAt).toLocaleDateString()}
                   </p>
                 </div>

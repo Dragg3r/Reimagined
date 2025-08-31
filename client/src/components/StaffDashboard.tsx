@@ -85,7 +85,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       {/* Mobile-First Header */}
       <div className="glass fixed top-0 left-0 right-0 z-40 px-4 py-3 border-b border-white/20">
         <div className="flex items-center justify-between">
@@ -94,15 +94,15 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Staff Dashboard</h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Welcome, {staff.username}</p>
+              <h1 className="text-lg font-bold text-slate-800">Staff Dashboard</h1>
+              <p className="text-sm text-slate-600">Welcome, {staff.username}</p>
             </div>
           </div>
           <Button
             onClick={() => onViewChange('role-selection')}
             variant="ghost"
             size="sm"
-            className="text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400"
+            className="text-slate-600 hover:text-red-600"
           >
             <LogOut className="w-4 h-4" />
           </Button>
@@ -155,7 +155,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             {/* Customers Tab */}
             <TabsContent value="customers" className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Customer Database</h2>
+                <h2 className="text-xl font-bold text-slate-800">Customer Database</h2>
               </div>
 
               <div className="grid gap-4">
@@ -167,7 +167,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                 ) : !customers?.length ? (
                   <div className="glass rounded-xl p-8 text-center">
                     <Users className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-                    <p className="text-slate-600 dark:text-slate-400">No customers found</p>
+                    <p className="text-slate-600">No customers found</p>
                   </div>
                 ) : (
                   customers.map((customer: Customer) => (
@@ -181,8 +181,8 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                               </span>
                             </div>
                             <div>
-                              <p className="text-slate-800 dark:text-slate-100">{customer.fullName}</p>
-                              <p className="text-sm text-slate-500 dark:text-slate-400 font-normal">
+                              <p className="text-slate-800">{customer.fullName}</p>
+                              <p className="text-sm text-slate-500 font-normal">
                                 ID: {customer.id}
                               </p>
                             </div>
@@ -212,7 +212,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           <div className="flex items-center">
                             <Mail className="w-4 h-4 mr-2 text-blue-500" />
                             <div>
-                              <p className="text-slate-600 dark:text-slate-400">Email</p>
+                              <p className="text-slate-600">Email</p>
                               <p className="font-medium truncate">{customer.email}</p>
                             </div>
                           </div>
@@ -220,7 +220,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           <div className="flex items-center">
                             <Phone className="w-4 h-4 mr-2 text-green-500" />
                             <div>
-                              <p className="text-slate-600 dark:text-slate-400">Phone</p>
+                              <p className="text-slate-600">Phone</p>
                               <p className="font-medium">{customer.phone}</p>
                             </div>
                           </div>
@@ -228,7 +228,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           <div className="flex items-center">
                             <MapPin className="w-4 h-4 mr-2 text-orange-500" />
                             <div>
-                              <p className="text-slate-600 dark:text-slate-400">Status</p>
+                              <p className="text-slate-600">Status</p>
                               <p className={`font-medium ${customer.status === 'active' ? 'text-green-600' : 'text-red-600'}`}>
                                 {customer.status}
                               </p>
@@ -245,7 +245,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             {/* Rentals Tab */}
             <TabsContent value="rentals" className="space-y-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Rental Agreements</h2>
+                <h2 className="text-xl font-bold text-slate-800">Rental Agreements</h2>
                 <div className="flex items-center space-x-2">
                   <Select value={selectedFilter} onValueChange={setSelectedFilter}>
                     <SelectTrigger className="w-40 glass-input">
@@ -277,7 +277,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                 ) : !rentals?.length ? (
                   <div className="glass rounded-xl p-8 text-center">
                     <FileText className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-                    <p className="text-slate-600 dark:text-slate-400">No rental agreements found</p>
+                    <p className="text-slate-600">No rental agreements found</p>
                   </div>
                 ) : (
                   rentals.map((rental: Rental) => (
@@ -298,30 +298,30 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                       <CardContent className="pt-0">
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                           <div>
-                            <p className="text-slate-600 dark:text-slate-400">Duration</p>
+                            <p className="text-slate-600">Duration</p>
                             <p className="font-bold text-blue-600">{rental.totalDays} days</p>
                           </div>
                           
                           <div>
-                            <p className="text-slate-600 dark:text-slate-400">Start Date</p>
+                            <p className="text-slate-600">Start Date</p>
                             <p className="font-medium">{new Date(rental.startDate).toLocaleDateString()}</p>
                           </div>
                           
                           <div>
-                            <p className="text-slate-600 dark:text-slate-400">End Date</p>
+                            <p className="text-slate-600">End Date</p>
                             <p className="font-medium">{new Date(rental.endDate).toLocaleDateString()}</p>
                           </div>
                           
                           <div>
-                            <p className="text-slate-600 dark:text-slate-400">Status</p>
+                            <p className="text-slate-600">Status</p>
                             <p className={`font-medium ${rental.status === 'completed' ? 'text-green-600' : 'text-yellow-600'}`}>
                               {rental.status}
                             </p>
                           </div>
                         </div>
                         
-                        <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700">
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <div className="mt-4 pt-3 border-t border-slate-200">
+                          <p className="text-xs text-slate-500">
                             Customer ID: {rental.customerId} • Created: {new Date(rental.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -335,7 +335,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             {/* Calendar Tab */}
             <TabsContent value="calendar" className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Booking Calendar</h2>
+                <h2 className="text-xl font-bold text-slate-800">Booking Calendar</h2>
               </div>
               
               <div className="glass rounded-xl p-6">

@@ -145,8 +145,8 @@ export default function InvoiceGenerator() {
             <Receipt className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Invoice Generator</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Quick invoice generation</p>
+            <h2 className="text-xl font-bold text-slate-800">Invoice Generator</h2>
+            <p className="text-sm text-slate-600">Quick invoice generation</p>
           </div>
         </div>
 
@@ -163,66 +163,66 @@ export default function InvoiceGenerator() {
                 <Receipt className="w-5 h-5 mr-2" />
                 Generate New Invoice
               </DialogTitle>
-              <DialogDescription className="text-slate-600 dark:text-slate-400">
-                Create a new invoice for Drive KL Executive Sdn Bhd
+              <DialogDescription className="text-slate-600">
+                Create a new invoice for Budget Plus Transportation Sdn Bhd
               </DialogDescription>
             </DialogHeader>
 
             {/* Company Info Display */}
             <div className="glass-dark rounded-lg p-4 mb-4">
-              <h3 className="font-bold text-slate-800 dark:text-slate-100">Drive KL Executive Sdn Bhd</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">UOB Bank - 7203015678</p>
+              <h3 className="font-bold text-slate-800">Budget Plus Transportation Sdn Bhd</h3>
+              <p className="text-sm text-slate-600">UOB Bank - 7203015678</p>
             </div>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="customerName" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="customerName" className="block text-sm font-medium text-slate-700 mb-2">
                     Customer Name
                   </Label>
                   <Input
                     {...form.register("customerName")}
                     placeholder="Enter customer name"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg bg-white text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="invoiceDate" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="invoiceDate" className="block text-sm font-medium text-slate-700  mb-2">
                     Invoice Date
                   </Label>
                   <Input
                     {...form.register("invoiceDate")}
                     type="date"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg bg-white text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="vehicleRented" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="vehicleRented" className="block text-sm font-medium text-slate-700  mb-2">
                     Vehicle Rented
                   </Label>
                   <Input
                     {...form.register("vehicleRented")}
                     placeholder="e.g., BMW X5 White"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg bg-white text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalDays" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="totalDays" className="block text-sm font-medium text-slate-700  mb-2">
                     Total Days
                   </Label>
                   <Input
                     {...form.register("totalDays", { valueAsNumber: true })}
                     type="number"
                     min="1"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg bg-white text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="totalAmount" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  <Label htmlFor="totalAmount" className="block text-sm font-medium text-slate-700  mb-2">
                     Total Amount (RM)
                   </Label>
                   <Input
@@ -230,17 +230,17 @@ export default function InvoiceGenerator() {
                     type="number"
                     step="0.01"
                     placeholder="0.00"
-                    className="w-full p-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg bg-white text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
               </div>
 
-              <div className="flex space-x-3 pt-6 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex space-x-3 pt-6 border-t border-slate-200">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowAddForm(false)}
-                  className="flex-1 py-3 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300"
+                  className="flex-1 py-3 border-slate-300 text-slate-700"
                 >
                   Cancel
                 </Button>
@@ -262,8 +262,8 @@ export default function InvoiceGenerator() {
         <Card className="glass">
           <CardContent className="p-8 text-center">
             <Receipt className="w-16 h-16 mx-auto mb-4 text-slate-400" />
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">No Invoices Generated</h3>
-            <p className="text-slate-600 dark:text-slate-400 mb-4">Generate your first invoice to get started</p>
+            <h3 className="text-lg font-semibold text-slate-800 mb-2">No Invoices Generated</h3>
+            <p className="text-slate-600 mb-4">Generate your first invoice to get started</p>
             <Button 
               onClick={() => setShowAddForm(true)}
               className="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700"
@@ -308,8 +308,8 @@ export default function InvoiceGenerator() {
                   <div className="flex items-center space-x-2">
                     <Calendar className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Date</p>
-                      <p className="font-medium text-slate-800 dark:text-slate-100">
+                      <p className="text-xs text-slate-500">Date</p>
+                      <p className="font-medium text-slate-800">
                         {new Date(invoice.invoiceDate).toLocaleDateString()}
                       </p>
                     </div>
@@ -317,22 +317,22 @@ export default function InvoiceGenerator() {
                   <div className="flex items-center space-x-2">
                     <Car className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Vehicle</p>
-                      <p className="font-medium text-slate-800 dark:text-slate-100">{invoice.vehicleRented}</p>
+                      <p className="text-xs text-slate-500 ">Vehicle</p>
+                      <p className="font-medium text-slate-800">{invoice.vehicleRented}</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
                     <DollarSign className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Amount</p>
-                      <p className="font-medium text-slate-800 dark:text-slate-100">RM {invoice.totalAmount}</p>
+                      <p className="text-xs text-slate-500 ">Amount</p>
+                      <p className="font-medium text-slate-800">RM {invoice.totalAmount}</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Calendar className="w-4 h-4 text-slate-400" />
                     <div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Days</p>
-                      <p className="font-medium text-slate-800 dark:text-slate-100">{invoice.totalDays}</p>
+                      <p className="text-xs text-slate-500 ">Days</p>
+                      <p className="font-medium text-slate-800">{invoice.totalDays}</p>
                     </div>
                   </div>
                 </div>

@@ -27,33 +27,12 @@
     --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
-  }
 }
 
 @layer components {
   /* Glass Morphism Effects */
   .glass {
-    @apply backdrop-blur-md bg-white/70 dark:bg-slate-800/70 border border-white/20 dark:border-slate-700/30 shadow-xl shadow-black/5;
+    @apply backdrop-blur-md bg-white/70 border border-white/20 shadow-xl shadow-black/5;
   }
   
   .glass-dark {
@@ -61,7 +40,7 @@
   }
 
   .glass-input {
-    @apply backdrop-blur-sm bg-white/50 dark:bg-slate-800/50 border border-white/30 dark:border-slate-600/30 rounded-xl px-4 py-3 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200;
+    @apply backdrop-blur-sm bg-white/50 border border-white/30 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-500 focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200;
   }
 
   /* Mobile-Optimized Buttons */
@@ -70,12 +49,12 @@
   }
 
   .btn-secondary {
-    @apply bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-white/30 dark:border-slate-600/30 text-slate-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-slate-700/90 font-medium rounded-xl px-6 py-3 transition-all duration-200;
+    @apply bg-white/80 backdrop-blur-sm border border-white/30 text-slate-700 hover:bg-white/90 font-medium rounded-xl px-6 py-3 transition-all duration-200;
   }
 
   /* Stable Dialog for Forms */
   .stable-dialog {
-    @apply fixed top-1/2 left-1/2 w-full max-w-md sm:max-w-lg max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-y-auto;
+    @apply fixed top-1/2 left-1/2 w-full max-w-md sm:max-w-lg max-h-[90vh] bg-white border border-slate-200 rounded-xl shadow-2xl overflow-y-auto;
     transform: translate(-50%, -50%) !important;
     position: fixed !important;
   }
@@ -167,27 +146,6 @@
   --radius: 0.75rem;
 }
 
-.dark {
-  --background: hsl(222, 84%, 5%);
-  --foreground: hsl(210, 40%, 98%);
-  --muted: hsl(217, 32%, 17%);
-  --muted-foreground: hsl(215, 20%, 65%);
-  --popover: hsl(222, 84%, 5%);
-  --popover-foreground: hsl(210, 40%, 98%);
-  --card: hsl(222, 84%, 5%);
-  --card-foreground: hsl(210, 40%, 98%);
-  --border: hsl(217, 32%, 17%);
-  --input: hsl(217, 32%, 17%);
-  --primary: hsl(0, 84%, 60%);
-  --primary-foreground: hsl(222, 47%, 11%);
-  --secondary: hsl(217, 32%, 17%);
-  --secondary-foreground: hsl(210, 40%, 98%);
-  --accent: hsl(0, 63%, 17%);
-  --accent-foreground: hsl(210, 40%, 98%);
-  --destructive: hsl(0, 63%, 31%);
-  --destructive-foreground: hsl(210, 40%, 98%);
-  --ring: hsl(0, 84%, 60%);
-}
 
 @layer base {
   * {
@@ -201,10 +159,6 @@
     background-attachment: fixed;
   }
 
-  .dark body {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
-    background-attachment: fixed;
-  }
 
   .glass {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
@@ -217,15 +171,6 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .dark .glass {
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(26, 26, 26, 0.6) 100%);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  }
 
   .glass:hover {
     transform: translateY(-2px);
@@ -295,25 +240,16 @@
     @apply bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300;
   }
 
-  .dark .btn-gradient {
-    @apply bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700;
-  }
 
   .btn-secondary {
     @apply border-2 border-slate-300 text-slate-700 py-3 px-6 rounded-xl font-semibold hover:bg-slate-50 transition-all duration-300;
   }
 
-  .dark .btn-secondary {
-    @apply border-slate-600 text-slate-200 hover:bg-slate-800;
-  }
 
   .input-glass {
     @apply w-full px-4 py-3 glass-dark rounded-xl border-0 focus:ring-2 focus:ring-primary placeholder-slate-500 transition-all duration-200;
   }
 
-  .dark .input-glass {
-    @apply placeholder-slate-400 text-white;
-  }
 
   .glass-card {
     @apply backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 overflow-hidden;
@@ -325,14 +261,6 @@
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .dark .glass-card {
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(26, 26, 26, 0.85) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 
-      0 20px 40px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  }
 
   .glass-card:hover {
     transform: translateY(-4px);
@@ -342,30 +270,17 @@
       inset 0 -1px 0 rgba(255, 255, 255, 0.4);
   }
 
-  .dark .glass-card:hover {
-    box-shadow: 
-      0 32px 64px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-  }
 
   .glass-button {
     @apply bg-white/50 backdrop-blur-md border-white/30 hover:bg-white/70 transition-all duration-200;
     box-shadow: 0 4px 12px 0 rgba(31, 38, 135, 0.1);
   }
 
-  .dark .glass-button {
-    @apply bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/70 text-slate-100;
-    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.3);
-  }
 
   .glass-input {
     @apply bg-white/50 backdrop-blur-md border-white/30 focus:bg-white/70 transition-all duration-200;
   }
 
-  .dark .glass-input {
-    @apply bg-slate-800/50 border-slate-600/30 focus:bg-slate-700/70 text-slate-100;
-  }
 
   .status-badge {
     @apply px-3 py-1 rounded-full text-xs font-semibold;

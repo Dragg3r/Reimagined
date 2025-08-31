@@ -278,7 +278,7 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
 
       // Company bank details
       doc.text('Payment Details:');
-      doc.text('UOB Bank - Account: 7203015678');
+      doc.text('Maybank - Account: 564427995291');
 
       doc.end();
     });
@@ -294,8 +294,8 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      // Add DKL logo if available
-      const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
+      // Add BPCR logo if available
+      const logoPath = path.join(process.cwd(), 'server/assets/bpcr-logo.png');
       if (fs.existsSync(logoPath)) {
         try {
           doc.image(logoPath, 50, 50, { width: 60, height: 60 });
@@ -305,9 +305,9 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       }
 
       // Company Header
-      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 120, 60, { align: 'left' });
+      doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS TRANSPORTATION SDN BHD', 120, 60, { align: 'left' });
       doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 120, 85);
-      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@drivekl.com', 150, 110);
+      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@budgetplus.com', 150, 110);
       
       // Invoice Title
       doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
@@ -368,11 +368,11 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       
       doc.fontSize(12).font('Helvetica-Bold').text('Bank Transfer Details:', 60, paymentY + 35);
       doc.font('Helvetica');
-      doc.text('Bank Name: United Overseas Bank (UOB)', 60, paymentY + 55);
-      doc.text('Account Number: 7203015678', 60, paymentY + 70);
-      doc.text('Account Name: Drive KL Executive Sdn Bhd', 60, paymentY + 85);
+      doc.text('Bank Name: Maybank', 60, paymentY + 55);
+      doc.text('Account Number: 564427995291', 60, paymentY + 70);
+      doc.text('Account Name: Budget Plus Enterprise', 60, paymentY + 85);
       doc.text('Currency: Malaysian Ringgit (MYR)', 60, paymentY + 100);
-      doc.text('Swift Code: UOVBMYKL', 60, paymentY + 115);
+      doc.text('Swift Code: MBBEMYKL', 60, paymentY + 115);
       
       doc.fontSize(10).font('Helvetica-Bold').fillColor('#dc2626');
       doc.text('Important: Please include your invoice number (INV-' + String(invoice.id).padStart(4, '0') + ') in payment reference.', 60, paymentY + 120);
@@ -381,8 +381,8 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       // Footer
       const footerY = doc.page.height - 100;
       doc.fontSize(10).font('Helvetica').fillColor('#6b7280');
-      doc.text('Thank you for choosing Drive KL Executive!', 50, footerY);
-      doc.text('For enquiries, contact us at +60 17-382 8678 or info@drivekl.com', 50, footerY + 15);
+      doc.text('Thank you for choosing Budget Plus Transportation!', 50, footerY);
+      doc.text('For enquiries, contact us at +60 17-382 8678 or info@budgetplus.com', 50, footerY + 15);
       doc.text('This is a computer-generated invoice. No signature required.', 50, footerY + 30);
 
       doc.end();

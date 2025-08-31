@@ -22,11 +22,11 @@ export class EmailService {
     const mailOptions = {
       from: process.env.SMTP_FROM || "noreply@drivekl.com",
       to: customer.email,
-      subject: "Your Drive KL Rental Agreement",
+      subject: "Your Budget Plus Rental Agreement",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Drive KL Executive</h1>
+            <h1 style="margin: 0; font-size: 28px;">Budget Plus Transportation</h1>
             <p style="margin: 10px 0 0 0; font-size: 16px;">Your Rental Agreement is Ready</p>
           </div>
           
@@ -34,7 +34,7 @@ export class EmailService {
             <h2 style="color: #333; margin-top: 0;">Dear ${customer.fullName},</h2>
             
             <p style="color: #666; line-height: 1.6;">
-              Thank you for choosing Drive KL Executive for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
+              Thank you for choosing Budget Plus Transportation for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
             </p>
             
             <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
@@ -58,12 +58,12 @@ export class EmailService {
             
             <p style="color: #666; line-height: 1.6;">
               Thank you for your business!<br>
-              <strong>Drive KL Executive Team</strong>
+              <strong>Budget Plus Transportation Team</strong>
             </p>
           </div>
           
           <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
-            <p style="margin: 0;">Drive KL Executive Sdn Bhd</p>
+            <p style="margin: 0;">Budget Plus Transportation Sdn Bhd</p>
             <p style="margin: 5px 0 0 0;">Premium Car Rental Services</p>
           </div>
         </div>
