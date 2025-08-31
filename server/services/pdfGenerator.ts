@@ -31,7 +31,7 @@ export class PDFGenerator {
     await this.ensureBackupsDirectory();
 
     return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ margin: 50 });
+      const doc = new PDFDocument({ margin: 40, size: 'A4' });
       const stream = fs.createWriteStream(filePath);
       
       stream.on('error', (error) => {
@@ -57,135 +57,34 @@ export class PDFGenerator {
       
       doc.pipe(stream);
 
-    // Header
-    doc.fontSize(20).font('Helvetica-Bold').text('BUDGET PLUS TRANSPORTATION SDN BHD', { align: 'center' });
-    doc.fontSize(16).font('Helvetica').text('CAR RENTAL AGREEMENT', { align: 'center' });
-    doc.moveDown();
+      // Add professional header with logo and styling
+      this.addModernHeader(doc);
+      
+      // Add customer information section with modern styling
+      this.addCustomerSection(doc, customer);
+      
+      // Add vehicle information section
+      this.addVehicleSection(doc, rental);
+      
+      // Add rental details section
+      this.addRentalDetailsSection(doc, rental);
+      
+      // Add payment information section with highlighted total
+      this.addPaymentSection(doc, rental);
 
-    // Customer Information
-    doc.fontSize(14).font('Helvetica-Bold').text('CUSTOMER INFORMATION');
-    doc.fontSize(12).font('Helvetica');
-    doc.text(`Full Name: ${customer.fullName}`);
-    doc.text(`IC/Passport Number: ${customer.icPassportNumber || 'N/A'}`);
-    doc.text(`Email: ${customer.email}`);
-    doc.text(`Phone: ${customer.phone}`);
-    doc.text(`Address: ${customer.address}`);
-    doc.moveDown();
+      // Terms and Conditions on new page with modern formatting
+      doc.addPage();
+      this.addModernTermsSection(doc);
 
-    // Add customer IC/Passport photo
-    if (customer.icPassportUrl && fs.existsSync(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')))) {
-      try {
-        doc.fontSize(12).font('Helvetica-Bold').text('IC/PASSPORT PHOTO:');
-        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 50, doc.y + 10, { 
-          width: 200, 
-          height: 150 
-        });
-        doc.moveDown(10);
-      } catch (error) {
-        console.error('Error adding IC/Passport photo:', error);
-        doc.moveDown();
-      }
-    } else {
-      doc.moveDown();
-    }
+      // Vehicle Photos with improved layout
+      doc.addPage();
+      this.addModernPhotosSection(doc, rental);
 
-    // Vehicle Information
-    doc.fontSize(14).font('Helvetica-Bold').text('VEHICLE INFORMATION');
-    doc.fontSize(12).font('Helvetica');
-    doc.text(`Vehicle: ${rental.vehicle}`);
-    doc.text(`Color: ${rental.color}`);
-    doc.text(`Mileage Limit: ${rental.mileageLimit} KM`);
-    doc.text(`Extra Mileage Charge: RM ${rental.extraMileageCharge}/km`);
-    doc.text(`Fuel Level at Pickup: ${this.getFuelLevelText(rental.fuelLevel)}`);
-    doc.text(`Current Mileage: ${rental.currentMileage ? rental.currentMileage.toLocaleString() : 'N/A'} km`);
-    doc.moveDown();
+      // Digital signature section with professional styling
+      this.addModernSignatureSection(doc, rental, customer);
 
-    // Rental Details
-    doc.fontSize(14).font('Helvetica-Bold').text('RENTAL DETAILS');
-    doc.fontSize(12).font('Helvetica');
-    doc.text(`Start Date: ${new Date(rental.startDate).toLocaleDateString()}`);
-    doc.text(`End Date: ${new Date(rental.endDate).toLocaleDateString()}`);
-    doc.text(`Total Days: ${rental.totalDays}`);
-    doc.moveDown();
-
-    // Payment Information
-    doc.fontSize(14).font('Helvetica-Bold').text('PAYMENT INFORMATION');
-    doc.fontSize(12).font('Helvetica');
-    doc.text(`Rental Per Day: RM ${rental.rentalPerDay}`);
-    doc.text(`Deposit: RM ${rental.deposit}`);
-    doc.text(`Discount: RM ${rental.discount}`);
-    doc.fontSize(14).font('Helvetica-Bold').text(`GRAND TOTAL: RM ${rental.grandTotal}`);
-    doc.moveDown();
-
-    // Terms and Conditions
-    doc.addPage();
-    doc.fontSize(16).font('Helvetica-Bold').text('TERMS AND CONDITIONS', { align: 'center' });
-    doc.moveDown();
-    
-    this.addTermsAndConditions(doc);
-
-    // Vehicle Photos
-    doc.addPage();
-    doc.fontSize(14).font('Helvetica-Bold').text('VEHICLE CONDITION PHOTOS');
-    doc.moveDown();
-
-    // Add photos if they exist
-    const photos = rental.vehiclePhotos as Record<string, string>;
-    let yPosition = doc.y;
-    let xPosition = 50;
-    let photosPerRow = 2;
-    let photoCount = 0;
-
-    for (const [photoType, photoUrl] of Object.entries(photos)) {
-      if (photoUrl && fs.existsSync(path.join(process.cwd(), photoUrl.replace('/', '')))) {
-        try {
-          doc.fontSize(10).text(photoType, xPosition, yPosition);
-          doc.image(path.join(process.cwd(), photoUrl.replace('/', '')), xPosition, yPosition + 15, { 
-            width: 200, 
-            height: 150 
-          });
-          
-          photoCount++;
-          if (photoCount % photosPerRow === 0) {
-            yPosition += 180;
-            xPosition = 50;
-          } else {
-            xPosition += 250;
-          }
-
-          if (yPosition > 650) {
-            doc.addPage();
-            yPosition = 50;
-            xPosition = 50;
-          }
-        } catch (error) {
-          console.error(`Error adding image ${photoType}:`, error);
-        }
-      }
-    }
-
-    // Signature
-    doc.addPage();
-    doc.fontSize(14).font('Helvetica-Bold').text('DIGITAL SIGNATURE');
-    doc.moveDown();
-
-    if (rental.signatureUrl && fs.existsSync(path.join(process.cwd(), rental.signatureUrl.replace('/', '')))) {
-      try {
-        doc.image(path.join(process.cwd(), rental.signatureUrl.replace('/', '')), 50, doc.y, { 
-          width: 300, 
-          height: 100 
-        });
-      } catch (error) {
-        console.error('Error adding signature:', error);
-      }
-    }
-
-    doc.moveDown(8);
-    doc.text(`Customer Name: ${customer.fullName}`);
-    doc.text(`Date: ${new Date().toLocaleDateString()}`);
-
-    // Finalize the PDF
-    doc.end();
+      // Finalize the PDF
+      doc.end();
     });
   }
 
@@ -194,51 +93,563 @@ export class PDFGenerator {
     return levels[level] || 'Unknown';
   }
 
-  private addTermsAndConditions(doc: PDFKit.PDFDocument) {
-    doc.fontSize(12).font('Helvetica');
+  private addModernHeader(doc: PDFKit.PDFDocument) {
+    // Add logo with professional positioning
+    const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
+    if (fs.existsSync(logoPath)) {
+      try {
+        doc.image(logoPath, 50, 50, { width: 120, height: 40 });
+      } catch (error) {
+        console.error('Error adding logo:', error);
+      }
+    }
+
+    // Modern header styling with gradient-like text effects
+    doc.fontSize(28).font('Helvetica-Bold')
+       .fillColor('#1a365d')
+       .text('DRIVE KL RENTAL SYSTEM', 200, 50, { align: 'left' });
     
-    const terms = `
-This Agreement outlines the terms for vehicle rental from Budget Plus Transportation Sdn Bhd. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.
+    doc.fontSize(14).font('Helvetica')
+       .fillColor('#4a5568')
+       .text('Executive Car Rental Services', 200, 80);
+    
+    doc.fontSize(10)
+       .fillColor('#718096')
+       .text('Phone: +60 17-382 8678 | Email: drivekl@rental.com', 200, 100);
 
-1. RENTAL PERIOD AND VEHICLE USAGE
+    // Professional subtitle with accent color
+    doc.fontSize(24).font('Helvetica-Bold')
+       .fillColor('#2b6cb0')
+       .text('RENTAL AGREEMENT', 350, 130, { align: 'center' });
+    
+    // Reset color for body text
+    doc.fillColor('#000000');
+    
+    // Add decorative line
+    doc.strokeColor('#e2e8f0')
+       .lineWidth(2)
+       .moveTo(50, 170)
+       .lineTo(550, 170)
+       .stroke();
+    
+    doc.y = 190; // Set position for next content
+  }
 
-1.1. Genting Highland Usage Fee: An additional surcharge (RM150-RM350, vehicle-dependent) applies for Genting Highlands travel. Declare and settle this fee with Budget Plus Transportation Sdn Bhd before departure.
-
-1.2. Early Termination of Rental: No refunds or partial refunds are provided for early returns. The Renter must honor the original booking duration.
-
-1.3. Late Return Penalty: Vehicles returned late incur a RM 25-300 per hour penalty, unless Budget Plus Transportation Sdn Bhd provides prior written agreement.
-
-1.4. Mileage Limits & Charges: Exceeding any daily mileage cap results in an overage charge (RM1.50–RM5.00/km), payable to Budget Plus Transportation Sdn Bhd.
-
-1.5. Fuel Level Requirement: Return vehicles with the same fuel level as received. Budget Plus Transportation Sdn Bhd will impose a RM50–RM200 refueling charge if not met.
-
-2. DRIVER AUTHORIZATION & RESPONSIBILITIES
-
-2.1. Unregistered Drivers Prohibited: Only authorized individuals listed in this Agreement may drive the vehicle. Any unregistered driver voids this Agreement and forfeits the full deposit to Budget Plus Transportation Sdn Bhd.
-
-2.2. Traffic Violations & Summons: The Renter is solely responsible for all traffic fines, parking summons, and toll charges incurred during the rental period. Outstanding penalties will be deducted from the deposit by Budget Plus Transportation Sdn Bhd.
-
-3. VEHICLE CARE AND PROHIBITED ACTIONS
-
-3.1. Unauthorized Workshop Visits: Renters are strictly prohibited from sending the vehicle to any external workshop. Violations result in immediate agreement termination by Budget Plus Transportation Sdn Bhd and full deposit forfeiture. All repairs must be coordinated with Budget Plus Transportation Sdn Bhd.
-
-3.2. Vehicle Misuse & Reckless Behavior: Vehicle abuse (e.g., drifting, burnouts, unauthorized decals/stickers, aggressive revving, off-road use, redlining while idle) is strictly forbidden. This results in full deposit forfeiture to Budget Plus Transportation Sdn Bhd and potential legal action.
-
-3.3. Speed Limit Violations: Speeding is monitored via GPS/dash cam. A first offense results in a written warning from Budget Plus Transportation Sdn Bhd. A second offense leads to immediate rental termination and full deposit forfeiture, with no exceptions.
-
-3.4. Smoking & Vaping Strictly Prohibited: A RM300 cleaning fee will be charged by Budget Plus Transportation Sdn Bhd if the interior smells of smoke, vape, or strong odors.
-
-4. INSURANCE COVERAGE AND DAMAGES
-
-All rental vehicles are covered by comprehensive insurance. However, the Renter is responsible for the first RM2,000-RM5,000 of any damage claim, depending on the vehicle category. This excess amount will be deducted from the deposit.
-
-By signing below, the Renter acknowledges reading, understanding, and agreeing to all terms and conditions outlined in this Agreement.
-    `;
-
-    doc.text(terms, {
-      width: 500,
-      align: 'justify'
+  private addCustomerSection(doc: PDFKit.PDFDocument, customer: Customer) {
+    // Section header with modern styling
+    doc.rect(50, doc.y, 500, 35)
+       .fillAndStroke('#f7fafc', '#e2e8f0');
+    
+    doc.fontSize(16).font('Helvetica-Bold')
+       .fillColor('#2d3748')
+       .text('👤 CUSTOMER INFORMATION', 60, doc.y - 25);
+    
+    doc.fillColor('#000000');
+    doc.y += 20;
+    
+    // Customer details in a clean grid layout
+    const startY = doc.y;
+    doc.fontSize(11).font('Helvetica-Bold')
+       .fillColor('#4a5568');
+    
+    // Left column
+    doc.text('Full Name:', 60, startY);
+    doc.text('IC/Passport:', 60, startY + 20);
+    doc.text('Email Address:', 60, startY + 40);
+    
+    // Right column headers
+    doc.text('Phone Number:', 320, startY);
+    doc.text('Address:', 320, startY + 20);
+    
+    // Values with different styling
+    doc.fontSize(11).font('Helvetica')
+       .fillColor('#1a202c');
+    
+    doc.text(customer.fullName, 130, startY);
+    doc.text(customer.icPassportNumber || 'N/A', 130, startY + 20);
+    doc.text(customer.email, 130, startY + 40);
+    doc.text(customer.phone, 400, startY);
+    
+    // Address with word wrap
+    doc.text(customer.address, 320, startY + 40, {
+      width: 230,
+      align: 'left'
     });
+    
+    doc.y = startY + 80;
+    
+    // Add customer IC/Passport photo with modern frame
+    if (customer.icPassportUrl && fs.existsSync(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')))) {
+      try {
+        // Modern photo section
+        doc.fontSize(12).font('Helvetica-Bold')
+           .fillColor('#2b6cb0')
+           .text('📄 IDENTIFICATION DOCUMENT', 60, doc.y + 10);
+        
+        // Photo frame with border
+        doc.rect(60, doc.y + 35, 220, 140)
+           .lineWidth(2)
+           .strokeColor('#e2e8f0')
+           .stroke();
+        
+        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 65, doc.y + 40, { 
+          width: 210, 
+          height: 130,
+          fit: [210, 130],
+          align: 'center',
+          valign: 'center'
+        });
+        
+        doc.y += 185;
+      } catch (error) {
+        console.error('Error adding IC/Passport photo:', error);
+        doc.y += 20;
+      }
+    }
+    
+    doc.y += 30; // Section spacing
+  }
+
+  private addVehicleSection(doc: PDFKit.PDFDocument, rental: Rental) {
+    // Section header
+    doc.rect(50, doc.y, 500, 35)
+       .fillAndStroke('#f0fff4', '#9ae6b4');
+    
+    doc.fontSize(16).font('Helvetica-Bold')
+       .fillColor('#2d3748')
+       .text('🚗 VEHICLE INFORMATION', 60, doc.y - 25);
+    
+    doc.fillColor('#000000');
+    doc.y += 20;
+    
+    const startY = doc.y;
+    doc.fontSize(11).font('Helvetica-Bold')
+       .fillColor('#4a5568');
+    
+    // Vehicle details in organized layout
+    doc.text('Vehicle Model:', 60, startY);
+    doc.text('Color:', 60, startY + 25);
+    doc.text('Mileage Limit:', 60, startY + 50);
+    
+    doc.text('Extra Mileage Fee:', 320, startY);
+    doc.text('Fuel Level (Pickup):', 320, startY + 25);
+    doc.text('Current Mileage:', 320, startY + 50);
+    
+    // Values
+    doc.fontSize(11).font('Helvetica')
+       .fillColor('#1a202c');
+    
+    doc.text(rental.vehicle, 150, startY);
+    doc.text(rental.color, 150, startY + 25);
+    doc.text(`${rental.mileageLimit.toLocaleString()} KM`, 150, startY + 50);
+    
+    doc.text(`RM ${rental.extraMileageCharge}/km`, 430, startY);
+    doc.text(this.getFuelLevelText(rental.fuelLevel), 430, startY + 25);
+    doc.text(`${rental.currentMileage ? rental.currentMileage.toLocaleString() : 'N/A'} km`, 430, startY + 50);
+    
+    doc.y = startY + 90;
+  }
+
+  private addRentalDetailsSection(doc: PDFKit.PDFDocument, rental: Rental) {
+    // Section header
+    doc.rect(50, doc.y, 500, 35)
+       .fillAndStroke('#fff5f5', '#fc8181');
+    
+    doc.fontSize(16).font('Helvetica-Bold')
+       .fillColor('#2d3748')
+       .text('📅 RENTAL PERIOD', 60, doc.y - 25);
+    
+    doc.fillColor('#000000');
+    doc.y += 20;
+    
+    const startY = doc.y;
+    
+    // Rental period in a modern card layout
+    doc.rect(60, startY, 480, 60)
+       .fillAndStroke('#f8fafc', '#cbd5e0');
+    
+    doc.fontSize(12).font('Helvetica-Bold')
+       .fillColor('#2b6cb0');
+    
+    doc.text('Start Date', 80, startY + 15);
+    doc.text('End Date', 250, startY + 15);
+    doc.text('Duration', 420, startY + 15);
+    
+    doc.fontSize(14).font('Helvetica')
+       .fillColor('#1a202c');
+    
+    doc.text(new Date(rental.startDate).toLocaleDateString('en-GB'), 80, startY + 35);
+    doc.text(new Date(rental.endDate).toLocaleDateString('en-GB'), 250, startY + 35);
+    doc.text(`${rental.totalDays} Days`, 420, startY + 35);
+    
+    doc.y = startY + 80;
+  }
+
+  private addPaymentSection(doc: PDFKit.PDFDocument, rental: Rental) {
+    // Section header
+    doc.rect(50, doc.y, 500, 35)
+       .fillAndStroke('#fffaf0', '#f6ad55');
+    
+    doc.fontSize(16).font('Helvetica-Bold')
+       .fillColor('#2d3748')
+       .text('💰 PAYMENT BREAKDOWN', 60, doc.y - 25);
+    
+    doc.fillColor('#000000');
+    doc.y += 30;
+    
+    // Payment table
+    const tableY = doc.y;
+    
+    // Table header
+    doc.rect(60, tableY, 480, 30)
+       .fillAndStroke('#2b6cb0', '#2b6cb0');
+    
+    doc.fontSize(12).font('Helvetica-Bold')
+       .fillColor('#ffffff')
+       .text('Description', 80, tableY + 10)
+       .text('Amount (RM)', 450, tableY + 10);
+    
+    doc.fillColor('#000000');
+    
+    // Table rows
+    const rows = [
+      ['Rental Per Day', `${parseFloat(rental.rentalPerDay).toFixed(2)}`],
+      ['Total Days', `${rental.totalDays} days`],
+      ['Subtotal', `${(parseFloat(rental.rentalPerDay) * rental.totalDays).toFixed(2)}`],
+      ['Security Deposit', `${parseFloat(rental.deposit).toFixed(2)}`],
+      ['Discount Applied', `-${parseFloat(rental.discount).toFixed(2)}`]
+    ];
+    
+    rows.forEach((row, index) => {
+      const rowY = tableY + 30 + (index * 25);
+      const isEven = index % 2 === 0;
+      
+      doc.rect(60, rowY, 480, 25)
+         .fillAndStroke(isEven ? '#f8fafc' : '#ffffff', '#e2e8f0');
+      
+      doc.fontSize(11).font('Helvetica')
+         .fillColor('#4a5568')
+         .text(row[0], 80, rowY + 8)
+         .text(row[1], 450, rowY + 8);
+    });
+    
+    // Grand total with emphasis
+    const totalY = tableY + 30 + (rows.length * 25);
+    doc.rect(60, totalY, 480, 35)
+       .fillAndStroke('#2d5a27', '#2d5a27');
+    
+    doc.fontSize(14).font('Helvetica-Bold')
+       .fillColor('#ffffff')
+       .text('GRAND TOTAL', 80, totalY + 10)
+       .text(`RM ${parseFloat(rental.grandTotal).toFixed(2)}`, 420, totalY + 10);
+    
+    doc.y = totalY + 55;
+  }
+
+  private addModernTermsSection(doc: PDFKit.PDFDocument) {
+    // Modern terms header
+    doc.rect(50, 50, 500, 40)
+       .fillAndStroke('#1a365d', '#1a365d');
+    
+    doc.fontSize(18).font('Helvetica-Bold')
+       .fillColor('#ffffff')
+       .text('📋 TERMS & CONDITIONS', 60, 65, { align: 'left' });
+    
+    doc.fillColor('#000000');
+    doc.y = 110;
+    
+    // Introduction with modern styling
+    doc.fontSize(11).font('Helvetica')
+       .fillColor('#4a5568')
+       .text('This Agreement outlines the terms for vehicle rental from Drive KL Rental System. By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, agreement termination, and legal action.', {
+         width: 500,
+         align: 'justify'
+       });
+    
+    doc.moveDown(1.5);
+    
+    const sections = [
+      {
+        title: '1. RENTAL PERIOD AND VEHICLE USAGE',
+        items: [
+          '1.1. Genting Highland Usage Fee: An additional surcharge (RM150-RM350, vehicle-dependent) applies for Genting Highlands travel. Declare and settle this fee before departure.',
+          '1.2. Early Termination: No refunds or partial refunds are provided for early returns. The Renter must honor the original booking duration.',
+          '1.3. Late Return Penalty: Vehicles returned late incur a RM 25-300 per hour penalty, unless prior written agreement is provided.',
+          '1.4. Mileage Limits: Exceeding daily mileage cap results in overage charge (RM1.50–RM5.00/km).',
+          '1.5. Fuel Level Requirement: Return vehicles with same fuel level as received. RM50–RM200 refueling charge if not met.'
+        ]
+      },
+      {
+        title: '2. DRIVER AUTHORIZATION & RESPONSIBILITIES',
+        items: [
+          '2.1. Unregistered Drivers Prohibited: Only authorized individuals listed in this Agreement may drive the vehicle. Violations void this Agreement and forfeit the full deposit.',
+          '2.2. Traffic Violations: The Renter is solely responsible for all traffic fines, parking summons, and toll charges. Outstanding penalties will be deducted from the deposit.'
+        ]
+      },
+      {
+        title: '3. VEHICLE CARE AND PROHIBITED ACTIONS',
+        items: [
+          '3.1. Unauthorized Workshop Visits: Renters are prohibited from sending the vehicle to external workshops. Violations result in immediate termination and full deposit forfeiture.',
+          '3.2. Vehicle Misuse: Abuse (drifting, burnouts, unauthorized modifications, aggressive driving, off-road use) is forbidden. Results in full deposit forfeiture and potential legal action.',
+          '3.3. Speed Limit Violations: Monitored via GPS/dash cam. First offense = warning. Second offense = immediate termination and deposit forfeiture.',
+          '3.4. Smoking & Vaping Prohibited: RM300 cleaning fee charged if interior smells of smoke, vape, or strong odors.'
+        ]
+      },
+      {
+        title: '4. INSURANCE COVERAGE AND DAMAGES',
+        items: [
+          'All rental vehicles are covered by comprehensive insurance. However, the Renter is responsible for the first RM2,000-RM5,000 of any damage claim, depending on vehicle category. This excess amount will be deducted from the deposit.'
+        ]
+      }
+    ];
+    
+    sections.forEach((section, sectionIndex) => {
+      // Section header with modern styling
+      doc.fontSize(13).font('Helvetica-Bold')
+         .fillColor('#2b6cb0')
+         .text(section.title, { width: 500 });
+      
+      doc.moveDown(0.5);
+      
+      section.items.forEach((item, itemIndex) => {
+        doc.fontSize(10).font('Helvetica')
+           .fillColor('#2d3748')
+           .text(item, { 
+             width: 500, 
+             align: 'justify',
+             indent: 10
+           });
+        
+        doc.moveDown(0.3);
+      });
+      
+      if (sectionIndex < sections.length - 1) {
+        doc.moveDown(1);
+      }
+    });
+    
+    doc.moveDown(1.5);
+    
+    // Signature acknowledgment
+    doc.fontSize(11).font('Helvetica-Bold')
+       .fillColor('#c53030')
+       .text('IMPORTANT: By signing below, the Renter acknowledges reading, understanding, and agreeing to all terms and conditions outlined in this Agreement.', {
+         width: 500,
+         align: 'center'
+       });
+  }
+
+  private addTermsAndConditions(doc: PDFKit.PDFDocument) {
+    // This method is kept for backward compatibility
+    this.addModernTermsSection(doc);
+  }
+
+  private addModernPhotosSection(doc: PDFKit.PDFDocument, rental: Rental) {
+    // Modern photos header
+    doc.rect(50, 50, 500, 40)
+       .fillAndStroke('#2d5a27', '#2d5a27');
+    
+    doc.fontSize(18).font('Helvetica-Bold')
+       .fillColor('#ffffff')
+       .text('📸 VEHICLE CONDITION DOCUMENTATION', 60, 65);
+    
+    doc.fillColor('#000000');
+    doc.y = 110;
+    
+    const photos = rental.vehiclePhotos as Record<string, string>;
+    
+    if (!photos || Object.keys(photos).length === 0) {
+      doc.fontSize(12).font('Helvetica')
+         .fillColor('#718096')
+         .text('No vehicle photos available for this rental.', { align: 'center' });
+      return;
+    }
+    
+    let currentY = doc.y;
+    let currentX = 60;
+    let photoCount = 0;
+    const photosPerRow = 2;
+    const photoWidth = 220;
+    const photoHeight = 165;
+    const photoSpacing = 30;
+    
+    for (const [photoType, photoUrl] of Object.entries(photos)) {
+      if (photoUrl && fs.existsSync(path.join(process.cwd(), photoUrl.replace('/', '')))) {
+        try {
+          // Photo title with modern styling
+          doc.fontSize(12).font('Helvetica-Bold')
+             .fillColor('#2b6cb0')
+             .text(this.formatPhotoLabel(photoType), currentX, currentY);
+          
+          // Photo frame with shadow effect
+          const frameY = currentY + 20;
+          
+          // Shadow effect
+          doc.rect(currentX + 3, frameY + 3, photoWidth, photoHeight)
+             .fillAndStroke('#00000020', '#00000020');
+          
+          // Main photo frame
+          doc.rect(currentX, frameY, photoWidth, photoHeight)
+             .lineWidth(2)
+             .strokeColor('#e2e8f0')
+             .stroke();
+          
+          // Add photo with proper scaling and centering
+          doc.image(path.join(process.cwd(), photoUrl.replace('/', '')), 
+                   currentX + 5, frameY + 5, { 
+                     width: photoWidth - 10, 
+                     height: photoHeight - 10,
+                     fit: [photoWidth - 10, photoHeight - 10],
+                     align: 'center',
+                     valign: 'center'
+                   });
+          
+          photoCount++;
+          
+          // Position for next photo
+          if (photoCount % photosPerRow === 0) {
+            currentY += photoHeight + 50;
+            currentX = 60;
+            
+            // Check if we need a new page
+            if (currentY > 650) {
+              doc.addPage();
+              currentY = 80;
+            }
+          } else {
+            currentX += photoWidth + photoSpacing;
+          }
+          
+        } catch (error) {
+          console.error(`Error adding photo ${photoType}:`, error);
+          doc.fontSize(10).font('Helvetica')
+             .fillColor('#e53e3e')
+             .text(`❌ Failed to load ${photoType} photo`, currentX, currentY);
+          
+          photoCount++;
+          if (photoCount % photosPerRow === 0) {
+            currentY += 30;
+            currentX = 60;
+          } else {
+            currentX += photoWidth + photoSpacing;
+          }
+        }
+      }
+    }
+    
+    doc.y = currentY + 50;
+  }
+
+  private addModernSignatureSection(doc: PDFKit.PDFDocument, rental: Rental, customer: Customer) {
+    // Check if we need a new page
+    if (doc.y > 600) {
+      doc.addPage();
+    }
+    
+    // Modern signature header
+    doc.rect(50, doc.y, 500, 40)
+       .fillAndStroke('#553c9a', '#553c9a');
+    
+    doc.fontSize(18).font('Helvetica-Bold')
+       .fillColor('#ffffff')
+       .text('✍️ DIGITAL SIGNATURE & AGREEMENT', 60, doc.y - 25);
+    
+    doc.fillColor('#000000');
+    doc.y += 50;
+    
+    // Agreement confirmation text
+    doc.fontSize(11).font('Helvetica')
+       .fillColor('#4a5568')
+       .text('By providing the digital signature below, I confirm that I have read, understood, and agree to abide by all terms and conditions of this rental agreement. I acknowledge that I am legally bound by this contract.', {
+         width: 500,
+         align: 'justify'
+       });
+    
+    doc.moveDown(2);
+    
+    if (rental.signatureUrl && fs.existsSync(path.join(process.cwd(), rental.signatureUrl.replace('/', '')))) {
+      try {
+        // Signature frame with professional styling
+        const signatureY = doc.y;
+        
+        doc.fontSize(12).font('Helvetica-Bold')
+           .fillColor('#2b6cb0')
+           .text('Customer Signature:', 60, signatureY);
+        
+        // Signature box with border
+        doc.rect(60, signatureY + 20, 350, 120)
+           .lineWidth(2)
+           .strokeColor('#cbd5e0')
+           .stroke();
+        
+        // Add signature image
+        doc.image(path.join(process.cwd(), rental.signatureUrl.replace('/', '')), 
+                 65, signatureY + 25, { 
+                   width: 340, 
+                   height: 110,
+                   fit: [340, 110],
+                   align: 'center',
+                   valign: 'center'
+                 });
+        
+        doc.y = signatureY + 150;
+        
+      } catch (error) {
+        console.error('Error adding signature:', error);
+        doc.fontSize(12).font('Helvetica')
+           .fillColor('#e53e3e')
+           .text('❌ Signature could not be loaded', 60, doc.y);
+        doc.y += 30;
+      }
+    } else {
+      doc.fontSize(12).font('Helvetica')
+         .fillColor('#718096')
+         .text('No digital signature provided', 60, doc.y);
+      doc.y += 30;
+    }
+    
+    // Signature details in professional format
+    doc.moveDown(2);
+    
+    const detailsY = doc.y;
+    
+    // Left column
+    doc.fontSize(11).font('Helvetica-Bold')
+       .fillColor('#4a5568')
+       .text('Customer Name:', 60, detailsY)
+       .text('Agreement Date:', 60, detailsY + 25)
+       .text('Document ID:', 60, detailsY + 50);
+    
+    // Right column values
+    doc.font('Helvetica')
+       .fillColor('#1a202c')
+       .text(customer.fullName, 150, detailsY)
+       .text(new Date().toLocaleDateString('en-GB'), 150, detailsY + 25)
+       .text(`RENTAL-${rental.id.toString().padStart(4, '0')}`, 150, detailsY + 50);
+    
+    // Footer with professional note
+    doc.moveDown(4);
+    doc.fontSize(9).font('Helvetica')
+       .fillColor('#718096')
+       .text('This document was digitally generated and contains legally binding terms. For inquiries, contact Drive KL Rental System at drivekl@rental.com', {
+         width: 500,
+         align: 'center'
+       });
+  }
+
+  private formatPhotoLabel(photoType: string): string {
+    const labels: { [key: string]: string } = {
+      'front': '🚗 Front View',
+      'back': '🚗 Rear View',
+      'left': '🚗 Left Side',
+      'right': '🚗 Right Side', 
+      'interior': '🚗 Interior View',
+      'frontWithCustomer': '📸 Customer with Vehicle',
+      'dashboard': '🚗 Dashboard',
+      'engine': '🔧 Engine Bay'
+    };
+    
+    return labels[photoType] || `📸 ${photoType.charAt(0).toUpperCase() + photoType.slice(1)}`;
   }
 
   // Generate invoice PDF (saves to file)
