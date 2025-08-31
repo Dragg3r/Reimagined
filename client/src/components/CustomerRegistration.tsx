@@ -172,22 +172,6 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
             )}
           </div>
 
-          <div>
-            <Label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
-              <IdCard className="mr-2" size={16} />
-              Password (IC/Passport Number)
-            </Label>
-            <Input
-              {...form.register('hashedPassword')}
-              type="password"
-              className="input-glass"
-              placeholder="This will be your password"
-            />
-            <p className="text-xs text-slate-500 mt-1">This will be securely hashed and used as your login password</p>
-            {form.formState.errors.hashedPassword && (
-              <p className="text-red-500 text-xs mt-1">{form.formState.errors.hashedPassword.message}</p>
-            )}
-          </div>
 
           <div>
             <Label className="flex items-center text-sm font-semibold text-slate-700 mb-2">

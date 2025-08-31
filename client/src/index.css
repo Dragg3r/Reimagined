@@ -40,7 +40,7 @@
   }
 
   .glass-input {
-    @apply backdrop-blur-sm bg-white/50 border border-white/30 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-500 focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200;
+    @apply backdrop-blur-sm bg-white/70 border border-white/30 rounded-xl px-4 py-3 text-black placeholder-slate-600 focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200;
   }
 
   /* Mobile-Optimized Buttons */
@@ -247,7 +247,7 @@
 
 
   .input-glass {
-    @apply w-full px-4 py-3 glass-dark rounded-xl border-0 focus:ring-2 focus:ring-primary placeholder-slate-500 transition-all duration-200;
+    @apply w-full px-4 py-3 bg-white/80 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary placeholder-gray-500 text-black transition-all duration-200;
   }
 
 
@@ -278,7 +278,7 @@
 
 
   .glass-input {
-    @apply bg-white/50 backdrop-blur-md border-white/30 focus:bg-white/70 transition-all duration-200;
+    @apply bg-white/80 backdrop-blur-md border-white/30 focus:bg-white/90 transition-all duration-200 text-black;
   }
 
 

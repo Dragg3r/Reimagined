@@ -10,12 +10,17 @@ import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Customer, Rental } from "@shared/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 interface StaffDashboardProps {
   onViewChange: (view: string) => void;
@@ -39,6 +44,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 
   const { data: calendarBookings, isLoading: calendarLoading } = useQuery({
     queryKey: ['/api/staff/calendar'],
+    queryFn: getQueryFn({ on401: "throw" }),
+  });
+
+  const { data: vehicles, isLoading: vehiclesLoading } = useQuery({
+    queryKey: ['/api/staff/vehicles'],
     queryFn: getQueryFn({ on401: "throw" }),
   });
 
@@ -114,7 +124,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
         <div className="max-w-7xl mx-auto">
           <Tabs defaultValue="customers" className="space-y-6">
             {/* Mobile-Optimized Tab List */}
-            <TabsList className="glass grid grid-cols-5 h-auto p-1 gap-1">
+            <TabsList className="glass grid grid-cols-6 h-auto p-1 gap-1">
               <TabsTrigger 
                 value="customers" 
                 className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
@@ -149,6 +159,13 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               >
                 <Receipt className="w-4 h-4 mb-1" />
                 Invoice
+              </TabsTrigger>
+              <TabsTrigger 
+                value="vehicles" 
+                className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
+              >
+                <Car className="w-4 h-4 mb-1" />
+                Vehicles
               </TabsTrigger>
             </TabsList>
 
@@ -362,8 +379,312 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
             <TabsContent value="invoices">
               <InvoiceGenerator />
             </TabsContent>
+
+            {/* Vehicles Tab */}
+            <TabsContent value="vehicles" className="space-y-4">
+              <VehicleManagement />
+            </TabsContent>
           </Tabs>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Vehicle Management Component
+const vehicleSchema = z.object({
+  name: z.string().min(1, "Vehicle name is required"),
+  category: z.string().min(1, "Category is required"),
+  mileageLimit: z.number().min(0, "Mileage limit must be 0 or greater"),
+  isActive: z.boolean().default(true),
+});
+
+type VehicleData = z.infer<typeof vehicleSchema>;
+
+function VehicleManagement() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingVehicle, setEditingVehicle] = useState<any>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useQuery({
+    queryKey: ['/api/staff/vehicles'],
+    queryFn: getQueryFn({ on401: "throw" }),
+  });
+
+  const form = useForm<VehicleData>({
+    resolver: zodResolver(vehicleSchema),
+    defaultValues: {
+      name: "",
+      category: "",
+      mileageLimit: 0,
+      isActive: true,
+    },
+  });
+
+  const createVehicleMutation = useMutation({
+    mutationFn: async (data: VehicleData) => {
+      return apiRequest('POST', '/api/staff/vehicles', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Created",
+        description: "Vehicle has been created successfully.",
+      });
+      setIsDialogOpen(false);
+      form.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Creation Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateVehicleMutation = useMutation({
+    mutationFn: async (data: VehicleData) => {
+      return apiRequest('PATCH', `/api/staff/vehicles/${editingVehicle.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Updated",
+        description: "Vehicle has been updated successfully.",
+      });
+      setIsDialogOpen(false);
+      setEditingVehicle(null);
+      form.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteVehicleMutation = useMutation({
+    mutationFn: async (vehicleId: number) => {
+      return apiRequest('DELETE', `/api/staff/vehicles/${vehicleId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/vehicles'] });
+      toast({
+        title: "Vehicle Deleted",
+        description: "Vehicle has been deleted successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Deletion Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: VehicleData) => {
+    if (editingVehicle) {
+      updateVehicleMutation.mutate(data);
+    } else {
+      createVehicleMutation.mutate(data);
+    }
+  };
+
+  const handleEdit = (vehicle: any) => {
+    setEditingVehicle(vehicle);
+    form.reset({
+      name: vehicle.name,
+      category: vehicle.category,
+      mileageLimit: vehicle.mileageLimit,
+      isActive: vehicle.isActive,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (vehicleId: number) => {
+    if (confirm("Are you sure you want to delete this vehicle?")) {
+      deleteVehicleMutation.mutate(vehicleId);
+    }
+  };
+
+  const handleNewVehicle = () => {
+    setEditingVehicle(null);
+    form.reset({
+      name: "",
+      category: "",
+      mileageLimit: 0,
+      isActive: true,
+    });
+    setIsDialogOpen(true);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold text-slate-800">Vehicle Management</h2>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={handleNewVehicle} className="btn-gradient">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Vehicle
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {editingVehicle ? "Edit Vehicle" : "Add New Vehicle"}
+              </DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Vehicle Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          {...field} 
+                          placeholder="e.g., Honda Civic 2023"
+                          className="input-glass"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <FormControl>
+                        <Input 
+                          {...field} 
+                          placeholder="e.g., Sedan, SUV, Compact"
+                          className="input-glass"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="mileageLimit"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Mileage Limit (km)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          {...field} 
+                          type="number"
+                          placeholder="e.g., 300"
+                          className="input-glass"
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={createVehicleMutation.isPending || updateVehicleMutation.isPending}
+                    className="btn-gradient"
+                  >
+                    {editingVehicle ? "Update" : "Create"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid gap-4">
+        {vehiclesLoading ? (
+          <div className="glass rounded-xl p-8 text-center">
+            <Car className="w-8 h-8 mx-auto mb-2 text-blue-500 animate-pulse" />
+            <p>Loading vehicles...</p>
+          </div>
+        ) : !vehicles.length ? (
+          <div className="glass rounded-xl p-8 text-center">
+            <Car className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+            <p className="text-slate-600">No vehicles found</p>
+            <p className="text-sm text-slate-500 mt-2">Add your first vehicle to get started</p>
+          </div>
+        ) : (
+          vehicles.map((vehicle: any) => (
+            <Card key={vehicle.id} className="glass hover:shadow-lg transition-all duration-300">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg flex items-center">
+                    <Car className="w-5 h-5 mr-2 text-blue-600" />
+                    {vehicle.name}
+                  </CardTitle>
+                  <div className="flex items-center space-x-2">
+                    <div className={`w-3 h-3 rounded-full ${vehicle.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleEdit(vehicle)}
+                      className="text-blue-500 hover:bg-blue-50"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleDelete(vehicle.id)}
+                      className="text-red-500 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                  <div>
+                    <p className="text-slate-600">Category</p>
+                    <p className="font-medium">{vehicle.category}</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-600">Mileage Limit</p>
+                    <p className="font-medium">{vehicle.mileageLimit.toLocaleString()} km</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-600">Status</p>
+                    <p className={`font-medium ${vehicle.isActive ? 'text-green-600' : 'text-red-600'}`}>
+                      {vehicle.isActive ? 'Active' : 'Inactive'}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-200">
+                  <p className="text-xs text-slate-500">
+                    Vehicle ID: {vehicle.id} • Created: {new Date(vehicle.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
     </div>
   );
