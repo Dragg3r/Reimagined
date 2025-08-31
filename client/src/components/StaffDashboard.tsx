@@ -541,40 +541,77 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           <p className="text-slate-600">No activity logs found</p>
                         </div>
                       ) : (
-                        staffLogs.map((log: any) => (
-                          <div key={log.id} className="glass-dark rounded-lg p-4 border border-slate-200">
-                            <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center">
-                                <Badge className="w-4 h-4 mr-2 text-blue-500" />
-                                <span className="font-medium text-slate-800">{log.staffUsername}</span>
-                                <span className="text-sm text-slate-500 ml-2">ID: {log.staffId}</span>
-                              </div>
-                              <span className="text-xs text-slate-500">
-                                {new Date(log.timestamp).toLocaleString()}
-                              </span>
-                            </div>
+                        staffLogs
+                          .sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                          .map((log: any) => {
+                            const isLogin = log.action === 'STAFF_LOGIN';
+                            const actionColor = isLogin ? 'text-green-600' : log.action.includes('DELETE') ? 'text-red-600' : 'text-blue-600';
+                            const actionIcon = isLogin ? '🔐' : log.action.includes('DELETE') ? '🗑️' : log.action.includes('CREATE') ? '➕' : '✏️';
                             
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                              <div>
-                                <span className="text-slate-600">Action:</span>
-                                <span className="font-medium ml-2">{log.action}</span>
+                            return (
+                              <div key={log.id} className={`glass-dark rounded-lg p-4 border ${isLogin ? 'border-green-200 bg-green-50' : 'border-slate-200'}`}>
+                                <div className="flex items-center justify-between mb-2">
+                                  <div className="flex items-center">
+                                    <span className="mr-2 text-lg">{actionIcon}</span>
+                                    <span className="font-bold text-slate-800">{log.staffUsername}</span>
+                                    <span className="text-sm text-slate-500 ml-2">ID: {log.staffId}</span>
+                                    {isLogin && <span className="ml-2 px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-semibold">LOGIN</span>}
+                                  </div>
+                                  <span className="text-xs text-slate-500 font-medium">
+                                    {new Date(log.timestamp).toLocaleString()}
+                                  </span>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mb-2">
+                                  <div>
+                                    <span className="text-slate-600">Action:</span>
+                                    <span className={`font-bold ml-2 ${actionColor}`}>{log.action.replace(/_/g, ' ')}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-slate-600">Target:</span>
+                                    <span className="font-medium ml-2">{log.targetType} #{log.targetId || 'N/A'}</span>
+                                  </div>
+                                </div>
+
+                                {/* Enhanced login details */}
+                                {isLogin && log.details && (
+                                  <div className="mt-3 pt-3 border-t border-green-200">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                                      <div>
+                                        <span className="text-slate-600">Login Time:</span>
+                                        <span className="font-medium ml-2 text-green-700">
+                                          {new Date(log.details.loginTime || log.timestamp).toLocaleString()}
+                                        </span>
+                                      </div>
+                                      {log.details.ipAddress && (
+                                        <div>
+                                          <span className="text-slate-600">IP Address:</span>
+                                          <span className="font-medium ml-2">{log.details.ipAddress}</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Other action details */}
+                                {!isLogin && log.details && Object.keys(log.details).length > 0 && (
+                                  <div className="mt-3 pt-3 border-t border-slate-200">
+                                    <span className="text-xs text-slate-600 font-medium">Change Details:</span>
+                                    <div className="mt-1 text-xs">
+                                      {Object.entries(log.details).map(([key, value]) => (
+                                        <div key={key} className="mb-1">
+                                          <span className="text-slate-600 capitalize">{key.replace(/([A-Z])/g, ' $1')}:</span>
+                                          <span className="ml-2 font-medium">
+                                            {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
                               </div>
-                              <div>
-                                <span className="text-slate-600">Target:</span>
-                                <span className="font-medium ml-2">{log.targetType} #{log.targetId}</span>
-                              </div>
-                            </div>
-                            
-                            {log.details && Object.keys(log.details).length > 0 && (
-                              <div className="mt-3 pt-3 border-t border-slate-200">
-                                <span className="text-xs text-slate-600">Details:</span>
-                                <pre className="text-xs text-slate-700 mt-1 bg-slate-50 p-2 rounded">
-                                  {JSON.stringify(log.details, null, 2)}
-                                </pre>
-                              </div>
-                            )}
-                          </div>
-                        ))
+                            );
+                          })
                       )}
                     </div>
                   </div>

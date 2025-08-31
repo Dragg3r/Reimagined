@@ -568,6 +568,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
 
       if (matchingStaff) {
+        // Log staff login activity
+        try {
+          await storage.createStaffLog({
+            staffId: matchingStaff.id,
+            staffUsername: matchingStaff.username,
+            action: "STAFF_LOGIN",
+            targetType: "authentication",
+            targetId: matchingStaff.id,
+            details: {
+              loginTime: new Date().toISOString(),
+              ipAddress: req.ip,
+              userAgent: req.get('User-Agent')
+            }
+          });
+        } catch (logError) {
+          console.error("Failed to log staff login:", logError);
+        }
+
         res.json({ 
           id: matchingStaff.id, 
           username: matchingStaff.username,
