@@ -298,16 +298,16 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       const logoPath = path.join(process.cwd(), 'server/assets/bpcr-logo.png');
       if (fs.existsSync(logoPath)) {
         try {
-          doc.image(logoPath, 50, 50, { width: 60, height: 60 });
+          doc.image(logoPath, 50, 50, { width: 100, height: 100 });
         } catch (error) {
           console.error('Error adding logo:', error);
         }
       }
 
-      // Company Header
-      doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', 120, 60, { align: 'left' });
-      doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 120, 85);
-      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@bpcr.com', 150, 110);
+      // Company Header (adjusted position to avoid logo overlap)
+      doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', 160, 60, { align: 'left' });
+      doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 160, 85);
+      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@bpcr.com', 160, 110);
       
       // Invoice Title
       doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
@@ -366,13 +366,10 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       
       doc.rect(50, paymentY + 20, 500, 120).fillAndStroke('#f9fafb', '#e5e7eb');
       
-      doc.fontSize(12).font('Helvetica-Bold').text('Bank Transfer Details:', 60, paymentY + 35);
+      doc.fontSize(12).font('Helvetica-Bold').text('Title: Budget Plus Enterprise', 60, paymentY + 35);
       doc.font('Helvetica');
-      doc.text('Bank Name: Maybank', 60, paymentY + 55);
-      doc.text('Account Number: 564427995291', 60, paymentY + 70);
-      doc.text('Account Name: Budget Plus Enterprise', 60, paymentY + 85);
-      doc.text('Currency: Malaysian Ringgit (MYR)', 60, paymentY + 100);
-      doc.text('Swift Code: MBBEMYKL', 60, paymentY + 115);
+      doc.text('Bank: Maybank', 60, paymentY + 55);
+      doc.text('Account#: 564427995291', 60, paymentY + 75);
       
       doc.fontSize(10).font('Helvetica-Bold').fillColor('#dc2626');
       doc.text('Important: Please include your invoice number (INV-' + String(invoice.id).padStart(4, '0') + ') in payment reference.', 60, paymentY + 120);
