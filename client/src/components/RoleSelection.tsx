@@ -12,8 +12,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
         <div className="flex items-center justify-center mb-6">
           <img src={bpcrLogoPath} alt="BPCR Logo" className="w-44 h-36 object-contain" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">BPCR Rental System</h2>
-        <p className="text-slate-600 mb-8">By Akib</p>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">Budget Plus Bookings</h2>
+        <p className="text-slate-600 mb-8">By AK13 - Akib</p>
         
         <div className="space-y-4">
           <button 
@@ -37,7 +37,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
             className="w-full border-2 border-slate-300 text-slate-700 py-4 rounded-xl font-semibold hover:bg-slate-50 transition-all duration-300 flex items-center justify-center space-x-3"
           >
             <Bus size={20} />
-            <span>BPCR Staff Login</span>
+            <span>Budget+ Staff Login</span>
           </button>
         </div>
       </div>
