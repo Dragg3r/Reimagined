@@ -170,8 +170,9 @@ export default function InvoiceGenerator() {
 
             {/* Company Info Display */}
             <div className="glass-dark rounded-lg p-4 mb-4">
-              <h3 className="font-bold text-slate-800">Budget Plus Transportation Sdn Bhd</h3>
-              <p className="text-sm text-slate-600">UOB Bank - 7203015678</p>
+              <h3 className="font-bold text-slate-800">Title: Budget Plus Enterprise</h3>
+              <p className="text-sm text-slate-600">Bank: Maybank</p>
+              <p className="text-sm text-slate-600">Account#: 564427995291</p>
             </div>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
