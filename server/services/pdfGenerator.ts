@@ -262,7 +262,7 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.pipe(stream);
 
       // Header
-      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+      doc.fontSize(20).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', { align: 'center' });
       doc.fontSize(16).font('Helvetica').text('INVOICE', { align: 'center' });
       doc.moveDown();
 
@@ -294,8 +294,8 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      // Add DKL logo if available
-      const logoPath = path.join(process.cwd(), 'server/assets/dkl-logo.png');
+      // Add BPCR logo if available
+      const logoPath = path.join(process.cwd(), 'server/assets/bpcr-logo.png');
       if (fs.existsSync(logoPath)) {
         try {
           doc.image(logoPath, 50, 50, { width: 60, height: 60 });
@@ -305,9 +305,9 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       }
 
       // Company Header
-      doc.fontSize(24).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', 120, 60, { align: 'left' });
+      doc.fontSize(24).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', 120, 60, { align: 'left' });
       doc.fontSize(12).font('Helvetica').text('Executive Car Rental Services', 120, 85);
-      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@drivekl.com', 150, 110);
+      doc.fontSize(10).text('Phone: +60 17-382 8678 | Email: info@bpcr.com', 150, 110);
       
       // Invoice Title
       doc.fontSize(28).font('Helvetica-Bold').fillColor('#2563eb').text('INVOICE', 400, 70);
@@ -381,8 +381,8 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       // Footer
       const footerY = doc.page.height - 100;
       doc.fontSize(10).font('Helvetica').fillColor('#6b7280');
-      doc.text('Thank you for choosing Budget Plus Transportation!', 50, footerY);
-      doc.text('For enquiries, contact us at +60 17-382 8678 or info@budgetplus.com', 50, footerY + 15);
+      doc.text('Thank you for choosing Budget Plus Car Rental!', 50, footerY);
+      doc.text('For enquiries, contact us at +60 17-382 8678 or info@bpcr.com', 50, footerY + 15);
       doc.text('This is a computer-generated invoice. No signature required.', 50, footerY + 30);
 
       doc.end();
@@ -400,7 +400,7 @@ By signing below, the Renter acknowledges reading, understanding, and agreeing t
       doc.on('error', reject);
 
       // Header
-      doc.fontSize(20).font('Helvetica-Bold').text('DRIVE KL EXECUTIVE SDN BHD', { align: 'center' });
+      doc.fontSize(20).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', { align: 'center' });
       doc.fontSize(16).font('Helvetica').text('RENTAL AGREEMENTS REPORT', { align: 'center' });
       doc.moveDown();
 
