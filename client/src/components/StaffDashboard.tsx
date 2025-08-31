@@ -138,7 +138,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               onClick={() => onViewChange('role-selection')}
               variant="ghost"
               size="sm"
-              className="text-slate-600 hover:text-blue-600"
+              className="bg-black text-white hover:bg-gray-800 p-2 rounded-lg"
               title="Home"
             >
               <Home className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               onClick={() => onViewChange('staff-login')}
               variant="ghost"
               size="sm"
-              className="text-slate-600 hover:text-slate-800"
+              className="bg-black text-white hover:bg-gray-800 p-2 rounded-lg"
               title="Back"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               onClick={() => onViewChange('role-selection')}
               variant="ghost"
               size="sm"
-              className="text-slate-600 hover:text-red-600"
+              className="bg-black text-white hover:bg-red-700 p-2 rounded-lg"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />

@@ -59,7 +59,7 @@ export default function HomePage() {
           <div className="flex items-center space-x-2">
             <button 
               onClick={() => setCurrentView('role-selection')}
-              className="p-2 rounded-lg glass-dark text-slate-700 hover:text-blue-600 transition-colors"
+              className="p-2 rounded-lg bg-black text-white hover:bg-gray-800 transition-colors"
               title="Home"
             >
               <Home size={16} />
@@ -83,12 +83,12 @@ export default function HomePage() {
                   setCurrentView('role-selection');
                 }
               }}
-              className="p-2 rounded-lg glass-dark text-slate-700 hover:text-slate-900 transition-colors"
+              className="p-2 rounded-lg bg-black text-white hover:bg-gray-800 transition-colors"
               title="Back"
             >
               <ArrowLeft size={16} />
             </button>
-            <button className="p-2 rounded-lg glass-dark text-slate-700 hover:text-primary transition-colors">
+            <button className="p-2 rounded-lg bg-black text-white hover:bg-gray-800 transition-colors">
               <Bell size={16} />
             </button>
             <div className="w-10 h-10 bg-gradient-to-r from-red-600 to-red-700 rounded-xl flex items-center justify-center">
