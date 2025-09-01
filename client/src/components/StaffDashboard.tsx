@@ -303,13 +303,34 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
+                              onClick={async () => {
                                 if (customer.icPassportUrl) {
-                                  window.open(customer.icPassportUrl, '_blank');
+                                  console.log('IC URL:', customer.icPassportUrl);
+                                  
+                                  // Check if file exists first
+                                  try {
+                                    const filename = customer.icPassportUrl.split('/').pop();
+                                    const response = await fetch(`/api/check-file/${filename}`);
+                                    const result = await response.json();
+                                    
+                                    if (result.exists) {
+                                      window.open(customer.icPassportUrl, '_blank');
+                                    } else {
+                                      toast({
+                                        title: "File Not Found",
+                                        description: "IC/Passport file does not exist on server",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  } catch (error) {
+                                    console.error('File check error:', error);
+                                    // Fallback - try to open anyway
+                                    window.open(customer.icPassportUrl, '_blank');
+                                  }
                                 } else {
                                   toast({
                                     title: "No Document",
-                                    description: "IC/Passport document not found",
+                                    description: "IC/Passport URL not found in database",
                                     variant: "destructive",
                                   });
                                 }
@@ -338,6 +359,26 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             >
                               <FileText className="w-4 h-4 mr-1" />
                               View Bill
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                if (customer.driversLicenseUrl) {
+                                  window.open(customer.driversLicenseUrl, '_blank');
+                                } else {
+                                  toast({
+                                    title: "No Document",
+                                    description: "Driver's license document not found",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                              className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                            >
+                              <Badge className="w-4 h-4 mr-1" />
+                              View License
                             </Button>
                             
                             <Button
@@ -564,8 +605,8 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                             'Content-Type': 'application/json',
                                           },
                                           body: JSON.stringify({
-                                            staffId: staffUser?.id || 1,
-                                            staffUsername: staffUser?.username || "admin",
+                                            staffId: 1,
+                                            staffUsername: "admin",
                                             reason: "Cancelled by staff"
                                           }),
                                         });
@@ -613,8 +654,8 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                           'Content-Type': 'application/json',
                                         },
                                         body: JSON.stringify({
-                                          staffId: staffUser?.id || 1,
-                                          staffUsername: staffUser?.username || "admin"
+                                          staffId: 1,
+                                          staffUsername: "admin"
                                         }),
                                       });
                                       
