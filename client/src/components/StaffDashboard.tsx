@@ -800,12 +800,12 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-2 sm:space-y-0">
                       <div className="flex items-center space-x-4">
                         <p className="text-slate-600">Activity Logs</p>
-                        <Select value={selectedStaffMember?.toString() || ""} onValueChange={(value) => setSelectedStaffMember(value ? parseInt(value) : null)}>
+                        <Select value={selectedStaffMember?.toString() || "all"} onValueChange={(value) => setSelectedStaffMember(value === "all" ? null : parseInt(value))}>
                           <SelectTrigger className="w-48">
                             <SelectValue placeholder="All Staff Members" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">All Staff Members</SelectItem>
+                            <SelectItem value="all">All Staff Members</SelectItem>
                             {staffMembers.map((member) => (
                               <SelectItem key={member.id} value={member.id.toString()}>
                                 {member.username} (ID: {member.id})
