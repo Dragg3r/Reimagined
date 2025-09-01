@@ -10,6 +10,7 @@ export const customers = pgTable("customers", {
   address: text("address").notNull(),
   icPassportNumber: text("ic_passport_number"),
   icPassportUrl: text("ic_passport_url").notNull(),
+  driversLicenseUrl: text("drivers_license_url"),
   utilityBillUrl: text("utility_bill_url"),
   socialMediaHandle: text("social_media_handle"), // Instagram username or Facebook ID
   status: text("status").notNull().default("active"), // active, blacklisted
@@ -96,6 +97,7 @@ export const insertCustomerSchema = createInsertSchema(customers).omit({
   createdAt: true,
   status: true,
 }).partial({
+  driversLicenseUrl: true,
   utilityBillUrl: true,
   socialMediaHandle: true,
 });

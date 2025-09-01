@@ -188,6 +188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Customer Registration
   app.post("/api/customers/register", upload.fields([
     { name: 'icPassport', maxCount: 1 },
+    { name: 'driversLicense', maxCount: 1 },
     { name: 'utilityBill', maxCount: 1 }
   ]), async (req, res) => {
     try {
@@ -200,10 +201,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       console.log("Extracted fields:", { fullName, email, phone, address, icPassportNumber, socialMediaHandle });
-      console.log("Files check:", { icPassport: files?.icPassport, utilityBill: files?.utilityBill });
+      console.log("Files check:", { icPassport: files?.icPassport, driversLicense: files?.driversLicense, utilityBill: files?.utilityBill });
       
       if (!files?.icPassport?.[0]) {
         return res.status(400).json({ message: "IC/Passport image is required" });
+      }
+
+      if (!files?.driversLicense?.[0]) {
+        return res.status(400).json({ message: "Driver's license image is required" });
       }
 
       if (!files?.utilityBill?.[0]) {
@@ -243,6 +248,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         size: files.utilityBill[0].size
       });
       
+      // Process and watermark driver's license image
+      console.log("Processing driver's license image...");
+      console.log("Driver's license file details:", {
+        originalname: files.driversLicense[0].originalname,
+        mimetype: files.driversLicense[0].mimetype,
+        size: files.driversLicense[0].size
+      });
+      
+      const driversLicenseUrl = await imageProcessor.processAndWatermarkImage(
+        files.driversLicense[0].buffer, 
+        files.driversLicense[0].originalname
+      );
+      console.log("Driver's license image processed successfully:", driversLicenseUrl);
+
       const utilityBillUrl = await imageProcessor.processAndWatermarkImage(
         files.utilityBill[0].buffer, 
         files.utilityBill[0].originalname
@@ -257,6 +276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         address,
         icPassportNumber: icPassportNumber || null,
         icPassportUrl,
+        driversLicenseUrl,
         utilityBillUrl,
         socialMediaHandle: socialMediaHandle || null,
       });
@@ -294,6 +314,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: customer.status,
         icPassportNumber: customer.icPassportNumber,
         icPassportUrl: customer.icPassportUrl,
+        driversLicenseUrl: customer.driversLicenseUrl,
         utilityBillUrl: customer.utilityBillUrl,
         socialMediaHandle: customer.socialMediaHandle,
         createdAt: customer.createdAt

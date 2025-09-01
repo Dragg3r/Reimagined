@@ -27,6 +27,7 @@ interface CustomerRegistrationProps {
 
 export default function CustomerRegistration({ onViewChange }: CustomerRegistrationProps) {
   const [icPassportFile, setIcPassportFile] = useState<File | null>(null);
+  const [driversLicenseFile, setDriversLicenseFile] = useState<File | null>(null);
   const [utilityBillFile, setUtilityBillFile] = useState<File | null>(null);
   const { toast } = useToast();
 
@@ -56,6 +57,9 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
       }
       if (icPassportFile) {
         formData.append('icPassport', icPassportFile);
+      }
+      if (driversLicenseFile) {
+        formData.append('driversLicense', driversLicenseFile);
       }
       if (utilityBillFile) {
         formData.append('utilityBill', utilityBillFile);
@@ -93,12 +97,22 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
     console.log("Form submitted with data:", data);
     console.log("Form errors:", form.formState.errors);
     console.log("IC/Passport file:", icPassportFile);
+    console.log("Driver's license file:", driversLicenseFile);
     console.log("Utility bill file:", utilityBillFile);
     
     if (!icPassportFile) {
       toast({
         title: "Missing Required File",
         description: "Please upload your IC/Passport image",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!driversLicenseFile) {
+      toast({
+        title: "Missing Required File", 
+        description: "Please upload your driver's license image",
         variant: "destructive",
       });
       return;
@@ -120,6 +134,13 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
     const file = e.target.files?.[0];
     if (file) {
       setIcPassportFile(file);
+    }
+  };
+
+  const handleDriversLicenseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setDriversLicenseFile(file);
     }
   };
 
@@ -259,6 +280,31 @@ export default function CustomerRegistration({ onViewChange }: CustomerRegistrat
             </div>
             {!icPassportFile && (
               <p className="text-red-500 text-xs mt-1">IC/Passport image is required</p>
+            )}
+          </div>
+
+          <div>
+            <Label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
+              <Upload className="mr-2" size={16} />
+              Upload Driver's License (Front & Back)
+            </Label>
+            <div className="glass-dark rounded-xl p-6 border-2 border-dashed border-slate-300 text-center">
+              <Upload className="mx-auto text-slate-400 mb-4" size={48} />
+              <p className="text-slate-600 mb-2">Click to upload or drag and drop</p>
+              <p className="text-xs text-slate-500 mb-4">Image will be automatically compressed and watermarked</p>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleDriversLicenseChange}
+                className="hidden"
+                id="license-upload"
+              />
+              <Label htmlFor="license-upload" className="inline-block bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer transition-colors">
+                {driversLicenseFile ? driversLicenseFile.name : 'Choose File'}
+              </Label>
+            </div>
+            {!driversLicenseFile && (
+              <p className="text-red-500 text-xs mt-1">Driver's license image is required</p>
             )}
           </div>
 

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, getMonth, getYear } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
 
 interface Booking {
   id: number;
@@ -15,32 +16,49 @@ interface Booking {
   status: string;
 }
 
+interface Vehicle {
+  id: number;
+  name: string;
+  category: string;
+  isActive: boolean;
+}
+
 interface BookingCalendarProps {
   bookings: Booking[];
 }
 
-const vehicleColors = {
-  'Toyota Vios': 'bg-blue-500',
-  'Honda City': 'bg-green-500',
-  'Nissan Almera': 'bg-purple-500',
-  'Perodua Myvi': 'bg-orange-500',
-  'Proton Saga': 'bg-red-500',
-  'Toyota Camry': 'bg-teal-500',
-  'Honda Accord': 'bg-pink-500',
-  'Mercedes C-Class': 'bg-indigo-500',
-  'BMW 3 Series': 'bg-yellow-500',
-  'Audi A4': 'bg-gray-500',
-  'Mercedes Benz A200/A35': 'bg-purple-600',
-  'AMG CLA45s': 'bg-red-600',
-  'AMG G63': 'bg-black',
-  'AMG A45s': 'bg-red-500',
-  'Nissan GTR': 'bg-blue-700',
-  'Mercedes Benz C200': 'bg-indigo-600',
+// Dynamic color palette for vehicles
+const colorPalette = [
+  'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-red-500',
+  'bg-teal-500', 'bg-pink-500', 'bg-indigo-500', 'bg-yellow-500', 'bg-gray-500',
+  'bg-purple-600', 'bg-red-600', 'bg-blue-700', 'bg-indigo-600', 'bg-emerald-500',
+  'bg-amber-500', 'bg-rose-500', 'bg-cyan-500', 'bg-lime-500', 'bg-violet-500',
+  'bg-fuchsia-500', 'bg-sky-500', 'bg-orange-600', 'bg-green-600', 'bg-blue-600',
+  'bg-purple-700', 'bg-red-700', 'bg-yellow-600', 'bg-teal-600', 'bg-pink-600'
+];
+
+// Generate vehicle colors based on vehicle ID for consistency
+const generateVehicleColors = (vehicles: Vehicle[]) => {
+  const colors: { [key: string]: string } = {};
+  vehicles.forEach((vehicle, index) => {
+    colors[vehicle.name] = colorPalette[index % colorPalette.length];
+  });
+  return colors;
 };
 
 export default function BookingCalendar({ bookings }: BookingCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+
+  // Fetch vehicles for dynamic legend
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
+    queryKey: ['/api/vehicles'],
+  });
+
+  // Generate vehicle colors dynamically
+  const vehicleColors = useMemo(() => {
+    return generateVehicleColors(vehicles.filter(v => v.isActive));
+  }, [vehicles]);
 
   const calendarDays = useMemo(() => {
     const start = startOfMonth(currentDate);
@@ -73,7 +91,7 @@ export default function BookingCalendar({ bookings }: BookingCalendarProps) {
   };
 
   const getVehicleColor = (vehicle: string) => {
-    return vehicleColors[vehicle as keyof typeof vehicleColors] || 'bg-gray-400';
+    return vehicleColors[vehicle] || 'bg-gray-400';
   };
 
   return (
@@ -237,14 +255,20 @@ export default function BookingCalendar({ bookings }: BookingCalendarProps) {
           <CardTitle className="text-lg">Vehicle Legend</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            {Object.entries(vehicleColors).map(([vehicle, color]) => (
-              <div key={vehicle} className="flex items-center gap-2">
-                <div className={`w-4 h-4 rounded-full ${color}`} />
-                <span className="text-sm text-gray-600">{vehicle}</span>
-              </div>
-            ))}
-          </div>
+          {vehiclesLoading ? (
+            <div className="text-center py-4">
+              <p className="text-gray-500">Loading vehicles...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              {Object.entries(vehicleColors).map(([vehicle, color]) => (
+                <div key={vehicle} className="flex items-center gap-2">
+                  <div className={`w-4 h-4 rounded-full ${color}`} />
+                  <span className="text-sm text-gray-600">{vehicle}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

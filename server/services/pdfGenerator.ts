@@ -208,6 +208,39 @@ export class PDFGenerator {
         doc.y += 20;
       }
     }
+
+    // Add customer Driver's License photo with modern frame
+    if (customer.driversLicenseUrl && fs.existsSync(path.join(process.cwd(), customer.driversLicenseUrl.replace('/', '')))) {
+      try {
+        // Modern photo section with proper spacing
+        doc.y += 10;
+        const photoHeaderY = doc.y;
+        
+        doc.fontSize(12).font('Helvetica-Bold')
+           .fillColor('#2b6cb0')
+           .text('DRIVER\'S LICENSE', 60, photoHeaderY);
+        
+        // Photo frame with border
+        const photoFrameY = photoHeaderY + 25;
+        doc.rect(60, photoFrameY, 220, 140)
+           .lineWidth(2)
+           .strokeColor('#e2e8f0')
+           .stroke();
+        
+        doc.image(path.join(process.cwd(), customer.driversLicenseUrl.replace('/', '')), 65, photoFrameY + 5, { 
+          width: 210, 
+          height: 130,
+          fit: [210, 130],
+          align: 'center',
+          valign: 'center'
+        });
+        
+        doc.y = photoFrameY + 150;
+      } catch (error) {
+        console.error('Error adding Driver\'s License photo:', error);
+        doc.y += 20;
+      }
+    }
     
     doc.y += 30; // Section spacing
   }
