@@ -1234,6 +1234,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create New Staff Member
+  app.post("/api/staff/create", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+      
+      if (password.length < 4) {
+        return res.status(400).json({ message: "Password must be at least 4 characters" });
+      }
+      
+      // Check if username already exists (case-insensitive)
+      const existingStaff = await storage.getStaffByUsername(username);
+      if (existingStaff) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      
+      const newStaff = await storage.createStaff({ username, password });
+      res.json({ message: "Staff member created successfully", staff: { id: newStaff.id, username: newStaff.username } });
+    } catch (error) {
+      console.error("Create staff error:", error);
+      res.status(500).json({ message: "Failed to create staff member", error: error.message });
+    }
+  });
+
+  // Reset Staff Password
+  app.patch("/api/staff/:staffId/reset-password", async (req, res) => {
+    try {
+      const staffId = parseInt(req.params.staffId);
+      const { newPassword } = req.body;
+      
+      if (!newPassword || newPassword.length < 4) {
+        return res.status(400).json({ message: "Password must be at least 4 characters" });
+      }
+      
+      await storage.updateStaffPassword(staffId, newPassword);
+      res.json({ message: "Staff password reset successfully" });
+    } catch (error) {
+      console.error("Reset staff password error:", error);
+      res.status(500).json({ message: "Failed to reset staff password", error: error.message });
+    }
+  });
+
+  // Delete Staff Member
+  app.delete("/api/staff/:staffId", async (req, res) => {
+    try {
+      const staffId = parseInt(req.params.staffId);
+      
+      // Prevent deletion of superstaff
+      if (staffId === 99) {
+        return res.status(400).json({ message: "Cannot delete superstaff account" });
+      }
+      
+      await storage.deleteStaff(staffId);
+      res.json({ message: "Staff member deleted successfully" });
+    } catch (error) {
+      console.error("Delete staff error:", error);
+      res.status(500).json({ message: "Failed to delete staff member", error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,6 +1,7 @@
 import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
+import bcrypt from "bcrypt";
 
 export interface IStorage {
   // Customer methods
@@ -149,6 +150,35 @@ export class DatabaseStorage implements IStorage {
   async getStaffByUsername(username: string): Promise<Staff | undefined> {
     const [staffMember] = await db.select().from(staff).where(eq(staff.username, username));
     return staffMember || undefined;
+  }
+
+  async createStaff(staffData: { username: string; password: string }): Promise<Staff> {
+    const hashedPassword = await this.hashPassword(staffData.password);
+    const [newStaff] = await db
+      .insert(staff)
+      .values({ username: staffData.username, hashedPassword })
+      .returning();
+    return newStaff;
+  }
+
+  async updateStaffPassword(staffId: number, newPassword: string): Promise<void> {
+    const hashedPassword = await this.hashPassword(newPassword);
+    await db
+      .update(staff)
+      .set({ hashedPassword })
+      .where(eq(staff.id, staffId));
+  }
+
+  async deleteStaff(staffId: number): Promise<void> {
+    await db.delete(staff).where(eq(staff.id, staffId));
+  }
+
+  async hashPassword(password: string): Promise<string> {
+    return await bcrypt.hash(password, 12);
+  }
+
+  async comparePassword(password: string, hash: string): Promise<boolean> {
+    return await bcrypt.compare(password, hash);
   }
 
 

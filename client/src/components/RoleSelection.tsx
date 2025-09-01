@@ -1,4 +1,4 @@
-import { UserCheck, UserPlus, Bus } from "lucide-react";
+import { UserCheck, UserPlus, Bus, Shield } from "lucide-react";
 import bpcrLogoPath from "@assets/LogoBPCR-Small_1756613296893.png";
 
 interface RoleSelectionProps {
@@ -38,6 +38,14 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
           >
             <Bus size={20} />
             <span>Budget+ Staff Login</span>
+          </button>
+          
+          <button 
+            onClick={() => onViewChange('admin-login')}
+            className="w-full border-2 border-blue-300 text-blue-700 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-300 flex items-center justify-center space-x-3"
+          >
+            <Shield size={20} />
+            <span>Admin Login</span>
           </button>
         </div>
       </div>

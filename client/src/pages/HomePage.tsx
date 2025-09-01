@@ -6,12 +6,13 @@ import TermsConditions from "@/components/TermsConditions";
 import RentalForm from "@/components/RentalForm";
 import StaffDashboard from "@/components/StaffDashboard";
 import StaffLogin from "@/components/StaffLogin";
+import AdminLogin from "@/components/AdminLogin";
 import FinalConfirmation from "@/components/FinalConfirmation";
 import { useAuth } from "@/hooks/useAuth";
 import { Car, Bell, ArrowLeft, Home } from "lucide-react";
 import bpcrLogoPath from "@assets/LogoBPCR-Small_1756613296893.png";
 
-type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'final-confirmation';
+type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'admin-login' | 'final-confirmation';
 
 export default function HomePage() {
   const [currentView, setCurrentView] = useState<View>('role-selection');
@@ -38,6 +39,8 @@ export default function HomePage() {
         return <StaffLogin onViewChange={handleViewChange} />;
       case 'staff-dashboard':
         return <StaffDashboard onViewChange={handleViewChange} />;
+      case 'admin-login':
+        return <AdminLogin onViewChange={handleViewChange} />;
       case 'final-confirmation':
         return <FinalConfirmation onViewChange={handleViewChange} agreementData={agreementData} />;
       default:
@@ -67,7 +70,7 @@ export default function HomePage() {
             <button 
               onClick={() => {
                 // Simple back navigation logic
-                if (currentView === 'customer-login' || currentView === 'staff-login') {
+                if (currentView === 'customer-login' || currentView === 'staff-login' || currentView === 'admin-login') {
                   setCurrentView('role-selection');
                 } else if (currentView === 'customer-registration') {
                   setCurrentView('role-selection'); 
