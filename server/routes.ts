@@ -463,6 +463,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await emailService.sendRentalAgreement(customer, pdfUrl, rentalRecord);
         emailSent = true;
         console.log("Email sent successfully to:", customer.email);
+        
+        // Send copy to admin
+        try {
+          await emailService.sendRentalAgreementCopyToAdmin(customer, pdfUrl, rentalRecord);
+          console.log("Admin copy sent successfully");
+        } catch (adminEmailError) {
+          console.error("Error sending admin copy:", adminEmailError);
+          // Continue - main email was successful
+        }
       } catch (emailError) {
         console.error("Error sending email:", emailError);
         // Continue without email - PDF generation was successful
@@ -559,6 +568,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send email with PDF attachment
       await emailService.sendRentalAgreement(customer, pdfPath, rental);
+
+      // Send copy to admin
+      try {
+        await emailService.sendRentalAgreementCopyToAdmin(customer, pdfPath, rental);
+        console.log("Admin copy sent successfully");
+      } catch (adminEmailError) {
+        console.error("Error sending admin copy:", adminEmailError);
+        // Continue - main email was successful
+      }
 
       res.json({
         success: true,
