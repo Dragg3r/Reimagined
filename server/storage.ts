@@ -133,6 +133,15 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(rentals).orderBy(desc(rentals.createdAt));
   }
 
+  async updateRentalStatus(id: number, status: string): Promise<Rental> {
+    const [rental] = await db
+      .update(rentals)
+      .set({ status })
+      .where(eq(rentals.id, id))
+      .returning();
+    return rental;
+  }
+
   async deleteRental(id: number): Promise<void> {
     await db.delete(rentals).where(eq(rentals.id, id));
   }
@@ -394,6 +403,16 @@ export class DatabaseStorage implements IStorage {
 
   async getAllStaffLogs(): Promise<StaffLog[]> {
     return await db.select().from(staffLogs).orderBy(desc(staffLogs.timestamp));
+  }
+
+  async getStaffLogsByStaffId(staffId: number): Promise<StaffLog[]> {
+    return await db.select().from(staffLogs)
+      .where(eq(staffLogs.staffId, staffId))
+      .orderBy(desc(staffLogs.timestamp));
+  }
+
+  async getAllStaff(): Promise<Staff[]> {
+    return await db.select().from(staff).orderBy(staff.username);
   }
 }
 

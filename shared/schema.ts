@@ -37,7 +37,7 @@ export const rentals = pgTable("rentals", {
   paymentProofUrl: text("payment_proof_url").default(""),
   signatureUrl: text("signature_url").default(""),
   agreementPdfUrl: text("agreement_pdf_url"),
-  status: text("status").notNull().default("pending"), // pending, completed
+  status: text("status").notNull().default("pending"), // pending, completed, cancelled
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -11,7 +11,7 @@ import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,8 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [selectedFilter, setSelectedFilter] = useState("ALL");
   const [changelogAuth, setChangelogAuth] = useState({ username: "", password: "" });
   const [changelogAuthenticated, setChangelogAuthenticated] = useState(false);
+  const [selectedStaffMember, setSelectedStaffMember] = useState<number | null>(null);
+  const [staffMembers, setStaffMembers] = useState<any[]>([]);
   const [staffLogs, setStaffLogs] = useState([]);
   const { toast } = useToast();
   const { staff } = useAuth();
@@ -446,7 +448,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                           
                           <div>
                             <p className="text-slate-600">Status</p>
-                            <p className={`font-medium ${rental.status === 'completed' ? 'text-green-600' : 'text-yellow-600'}`}>
+                            <p className={`font-medium ${
+                              rental.status === 'completed' ? 'text-green-600' : 
+                              rental.status === 'cancelled' ? 'text-red-600' : 
+                              'text-yellow-600'
+                            }`}>
                               {rental.status}
                             </p>
                           </div>
@@ -557,6 +563,56 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                 WhatsApp
                               </Button>
                               
+                              {rental.status !== 'cancelled' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={async () => {
+                                    if (window.confirm(`Are you sure you want to cancel this rental booking for ${rental.vehicle}?`)) {
+                                      try {
+                                        const response = await fetch(`/api/staff/rentals/${rental.id}/cancel`, {
+                                          method: 'PATCH',
+                                          headers: {
+                                            'Content-Type': 'application/json',
+                                          },
+                                          body: JSON.stringify({
+                                            staffId: staffUser?.id || 1,
+                                            staffUsername: staffUser?.username || "admin",
+                                            reason: "Cancelled by staff"
+                                          }),
+                                        });
+                                        
+                                        if (response.ok) {
+                                          toast({
+                                            title: "Rental Cancelled!",
+                                            description: `Rental booking for ${rental.vehicle} has been cancelled.`,
+                                          });
+                                          // Refresh the rentals list
+                                          window.location.reload();
+                                        } else {
+                                          const errorData = await response.json();
+                                          toast({
+                                            title: "Cancel Failed",
+                                            description: errorData.message || "Failed to cancel rental booking",
+                                            variant: "destructive",
+                                          });
+                                        }
+                                      } catch (error) {
+                                        toast({
+                                          title: "Cancel Error",
+                                          description: "Failed to cancel rental booking",
+                                          variant: "destructive",
+                                        });
+                                      }
+                                    }
+                                  }}
+                                  className="text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                                >
+                                  <XCircle className="w-4 h-4 mr-1" />
+                                  Cancel
+                                </Button>
+                              )}
+                              
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -565,6 +621,13 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                     try {
                                       const response = await fetch(`/api/staff/rentals/${rental.id}`, {
                                         method: 'DELETE',
+                                        headers: {
+                                          'Content-Type': 'application/json',
+                                        },
+                                        body: JSON.stringify({
+                                          staffId: staffUser?.id || 1,
+                                          staffUsername: staffUser?.username || "admin"
+                                        }),
                                       });
                                       
                                       if (response.ok) {
@@ -694,6 +757,18 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                               const logs = await response.json();
                               setStaffLogs(logs);
                               setChangelogAuthenticated(true);
+                              
+                              // Also fetch staff members for filtering
+                              try {
+                                const staffResponse = await fetch('/api/staff/members');
+                                if (staffResponse.ok) {
+                                  const members = await staffResponse.json();
+                                  setStaffMembers(members);
+                                }
+                              } catch (err) {
+                                console.error('Failed to fetch staff members:', err);
+                              }
+                              
                               toast({
                                 title: "Access Granted",
                                 description: "Changelog loaded successfully."
@@ -722,12 +797,65 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <p className="text-slate-600">Showing latest {Math.min(staffLogs.length, 15)} of {staffLogs.length} activity logs</p>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-2 sm:space-y-0">
+                      <div className="flex items-center space-x-4">
+                        <p className="text-slate-600">Activity Logs</p>
+                        <Select value={selectedStaffMember?.toString() || ""} onValueChange={(value) => setSelectedStaffMember(value ? parseInt(value) : null)}>
+                          <SelectTrigger className="w-48">
+                            <SelectValue placeholder="All Staff Members" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="">All Staff Members</SelectItem>
+                            {staffMembers.map((member) => (
+                              <SelectItem key={member.id} value={member.id.toString()}>
+                                {member.username} (ID: {member.id})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          onClick={async () => {
+                            try {
+                              const response = await fetch('/api/staff/logs/view', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ 
+                                  ...changelogAuth, 
+                                  staffId: selectedStaffMember 
+                                })
+                              });
+                              
+                              if (response.ok) {
+                                const logs = await response.json();
+                                setStaffLogs(logs);
+                                toast({
+                                  title: "Logs Updated",
+                                  description: selectedStaffMember ? 
+                                    `Showing logs for staff ID ${selectedStaffMember}` : 
+                                    "Showing all staff logs"
+                                });
+                              }
+                            } catch (error) {
+                              toast({
+                                title: "Error",
+                                description: "Failed to update logs",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <Clock className="w-4 h-4 mr-1" />
+                          Refresh
+                        </Button>
+                      </div>
                       <Button
                         onClick={() => {
                           setChangelogAuthenticated(false);
                           setStaffLogs([]);
+                          setStaffMembers([]);
+                          setSelectedStaffMember(null);
                           setChangelogAuth({ username: "", password: "" });
                         }}
                         variant="outline"

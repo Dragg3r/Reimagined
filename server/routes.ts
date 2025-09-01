@@ -6,6 +6,7 @@ import { imageProcessor } from "./services/imageProcessor";
 import { pdfGenerator } from "./services/pdfGenerator";
 import { emailService } from "./services/emailService";
 import { whatsappService } from "./services/whatsappService";
+import { adminNotificationService } from "./services/adminNotificationService";
 import multer from "multer";
 import express from "express";
 import path from "path";
@@ -282,6 +283,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       console.log("Customer created successfully:", newCustomer.id);
+      
+      // Send admin notification for new customer registration
+      try {
+        await adminNotificationService.notifyNewCustomerRegistration(newCustomer);
+        console.log("Admin notification sent for new customer registration");
+      } catch (notificationError) {
+        console.error("Failed to send admin notification for new customer:", notificationError);
+        // Continue with response even if notification fails
+      }
+      
       res.json(newCustomer);
     } catch (error) {
       console.error("Registration error:", error);
@@ -405,6 +416,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         paymentProofUrl,
         signatureUrl,
       });
+
+      // Send admin notification for new rental booking
+      try {
+        const customer = await storage.getCustomer(transformedData.customerId);
+        if (customer) {
+          await adminNotificationService.notifyNewRentalBooking(rental, customer);
+          console.log("Admin notification sent for new rental booking");
+        }
+      } catch (notificationError) {
+        console.error("Failed to send admin notification for new booking:", notificationError);
+        // Continue with response even if notification fails
+      }
 
       res.json(rental);
     } catch (error) {
@@ -756,6 +779,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete Rental Agreement (Staff)
+  // Cancel Rental
+  app.patch("/api/staff/rentals/:id/cancel", async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      const rental = await storage.updateRentalStatus(rentalId, "cancelled");
+      
+      // Log staff action for cancelling rental
+      try {
+        const staffId = req.body.staffId || 1; // Should be provided by frontend
+        const staffUsername = req.body.staffUsername || "admin"; // Should be provided by frontend
+        
+        await storage.createStaffLog({
+          staffId,
+          staffUsername,
+          action: "RENTAL_CANCELLED",
+          targetType: "rental",
+          targetId: rentalId,
+          details: {
+            rentalId,
+            vehicle: rental.vehicle,
+            customer: rental.customerId,
+            reason: req.body.reason || "Cancelled by staff",
+            cancelledAt: new Date().toISOString()
+          }
+        });
+      } catch (logError) {
+        console.error("Failed to log rental cancellation:", logError);
+      }
+      
+      res.json({ message: "Rental cancelled successfully", rental });
+    } catch (error) {
+      console.error("Cancel rental error:", error);
+      res.status(500).json({ message: "Failed to cancel rental", error: error.message });
+    }
+  });
+
   app.delete("/api/staff/rentals/:id", async (req, res) => {
     try {
       const rentalId = parseInt(req.params.id);
@@ -771,6 +830,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (fs.existsSync(pdfPath)) {
           fs.unlinkSync(pdfPath);
         }
+      }
+      
+      // Log staff action for deleting rental
+      try {
+        const staffId = req.body.staffId || 1; // Should be provided by frontend
+        const staffUsername = req.body.staffUsername || "admin"; // Should be provided by frontend
+        
+        await storage.createStaffLog({
+          staffId,
+          staffUsername,
+          action: "RENTAL_DELETED",
+          targetType: "rental",
+          targetId: rentalId,
+          details: {
+            rentalId,
+            vehicle: rental.vehicle,
+            customer: rental.customerId,
+            deletedAt: new Date().toISOString()
+          }
+        });
+      } catch (logError) {
+        console.error("Failed to log rental deletion:", logError);
       }
 
       await storage.deleteRental(rentalId);
@@ -818,13 +899,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const customerId = parseInt(req.params.id);
       const updates = req.body;
+      const { staffId, staffUsername, ...customerUpdates } = updates;
+      
+      // Get current customer data for comparison
+      const currentCustomer = await storage.getCustomerById(customerId);
       
       // Hash password if it's being updated
-      if (updates.hashedPassword) {
-        updates.hashedPassword = await storage.hashPassword(updates.hashedPassword);
+      if (customerUpdates.hashedPassword) {
+        customerUpdates.hashedPassword = await storage.hashPassword(customerUpdates.hashedPassword);
       }
       
-      const updatedCustomer = await storage.updateCustomer(customerId, updates);
+      const updatedCustomer = await storage.updateCustomer(customerId, customerUpdates);
+      
+      // Log the customer update action with detailed changes
+      try {
+        const changes: any = {};
+        Object.keys(customerUpdates).forEach(key => {
+          if (key === 'hashedPassword') return; // Don't log password details
+          const oldValue = currentCustomer?.[key];
+          const newValue = customerUpdates[key];
+          if (oldValue !== newValue) {
+            changes[key] = { from: oldValue, to: newValue };
+          }
+        });
+        
+        if (Object.keys(changes).length > 0) {
+          await storage.createStaffLog({
+            staffId: staffId || 1,
+            staffUsername: staffUsername || "admin",
+            action: "CUSTOMER_UPDATED",
+            targetType: "customer",
+            targetId: customerId,
+            details: {
+              customerId,
+              customerName: currentCustomer?.fullName,
+              changes,
+              fieldsUpdated: Object.keys(changes),
+              updatedAt: new Date().toISOString()
+            }
+          });
+        }
+      } catch (logError) {
+        console.error("Failed to log customer update:", logError);
+      }
       
       // Remove sensitive data from response
       const { hashedPassword: _password, ...safeCustomer } = updatedCustomer;
@@ -1091,18 +1208,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get All Staff Logs (Protected - requires superstaff authentication)
   app.post("/api/staff/logs/view", async (req, res) => {
     try {
-      const { username, password } = req.body;
+      const { username, password, staffId } = req.body;
       
       // Verify superstaff credentials
       if (username?.toLowerCase() !== "superstaff" || password !== "7145") {
         return res.status(401).json({ message: "Access denied. Superstaff credentials required." });
       }
       
-      const logs = await storage.getAllStaffLogs();
+      const logs = staffId ? await storage.getStaffLogsByStaffId(staffId) : await storage.getAllStaffLogs();
       res.json(logs);
     } catch (error) {
       console.error("Get staff logs error:", error);
       res.status(500).json({ message: "Failed to get staff logs", error: error.message });
+    }
+  });
+
+  // Get Staff Members (for activity tracking)
+  app.get("/api/staff/members", async (req, res) => {
+    try {
+      const staffMembers = await storage.getAllStaff();
+      res.json(staffMembers);
+    } catch (error) {
+      console.error("Get staff members error:", error);
+      res.status(500).json({ message: "Failed to fetch staff members" });
     }
   });
 
