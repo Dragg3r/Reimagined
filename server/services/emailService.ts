@@ -20,7 +20,7 @@ export class EmailService {
     const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
     
     const mailOptions = {
-      from: process.env.SMTP_FROM || "booking@budgetplusrental.com",
+      from: process.env.SMTP_FROM || "budgetplusrentals@gmail.com",
       to: customer.email,
       subject: "Your Budget Plus Transport Rental Agreement",
       html: `

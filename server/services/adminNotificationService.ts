@@ -6,13 +6,13 @@ export class AdminNotificationService {
   private adminEmail: string;
 
   constructor() {
-    this.adminEmail = "booking@budgetplusrental.com";
+    this.adminEmail = "budgetplusrentals@gmail.com";
     
-    // GoDaddy SMTP Configuration
+    // Gmail SMTP Configuration
     this.transporter = nodemailer.createTransport({
-      host: "smtpout.secureserver.net",
-      port: 465,
-      secure: true, // Use SSL for port 465
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false, // Use STARTTLS for port 587
       auth: {
         user: process.env.ADMIN_EMAIL_USER || this.adminEmail,
         pass: process.env.ADMIN_EMAIL_PASS || "", // Will need to be set in environment
