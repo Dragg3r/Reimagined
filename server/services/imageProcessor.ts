@@ -75,10 +75,20 @@ export class ImageProcessor {
         await sharp(processedImage).toFile(outputPath);
       }
 
-      // Verify the file was created
+      // Verify the file was created and has content
       try {
         const stats = await fs.stat(outputPath);
         console.log('File saved successfully. Size:', stats.size, 'bytes');
+        
+        if (stats.size === 0) {
+          console.error('File was created but is empty (0 bytes)');
+          throw new Error('File was created but contains no data');
+        }
+        
+        if (stats.size < 100) {
+          console.error('File size suspiciously small:', stats.size, 'bytes');
+          throw new Error('File appears to be corrupted or incomplete');
+        }
       } catch (verifyError) {
         console.error('File verification failed:', verifyError);
         throw new Error('File was not saved successfully');
@@ -100,9 +110,17 @@ export class ImageProcessor {
           .jpeg({ quality: 92 })
           .toFile(outputPath);
         
-        // Verify the fallback file was created
+        // Verify the fallback file was created and has content
         const stats = await fs.stat(outputPath);
         console.log('Fallback file saved successfully. Size:', stats.size, 'bytes');
+        
+        if (stats.size === 0) {
+          throw new Error('Fallback file was created but is empty (0 bytes)');
+        }
+        
+        if (stats.size < 100) {
+          throw new Error('Fallback file appears to be corrupted or incomplete');
+        }
         
         return `/uploads/${processedFilename}`;
       } catch (fallbackError) {
@@ -123,6 +141,17 @@ export class ImageProcessor {
       .png()
       .toFile(outputPath);
 
+    // Verify the file was created and has content
+    try {
+      const stats = await fs.stat(outputPath);
+      if (stats.size === 0) {
+        throw new Error('Signature file was created but is empty');
+      }
+    } catch (verifyError) {
+      console.error('Signature file verification failed:', verifyError);
+      throw new Error('Signature file was not saved successfully');
+    }
+
     return `/uploads/${processedFilename}`;
   }
 
@@ -137,6 +166,17 @@ export class ImageProcessor {
       })
       .jpeg({ quality: 85 })
       .toFile(outputPath);
+
+    // Verify the file was created and has content
+    try {
+      const stats = await fs.stat(outputPath);
+      if (stats.size === 0) {
+        throw new Error('Vehicle photo file was created but is empty');
+      }
+    } catch (verifyError) {
+      console.error('Vehicle photo file verification failed:', verifyError);
+      throw new Error('Vehicle photo file was not saved successfully');
+    }
 
     return `/uploads/${processedFilename}`;
   }

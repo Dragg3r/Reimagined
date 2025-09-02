@@ -996,6 +996,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Document re-upload endpoint for existing customers
+  app.post("/api/staff/customers/:id/reupload-documents", upload.fields([
+    { name: 'icPassport', maxCount: 1 },
+    { name: 'driversLicense', maxCount: 1 },
+    { name: 'utilityBill', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const customerId = parseInt(req.params.id);
+      const customer = await storage.getCustomerById(customerId);
+      
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const updateData: any = {};
+
+      // Process IC/Passport if uploaded
+      if (files?.icPassport?.[0]) {
+        console.log("Re-uploading IC/Passport for customer:", customer.fullName);
+        const icPassportUrl = await imageProcessor.processAndWatermarkImage(
+          files.icPassport[0].buffer, 
+          files.icPassport[0].originalname
+        );
+        updateData.icPassportUrl = icPassportUrl;
+        console.log("New IC/Passport URL:", icPassportUrl);
+      }
+
+      // Process Driver's License if uploaded
+      if (files?.driversLicense?.[0]) {
+        console.log("Re-uploading Driver's License for customer:", customer.fullName);
+        const driversLicenseUrl = await imageProcessor.processAndWatermarkImage(
+          files.driversLicense[0].buffer, 
+          files.driversLicense[0].originalname
+        );
+        updateData.driversLicenseUrl = driversLicenseUrl;
+        console.log("New Driver's License URL:", driversLicenseUrl);
+      }
+
+      // Process Utility Bill if uploaded
+      if (files?.utilityBill?.[0]) {
+        console.log("Re-uploading Utility Bill for customer:", customer.fullName);
+        const utilityBillUrl = await imageProcessor.processAndWatermarkImage(
+          files.utilityBill[0].buffer, 
+          files.utilityBill[0].originalname
+        );
+        updateData.utilityBillUrl = utilityBillUrl;
+        console.log("New Utility Bill URL:", utilityBillUrl);
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        return res.status(400).json({ message: "No files provided for upload" });
+      }
+
+      // Update customer with new file URLs
+      const updatedCustomer = await storage.updateCustomer(customerId, updateData);
+      
+      // Log the staff action
+      try {
+        await storage.createStaffLog({
+          staffId: 1,
+          staffUsername: "admin",
+          action: "CUSTOMER_DOCUMENTS_REUPLOADED",
+          targetType: "customer",
+          targetId: customerId,
+          details: {
+            customerId,
+            customerName: customer.fullName,
+            documentsUpdated: Object.keys(updateData),
+            updatedAt: new Date().toISOString()
+          }
+        });
+      } catch (logError) {
+        console.error("Failed to log document re-upload:", logError);
+      }
+
+      res.json({ 
+        message: "Documents re-uploaded successfully", 
+        customer: updatedCustomer,
+        updatedDocuments: Object.keys(updateData)
+      });
+
+    } catch (error) {
+      console.error("Document re-upload error:", error);
+      res.status(500).json({ message: "Failed to re-upload documents", error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Staff: Get Calendar Bookings
   app.get("/api/staff/calendar", async (req, res) => {
     try {

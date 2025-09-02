@@ -29,6 +29,8 @@ interface StaffDashboardProps {
 
 export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
   const [selectedFilter, setSelectedFilter] = useState("ALL");
+  const [reuploadCustomer, setReuploadCustomer] = useState<Customer | null>(null);
+  const [showReuploadModal, setShowReuploadModal] = useState(false);
   const { toast } = useToast();
   const { staff } = useAuth();
   const queryClient = useQueryClient();
@@ -88,6 +90,36 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     onError: (error: Error) => {
       toast({
         title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const reuploadDocumentsMutation = useMutation({
+    mutationFn: async ({ customerId, formData }: { customerId: number; formData: FormData }) => {
+      const response = await fetch(`/api/staff/customers/${customerId}/reupload-documents`, {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to re-upload documents');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Documents Re-uploaded",
+        description: `Successfully re-uploaded: ${data.updatedDocuments.join(', ')}`,
+      });
+      setShowReuploadModal(false);
+      setReuploadCustomer(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/customers'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Re-upload Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -395,6 +427,19 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             >
                               <Eye className="w-4 h-4 mr-1" />
                               View Info
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setReuploadCustomer(customer);
+                                setShowReuploadModal(true);
+                              }}
+                              className="text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                            >
+                              <Plus className="w-4 h-4 mr-1" />
+                              Re-upload
                             </Button>
                           </div>
                         </div>
@@ -737,6 +782,110 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           </Tabs>
         </div>
       </div>
+
+      {/* Re-upload Documents Modal */}
+      <Dialog open={showReuploadModal} onOpenChange={setShowReuploadModal}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Re-upload Documents</DialogTitle>
+            <DialogDescription>
+              Re-upload documents for {reuploadCustomer?.fullName}. Select the files you want to update.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target as HTMLFormElement);
+            const hasFiles = Array.from(formData.values()).some(value => 
+              value instanceof File && value.size > 0
+            );
+            
+            if (!hasFiles) {
+              toast({
+                title: "No Files Selected",
+                description: "Please select at least one file to upload",
+                variant: "destructive",
+              });
+              return;
+            }
+            
+            if (reuploadCustomer) {
+              reuploadDocumentsMutation.mutate({ 
+                customerId: reuploadCustomer.id, 
+                formData 
+              });
+            }
+          }} className="space-y-4">
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="icPassport" className="block text-sm font-medium text-gray-700 mb-1">
+                  IC/Passport Document
+                </label>
+                <Input
+                  id="icPassport"
+                  name="icPassport"
+                  type="file"
+                  accept="image/*"
+                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="driversLicense" className="block text-sm font-medium text-gray-700 mb-1">
+                  Driver's License Document
+                </label>
+                <Input
+                  id="driversLicense"
+                  name="driversLicense"
+                  type="file"
+                  accept="image/*"
+                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="utilityBill" className="block text-sm font-medium text-gray-700 mb-1">
+                  Utility Bill Document
+                </label>
+                <Input
+                  id="utilityBill"
+                  name="utilityBill"
+                  type="file"
+                  accept="image/*"
+                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowReuploadModal(false)}
+                disabled={reuploadDocumentsMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={reuploadDocumentsMutation.isPending}
+                className="bg-orange-600 hover:bg-orange-700"
+              >
+                {reuploadDocumentsMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Re-upload Documents
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
