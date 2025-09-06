@@ -11,7 +11,7 @@ import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle, CheckCircle2, AlertCircle
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,6 +25,47 @@ import { z } from "zod";
 
 interface StaffDashboardProps {
   onViewChange: (view: string) => void;
+}
+
+// Component to check and display document status for customers
+function DocumentStatusChecker({ customerId }: { customerId: number }) {
+  const { data: fileStatus, isLoading } = useQuery({
+    queryKey: [`/api/customers/${customerId}/check-files`],
+    queryFn: getQueryFn({ on401: "throw" }),
+  });
+
+  if (isLoading) {
+    return <div className="text-xs text-slate-500">Checking files...</div>;
+  }
+
+  if (!fileStatus) {
+    return <div className="text-xs text-red-500">❌ Could not check file status</div>;
+  }
+
+  const statusItems = [
+    { name: 'IC/Passport', status: fileStatus.icPassport, icon: Badge },
+    { name: 'License', status: fileStatus.driversLicense, icon: Car },
+    { name: 'Bill', status: fileStatus.utilityBill, icon: FileText }
+  ];
+
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="text-slate-600">Files:</span>
+      {statusItems.map(({ name, status, icon: Icon }) => (
+        <div key={name} className="flex items-center gap-1">
+          <Icon className="w-3 h-3" />
+          {status.exists ? (
+            <CheckCircle2 className="w-3 h-3 text-green-500" />
+          ) : (
+            <AlertCircle className="w-3 h-3 text-red-500" />
+          )}
+          <span className={status.exists ? 'text-green-600' : 'text-red-600'}>
+            {name}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
@@ -331,33 +372,34 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         {/* Document viewing section */}
                         <div className="mt-4 pt-3 border-t border-slate-200">
                           <p className="text-sm font-medium text-slate-700 mb-2">Customer Documents</p>
-                          <div className="flex flex-wrap gap-2">
+                          <DocumentStatusChecker customerId={customer.id} />
+                          <div className="flex flex-wrap gap-2 mt-2">
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={async () => {
                                 if (customer.icPassportUrl) {
-                                  console.log('IC URL:', customer.icPassportUrl);
-                                  
-                                  // Check if file exists first
+                                  // Check file status first
                                   try {
-                                    const filename = customer.icPassportUrl.split('/').pop();
-                                    const response = await fetch(`/api/check-file/${filename}`);
-                                    const result = await response.json();
+                                    const response = await fetch(`/api/customers/${customer.id}/check-files`);
+                                    const fileStatus = await response.json();
                                     
-                                    if (result.exists) {
+                                    if (fileStatus.icPassport.exists) {
                                       window.open(customer.icPassportUrl, '_blank');
                                     } else {
                                       toast({
-                                        title: "File Not Found",
-                                        description: "IC/Passport file does not exist on server",
+                                        title: "File Missing",
+                                        description: "IC/Passport file does not exist on server. File needs to be re-uploaded.",
                                         variant: "destructive",
                                       });
                                     }
                                   } catch (error) {
                                     console.error('File check error:', error);
-                                    // Fallback - try to open anyway
-                                    window.open(customer.icPassportUrl, '_blank');
+                                    toast({
+                                      title: "Check Failed",
+                                      description: "Could not verify file status. Please try again.",
+                                      variant: "destructive",
+                                    });
                                   }
                                 } else {
                                   toast({
@@ -376,9 +418,29 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
+                              onClick={async () => {
                                 if (customer.utilityBillUrl) {
-                                  window.open(customer.utilityBillUrl, '_blank');
+                                  try {
+                                    const response = await fetch(`/api/customers/${customer.id}/check-files`);
+                                    const fileStatus = await response.json();
+                                    
+                                    if (fileStatus.utilityBill.exists) {
+                                      window.open(customer.utilityBillUrl, '_blank');
+                                    } else {
+                                      toast({
+                                        title: "File Missing",
+                                        description: "Utility bill file does not exist on server. File needs to be re-uploaded.",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  } catch (error) {
+                                    console.error('File check error:', error);
+                                    toast({
+                                      title: "Check Failed",
+                                      description: "Could not verify file status. Please try again.",
+                                      variant: "destructive",
+                                    });
+                                  }
                                 } else {
                                   toast({
                                     title: "No Document",
@@ -396,9 +458,29 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
+                              onClick={async () => {
                                 if (customer.driversLicenseUrl) {
-                                  window.open(customer.driversLicenseUrl, '_blank');
+                                  try {
+                                    const response = await fetch(`/api/customers/${customer.id}/check-files`);
+                                    const fileStatus = await response.json();
+                                    
+                                    if (fileStatus.driversLicense.exists) {
+                                      window.open(customer.driversLicenseUrl, '_blank');
+                                    } else {
+                                      toast({
+                                        title: "File Missing",
+                                        description: "Driver's license file does not exist on server. File needs to be re-uploaded.",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  } catch (error) {
+                                    console.error('File check error:', error);
+                                    toast({
+                                      title: "Check Failed",
+                                      description: "Could not verify file status. Please try again.",
+                                      variant: "destructive",
+                                    });
+                                  }
                                 } else {
                                   toast({
                                     title: "No Document",
