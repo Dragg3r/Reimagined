@@ -11,6 +11,7 @@ import multer from "multer";
 import express from "express";
 import path from "path";
 import fs from "fs";
+import { promises as fsPromises } from "fs";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -241,14 +242,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("IC/Passport image processed successfully:", icPassportUrl);
 
-      // Process and watermark utility bill image
-      console.log("Processing utility bill image...");
-      console.log("Utility bill file details:", {
-        originalname: files.utilityBill[0].originalname,
-        mimetype: files.utilityBill[0].mimetype,
-        size: files.utilityBill[0].size
-      });
-      
+      // Verify IC/Passport file was actually created
+      const icPassportPath = path.join(process.cwd(), icPassportUrl);
+      const icPassportStats = await fsPromises.stat(icPassportPath);
+      if (icPassportStats.size === 0) {
+        throw new Error("IC/Passport file processing failed - file is empty");
+      }
+      console.log("✅ IC/Passport file verified:", icPassportStats.size, "bytes");
+
       // Process and watermark driver's license image
       console.log("Processing driver's license image...");
       console.log("Driver's license file details:", {
@@ -263,11 +264,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("Driver's license image processed successfully:", driversLicenseUrl);
 
+      // Verify driver's license file was actually created
+      const driversLicensePath = path.join(process.cwd(), driversLicenseUrl);
+      const driversLicenseStats = await fsPromises.stat(driversLicensePath);
+      if (driversLicenseStats.size === 0) {
+        throw new Error("Driver's license file processing failed - file is empty");
+      }
+      console.log("✅ Driver's license file verified:", driversLicenseStats.size, "bytes");
+
+      // Process and watermark utility bill image
+      console.log("Processing utility bill image...");
+      console.log("Utility bill file details:", {
+        originalname: files.utilityBill[0].originalname,
+        mimetype: files.utilityBill[0].mimetype,
+        size: files.utilityBill[0].size
+      });
+
       const utilityBillUrl = await imageProcessor.processAndWatermarkImage(
         files.utilityBill[0].buffer, 
         files.utilityBill[0].originalname
       );
       console.log("Utility bill image processed successfully:", utilityBillUrl);
+
+      // Verify utility bill file was actually created
+      const utilityBillPath = path.join(process.cwd(), utilityBillUrl);
+      const utilityBillStats = await fsPromises.stat(utilityBillPath);
+      if (utilityBillStats.size === 0) {
+        throw new Error("Utility bill file processing failed - file is empty");
+      }
+      console.log("✅ Utility bill file verified:", utilityBillStats.size, "bytes");
 
       console.log("Creating customer in database...");
       const newCustomer = await storage.createCustomer({
@@ -297,6 +322,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Registration error:", error);
       console.error("Error stack:", error instanceof Error ? error.stack : "No stack trace");
+      
+      // Clean up any partially created files on error
+      try {
+        const cleanupPromises = [];
+        const timestamp = Date.now();
+        
+        // Try to clean up any files that might have been created
+        if (files?.icPassport?.[0]) {
+          const icFilename = `processed_${timestamp}_${files.icPassport[0].originalname}`;
+          cleanupPromises.push(fsPromises.unlink(path.join(process.cwd(), 'uploads', icFilename)).catch(() => {}));
+        }
+        if (files?.driversLicense?.[0]) {
+          const licenseFilename = `processed_${timestamp}_${files.driversLicense[0].originalname}`;
+          cleanupPromises.push(fsPromises.unlink(path.join(process.cwd(), 'uploads', licenseFilename)).catch(() => {}));
+        }
+        if (files?.utilityBill?.[0]) {
+          const billFilename = `processed_${timestamp}_${files.utilityBill[0].originalname}`;
+          cleanupPromises.push(fsPromises.unlink(path.join(process.cwd(), 'uploads', billFilename)).catch(() => {}));
+        }
+        
+        await Promise.all(cleanupPromises);
+        console.log("Cleaned up partial files due to registration error");
+      } catch (cleanupError) {
+        console.error("Error during cleanup:", cleanupError);
+      }
+      
       res.status(400).json({ message: "Registration failed", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
@@ -993,6 +1044,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Customer deletion error:", error);
       res.status(500).json({ message: "Failed to delete customer" });
+    }
+  });
+
+  // Check if customer files exist on filesystem
+  app.get("/api/customers/:id/check-files", async (req, res) => {
+    try {
+      const customerId = parseInt(req.params.id);
+      const customer = await storage.getCustomerById(customerId);
+      
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      const fileStatus = {
+        icPassport: { exists: false, url: customer.icPassportUrl, size: 0 },
+        driversLicense: { exists: false, url: customer.driversLicenseUrl, size: 0 },
+        utilityBill: { exists: false, url: customer.utilityBillUrl, size: 0 }
+      };
+
+      // Check each file
+      const checkFile = async (url: string | null, key: keyof typeof fileStatus) => {
+        if (!url) return;
+        
+        try {
+          const filePath = path.join(process.cwd(), url);
+          const stats = await fsPromises.stat(filePath);
+          fileStatus[key].exists = true;
+          fileStatus[key].size = stats.size;
+        } catch (error) {
+          console.log(`File check failed for ${key}:`, url, error.message);
+        }
+      };
+
+      await Promise.all([
+        checkFile(customer.icPassportUrl, 'icPassport'),
+        checkFile(customer.driversLicenseUrl, 'driversLicense'),
+        checkFile(customer.utilityBillUrl, 'utilityBill')
+      ]);
+
+      res.json(fileStatus);
+    } catch (error) {
+      console.error("File check error:", error);
+      res.status(500).json({ message: "Failed to check files" });
     }
   });
 
