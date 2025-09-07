@@ -54,6 +54,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Sign In</h3>
+                <p className="text-xs text-slate-500">Access your account</p>
               </div>
             </div>
           </div>
@@ -68,6 +69,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Join Us</h3>
+                <p className="text-xs text-slate-500">Create new account</p>
               </div>
             </div>
           </div>
@@ -90,6 +92,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Staff Portal</h3>
+                <p className="text-xs text-slate-500">Team member access</p>
               </div>
             </div>
           </div>
@@ -104,6 +107,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Admin Panel</h3>
+                <p className="text-xs text-slate-500">System administration</p>
               </div>
             </div>
           </div>
