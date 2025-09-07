@@ -5,19 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
-import { Car, Calendar as CalendarIcon, Users, MapPin, Fuel, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
+import { Car, Calendar as CalendarIcon, Users, MapPin, Fuel, CheckCircle2, XCircle, ArrowLeft, UserCheck, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import type { Vehicle } from "@shared/schema";
 
 interface VehicleViewingProps {
   onNavigateBack: () => void;
   onNavigateToSignup: () => void;
+  onNavigateToLogin: () => void;
 }
 
-export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: VehicleViewingProps) {
+export default function VehicleViewing({ onNavigateBack, onNavigateToSignup, onNavigateToLogin }: VehicleViewingProps) {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [selectedStartDate, setSelectedStartDate] = useState<Date>();
-  const [selectedEndDate, setSelectedEndDate] = useState<Date>();
+  const [dateRange, setDateRange] = useState<{
+    from: Date | undefined;
+    to: Date | undefined;
+  }>({ from: undefined, to: undefined });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [availabilityResult, setAvailabilityResult] = useState<{ available: boolean; conflictingDates?: any[] } | null>(null);
 
@@ -27,7 +30,7 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
   });
 
   const checkAvailability = async () => {
-    if (!selectedVehicle || !selectedStartDate || !selectedEndDate) return;
+    if (!selectedVehicle || !dateRange.from || !dateRange.to) return;
 
     setCheckingAvailability(true);
     try {
@@ -37,8 +40,8 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          startDate: selectedStartDate.toISOString(),
-          endDate: selectedEndDate.toISOString(),
+          startDate: dateRange.from.toISOString(),
+          endDate: dateRange.to.toISOString(),
         }),
       });
       
@@ -54,8 +57,7 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
 
   const resetSelection = () => {
     setSelectedVehicle(null);
-    setSelectedStartDate(undefined);
-    setSelectedEndDate(undefined);
+    setDateRange({ from: undefined, to: undefined });
     setAvailabilityResult(null);
   };
 
@@ -210,45 +212,31 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
 
               {/* Date Selection */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-800">Select Rental Dates</h3>
+                <h3 className="text-lg font-semibold text-slate-800">Select Rental Period</h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Start Date</label>
-                    <Calendar
-                      mode="single"
-                      selected={selectedStartDate}
-                      onSelect={setSelectedStartDate}
-                      disabled={(date) => date < new Date() || date < new Date(new Date().setDate(new Date().getDate() - 1))}
-                      className="rounded-md border border-slate-200"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">End Date</label>
-                    <Calendar
-                      mode="single"
-                      selected={selectedEndDate}
-                      onSelect={setSelectedEndDate}
-                      disabled={(date) => 
-                        date < new Date() || 
-                        (selectedStartDate && date <= selectedStartDate)
-                      }
-                      className="rounded-md border border-slate-200"
-                    />
-                  </div>
+                <div className="glass-panel p-4">
+                  <label className="block text-sm font-medium text-slate-700 mb-3">
+                    Choose your rental dates (click start date, then end date)
+                  </label>
+                  <Calendar
+                    mode="range"
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                    className="rounded-md border border-slate-200 w-full"
+                  />
                 </div>
 
-                {selectedStartDate && selectedEndDate && (
+                {dateRange.from && dateRange.to && (
                   <div className="glass-panel p-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-slate-800">Selected Dates:</p>
                         <p className="text-sm text-slate-600">
-                          {format(selectedStartDate, 'PPP')} - {format(selectedEndDate, 'PPP')}
+                          {format(dateRange.from, 'PPP')} - {format(dateRange.to, 'PPP')}
                         </p>
                         <p className="text-sm text-slate-600">
-                          Duration: {Math.ceil((selectedEndDate.getTime() - selectedStartDate.getTime()) / (1000 * 60 * 60 * 24))} days
+                          Duration: {Math.ceil((dateRange.to.getTime() - dateRange.from.getTime()) / (1000 * 60 * 60 * 24))} days
                         </p>
                       </div>
                       <Button
@@ -277,16 +265,30 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
                     </div>
                     
                     {availabilityResult.available ? (
-                      <div className="space-y-3">
+                      <div className="space-y-4">
                         <p className="text-green-700">
                           Great news! This vehicle is available for your selected dates.
                         </p>
-                        <Button
-                          onClick={onNavigateToSignup}
-                          className="w-full btn-gradient"
-                        >
-                          Create Account & Book Now
-                        </Button>
+                        <div className="space-y-2">
+                          <p className="text-sm font-medium text-slate-700">Choose how to continue:</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Button
+                              onClick={onNavigateToLogin}
+                              variant="outline"
+                              className="w-full"
+                            >
+                              <UserCheck className="w-4 h-4 mr-2" />
+                              Login & Book
+                            </Button>
+                            <Button
+                              onClick={onNavigateToSignup}
+                              className="w-full btn-gradient"
+                            >
+                              <UserPlus className="w-4 h-4 mr-2" />
+                              Create Account
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     ) : (
                       <div className="space-y-3">

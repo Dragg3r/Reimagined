@@ -48,6 +48,7 @@ export default function HomePage() {
         return <VehicleViewing 
           onNavigateBack={() => setCurrentView('role-selection')} 
           onNavigateToSignup={() => setCurrentView('customer-registration')}
+          onNavigateToLogin={() => setCurrentView('customer-login')}
         />;
       default:
         return <RoleSelection onViewChange={handleViewChange} />;
