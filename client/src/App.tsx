@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import HomePage from "@/pages/HomePage";
+import VehicleViewing from "@/pages/VehicleViewing";
 
 function Router() {
   return (

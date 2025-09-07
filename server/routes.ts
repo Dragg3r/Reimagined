@@ -102,6 +102,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check vehicle availability for specific date range
+  app.post('/api/vehicles/:id/check-availability', async (req, res) => {
+    try {
+      const vehicleId = parseInt(req.params.id);
+      const { startDate, endDate } = req.body;
+
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: "Start date and end date are required" });
+      }
+
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+
+      if (start >= end) {
+        return res.status(400).json({ message: "End date must be after start date" });
+      }
+
+      // Get vehicle name first
+      const vehicles = await storage.getAllVehicles();
+      const vehicle = vehicles.find(v => v.id === vehicleId);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Check for existing bookings that overlap with the requested dates
+      const conflictingRentals = await storage.getConflictingRentals(vehicle.name, start, end);
+      const isAvailable = conflictingRentals.length === 0;
+
+      res.json({
+        available: isAvailable,
+        conflictingDates: conflictingRentals.map(rental => ({
+          startDate: rental.startDate,
+          endDate: rental.endDate,
+          customer: rental.customerId
+        }))
+      });
+    } catch (error) {
+      console.error("Check availability error:", error);
+      res.status(500).json({ message: "Failed to check availability" });
+    }
+  });
+
   app.post('/api/staff/vehicles', async (req, res) => {
     try {
       const vehicle = await storage.createVehicle(req.body);
