@@ -159,12 +159,17 @@ export class ImageProcessor {
     const processedFilename = `vehicle_${Date.now()}_${filename}`;
     const outputPath = path.join(this.uploadsDir, processedFilename);
 
+    // Process with 4:3 aspect ratio (800x600) with high quality optimization
     await sharp(buffer)
       .resize(800, 600, { 
-        fit: 'inside',
-        withoutEnlargement: true 
+        fit: 'cover', // Ensures exact 4:3 ratio by cropping if necessary
+        position: 'center'
       })
-      .jpeg({ quality: 85 })
+      .jpeg({ 
+        quality: 92,  // Higher quality for vehicle photos
+        progressive: true,
+        mozjpeg: true // Better compression
+      })
       .toFile(outputPath);
 
     // Verify the file was created and has content

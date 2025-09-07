@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import BookingCalendar from "./BookingCalendar";
 import DeliverySection from "./DeliverySection";
 import InvoiceGenerator from "./InvoiceGenerator";
+import ImageCropper from "./ImageCropper";
 import { 
   Users, FileText, LogOut, Calendar, 
   Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle, CheckCircle2, AlertCircle
@@ -994,6 +995,9 @@ function VehicleManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<any>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [selectedImageSrc, setSelectedImageSrc] = useState<string>('');
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -1013,12 +1017,33 @@ function VehicleManagement() {
     },
   });
 
-  // Photo upload handler
-  const handlePhotoUpload = async (file: File) => {
+  // Photo file selection handler - opens cropping interface
+  const handlePhotoSelect = (file: File) => {
+    setPendingFile(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSelectedImageSrc(reader.result as string);
+      setCropperOpen(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Photo upload handler after cropping
+  const handlePhotoUpload = async (croppedBlob: Blob) => {
+    if (!pendingFile) return;
+    
     setUploadingPhoto(true);
+    setCropperOpen(false);
+    
     try {
       const formData = new FormData();
-      formData.append('vehiclePhoto', file);
+      // Create a new file from the cropped blob with 4:3 ratio enforced
+      const croppedFile = new File(
+        [croppedBlob], 
+        `cropped_${pendingFile.name}`, 
+        { type: 'image/jpeg' }
+      );
+      formData.append('vehiclePhoto', croppedFile);
 
       const response = await fetch('/api/staff/vehicles/upload-photo', {
         method: 'POST',
@@ -1034,7 +1059,7 @@ function VehicleManagement() {
       
       toast({
         title: "Photo Uploaded",
-        description: "Vehicle photo has been uploaded successfully.",
+        description: "Vehicle photo has been cropped and uploaded successfully in 4:3 ratio.",
       });
     } catch (error) {
       toast({
@@ -1044,7 +1069,16 @@ function VehicleManagement() {
       });
     } finally {
       setUploadingPhoto(false);
+      setPendingFile(null);
+      setSelectedImageSrc('');
     }
+  };
+
+  // Cancel cropping
+  const handleCropCancel = () => {
+    setCropperOpen(false);
+    setPendingFile(null);
+    setSelectedImageSrc('');
   };
 
   const createVehicleMutation = useMutation({
@@ -1229,7 +1263,7 @@ function VehicleManagement() {
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          handlePhotoUpload(file);
+                          handlePhotoSelect(file);
                         }
                       }}
                       className="hidden"
@@ -1373,6 +1407,15 @@ function VehicleManagement() {
           ))
         )}
       </div>
+
+      {/* Image Cropper Modal */}
+      <ImageCropper
+        src={selectedImageSrc}
+        onCropComplete={handlePhotoUpload}
+        onCancel={handleCropCancel}
+        isOpen={cropperOpen}
+        aspectRatio={4/3}
+      />
     </div>
   );
 }
