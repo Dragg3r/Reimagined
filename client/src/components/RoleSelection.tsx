@@ -9,8 +9,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
   return (
     <div className="max-w-5xl mx-auto p-3 animate-fade-in">
       {/* Logo Section */}
-      <div className="flex justify-center mb-6 animate-slideIn">
-        <img src={bpcrLogoPath} alt="BPCR Logo" className="w-24 h-20 object-contain" />
+      <div className="flex justify-center mb-4 animate-slideIn">
+        <img src={bpcrLogoPath} alt="BPCR Logo" className="w-36 h-30 object-contain" />
       </div>
 
       {/* Vehicle Browsing Section */}
