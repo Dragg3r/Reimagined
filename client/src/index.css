@@ -281,6 +281,17 @@
     @apply bg-white/80 backdrop-blur-md border-white/30 focus:bg-white/90 transition-all duration-200 text-black;
   }
 
+  .glass-panel {
+    @apply bg-white/90 backdrop-blur-md border border-white/30 rounded-2xl shadow-lg;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-hover:hover {
+    @apply bg-white/95 backdrop-blur-lg;
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.4);
+    transform: translateY(-2px);
+  }
+
 
   .status-badge {
     @apply px-3 py-1 rounded-full text-xs font-semibold;
