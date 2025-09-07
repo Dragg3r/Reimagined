@@ -23,7 +23,7 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup }: V
 
   const { data: vehicles, isLoading } = useQuery({
     queryKey: ['/api/vehicles'],
-    queryFn: getQueryFn(),
+    queryFn: () => fetch('/api/vehicles').then(res => res.json()),
   });
 
   const checkAvailability = async () => {
