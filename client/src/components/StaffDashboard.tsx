@@ -976,6 +976,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
 const vehicleSchema = z.object({
   name: z.string().min(1, "Vehicle name is required"),
   category: z.string().min(1, "Category is required"),
+  photoUrl: z.string().optional(),
   mileageLimit: z.union([z.number(), z.string()]).transform((val) => {
     if (typeof val === 'string') {
       if (val === '') return 0;
@@ -992,6 +993,7 @@ type VehicleData = z.infer<typeof vehicleSchema>;
 function VehicleManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<any>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -1005,10 +1007,45 @@ function VehicleManagement() {
     defaultValues: {
       name: "",
       category: "",
+      photoUrl: "",
       mileageLimit: 0,
       isActive: true,
     },
   });
+
+  // Photo upload handler
+  const handlePhotoUpload = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('vehiclePhoto', file);
+
+      const response = await fetch('/api/staff/vehicles/upload-photo', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload photo');
+      }
+
+      const result = await response.json();
+      form.setValue('photoUrl', result.photoUrl);
+      
+      toast({
+        title: "Photo Uploaded",
+        description: "Vehicle photo has been uploaded successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload photo",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const createVehicleMutation = useMutation({
     mutationFn: async (data: VehicleData) => {
@@ -1091,6 +1128,7 @@ function VehicleManagement() {
     form.reset({
       name: vehicle.name,
       category: vehicle.category,
+      photoUrl: vehicle.photoUrl || '',
       mileageLimit: vehicle.mileageLimit,
       isActive: vehicle.isActive,
     });
@@ -1108,6 +1146,7 @@ function VehicleManagement() {
     form.reset({
       name: "",
       category: "",
+      photoUrl: "",
       mileageLimit: 0,
       isActive: true,
     });
@@ -1170,6 +1209,53 @@ function VehicleManagement() {
                     </FormItem>
                   )}
                 />
+                
+                {/* Vehicle Photo Upload */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-slate-700">Vehicle Photo</label>
+                  {form.watch('photoUrl') && (
+                    <div className="mb-2">
+                      <img 
+                        src={form.watch('photoUrl')} 
+                        alt="Vehicle preview" 
+                        className="w-full h-32 object-cover rounded-lg border border-slate-200"
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          handlePhotoUpload(file);
+                        }
+                      }}
+                      className="hidden"
+                      id="vehicle-photo-upload"
+                    />
+                    <label
+                      htmlFor="vehicle-photo-upload"
+                      className="cursor-pointer px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors flex items-center gap-2"
+                    >
+                      <Car className="w-4 h-4" />
+                      {uploadingPhoto ? 'Uploading...' : 'Choose Photo'}
+                    </label>
+                    {form.watch('photoUrl') && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => form.setValue('photoUrl', '')}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500">Upload a photo of the vehicle for public display</p>
+                </div>
+                
                 <FormField
                   control={form.control}
                   name="mileageLimit"

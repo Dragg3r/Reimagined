@@ -134,6 +134,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Upload vehicle photo
+  app.post("/api/staff/vehicles/upload-photo", upload.single('vehiclePhoto'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No photo file provided" });
+      }
+
+      console.log("Processing vehicle photo...");
+      const photoUrl = await imageProcessor.processAndWatermarkImage(
+        req.file.buffer, 
+        req.file.originalname
+      );
+      
+      // Verify file was created
+      const photoPath = path.join(process.cwd(), photoUrl);
+      const photoStats = await fsPromises.stat(photoPath);
+      if (photoStats.size === 0) {
+        throw new Error("Vehicle photo processing failed - file is empty");
+      }
+
+      console.log("✅ Vehicle photo processed successfully:", photoUrl);
+      res.json({ photoUrl });
+    } catch (error) {
+      console.error("Vehicle photo upload error:", error);
+      res.status(500).json({ 
+        message: "Failed to upload vehicle photo", 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {
