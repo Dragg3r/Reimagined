@@ -16,8 +16,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
       {/* Vehicle Browsing Section */}
       <div className="mb-6">
         <div className="text-center mb-3">
-          <h2 className="text-lg font-semibold text-slate-800 mb-1">Explore Our Fleet</h2>
-          <p className="text-xs text-slate-500">Browse vehicles without logging in</p>
+          <h2 className="text-lg font-semibold text-slate-800">Explore Our Fleet</h2>
         </div>
         <div 
           onClick={() => onViewChange('vehicle-viewing')}
@@ -32,13 +31,9 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
                 <h3 className="text-lg font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
                   View Our Vehicles
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">Browse • Check Availability • Book Now</p>
               </div>
             </div>
             <Car className="w-8 h-8 text-slate-300 group-hover:text-blue-500 transition-colors" />
-          </div>
-          <div className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-            No Login Required
           </div>
         </div>
       </div>
@@ -46,8 +41,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
       {/* Customer Access Section */}
       <div className="mb-6">
         <div className="text-center mb-3">
-          <h2 className="text-lg font-semibold text-slate-800 mb-1">Customer Portal</h2>
-          <p className="text-xs text-slate-500">Access your account or create new one</p>
+          <h2 className="text-lg font-semibold text-slate-800">Customer Portal</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div 
@@ -60,12 +54,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Sign In</h3>
-                <p className="text-xs text-slate-500">Access your account</p>
               </div>
             </div>
-            <p className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-              Existing Customers
-            </p>
           </div>
 
           <div 
@@ -78,12 +68,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Join Us</h3>
-                <p className="text-xs text-slate-500">Create new account</p>
               </div>
             </div>
-            <p className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-              New Customers
-            </p>
           </div>
         </div>
       </div>
@@ -91,8 +77,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
       {/* Staff & Administration Section */}
       <div>
         <div className="text-center mb-3">
-          <h2 className="text-lg font-semibold text-slate-800 mb-1">Staff & Administration</h2>
-          <p className="text-xs text-slate-500">Team member and system access</p>
+          <h2 className="text-lg font-semibold text-slate-800">Staff & Administration</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div 
@@ -105,12 +90,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Staff Portal</h3>
-                <p className="text-xs text-slate-500">Team member access</p>
               </div>
             </div>
-            <p className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-              Budget+ Staff
-            </p>
           </div>
 
           <div 
@@ -123,12 +104,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Admin Panel</h3>
-                <p className="text-xs text-slate-500">System administration</p>
               </div>
             </div>
-            <p className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-              System Admin
-            </p>
           </div>
         </div>
       </div>
