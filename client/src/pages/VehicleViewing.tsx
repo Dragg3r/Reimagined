@@ -218,13 +218,15 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup, onN
                   <label className="block text-sm font-medium text-slate-700 mb-3">
                     Choose your rental dates (click start date, then end date)
                   </label>
-                  <Calendar
-                    mode="range"
-                    selected={dateRange}
-                    onSelect={setDateRange}
-                    disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                    className="rounded-md border border-slate-200 w-full"
-                  />
+                  <div className="flex justify-center">
+                    <Calendar
+                      mode="range"
+                      selected={dateRange}
+                      onSelect={setDateRange}
+                      disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                      className="rounded-md border border-slate-200"
+                    />
+                  </div>
                 </div>
 
                 {dateRange.from && dateRange.to && (
