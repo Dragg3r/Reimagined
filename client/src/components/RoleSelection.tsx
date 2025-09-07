@@ -8,17 +8,9 @@ interface RoleSelectionProps {
 export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
   return (
     <div className="max-w-5xl mx-auto p-3 animate-fade-in">
-      {/* Hero Section */}
-      <div className="flex items-center justify-between mb-6 animate-slideIn">
-        <div className="flex items-center gap-4">
-          <div className="glass-panel p-2 rounded-2xl">
-            <img src={bpcrLogoPath} alt="BPCR Logo" className="w-20 h-16 object-contain" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Budget Plus Transport</h1>
-            <p className="text-xs text-slate-600 font-medium">Vehicle Rental System by AK13</p>
-          </div>
-        </div>
+      {/* Logo Section */}
+      <div className="flex justify-center mb-6 animate-slideIn">
+        <img src={bpcrLogoPath} alt="BPCR Logo" className="w-24 h-20 object-contain" />
       </div>
 
       {/* Vehicle Browsing Section */}
@@ -139,6 +131,11 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Footer */}
+      <div className="text-center mt-8 pt-4 border-t border-slate-200">
+        <p className="text-xs text-slate-500 font-medium">Vehicle Rental System by AK13</p>
       </div>
     </div>
   );
