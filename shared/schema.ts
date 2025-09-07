@@ -52,6 +52,7 @@ export const vehicles = pgTable("vehicles", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   category: text("category").notNull(),
+  photoUrl: text("photo_url"), // Vehicle photo for public display
   mileageLimit: integer("mileage_limit").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
