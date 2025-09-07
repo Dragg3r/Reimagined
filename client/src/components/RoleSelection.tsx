@@ -16,10 +16,8 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
           </div>
         </div>
         <h1 className="text-4xl font-bold text-slate-800 mb-3 tracking-tight">Budget Plus Transport</h1>
-        <div className="flex items-center justify-center gap-2 text-slate-600">
-          <Sparkles className="w-4 h-4 text-purple-500" />
-          <span className="text-sm font-medium">Premium Car Rental Services</span>
-          <Sparkles className="w-4 h-4 text-purple-500" />
+        <div className="flex items-center justify-center text-slate-600">
+          <span className="text-xs font-medium">Vehicle Rental System by AK13</span>
         </div>
       </div>
 
