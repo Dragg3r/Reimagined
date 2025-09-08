@@ -38,16 +38,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Keep backup serving for existing PDF files
-  app.use('/backups', express.static(path.join(process.cwd(), 'backups')));
+  // Serve backup PDFs from persistent app directory
+  app.use('/backups', express.static(path.join(process.cwd(), 'app', 'backups')));
   
-  // Keep legacy uploads serving for backwards compatibility
-  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  // Serve uploaded files from persistent app directory
+  app.use('/uploads', express.static(path.join(process.cwd(), 'app', 'uploads')));
   
   // Check if file exists endpoint
   app.get('/api/check-file/:filename', (req, res) => {
     const filename = req.params.filename;
-    const filepath = path.join(process.cwd(), 'uploads', filename);
+    const filepath = path.join(process.cwd(), 'app', 'uploads', filename);
     
     console.log('Checking file existence:', filename);
     console.log('Full path:', filepath);

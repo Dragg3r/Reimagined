@@ -4,7 +4,7 @@ import path from "path";
 import { Rental, Customer } from "@shared/schema";
 
 export class PDFGenerator {
-  private backupsDir = path.join(process.cwd(), "backups");
+  private backupsDir = path.join(process.cwd(), "app", "backups");
 
   constructor() {
     this.ensureBackupsDirectory();
