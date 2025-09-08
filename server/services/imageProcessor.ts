@@ -1,12 +1,10 @@
 import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
-import { ObjectStorageService } from "../objectStorage";
 
 export class ImageProcessor {
   private uploadsDir = path.join(process.cwd(), "app", "uploads");
   private backupsDir = path.join(process.cwd(), "app", "backups");
-  private objectStorage = new ObjectStorageService();
 
   constructor() {
     this.ensureDirectories();
