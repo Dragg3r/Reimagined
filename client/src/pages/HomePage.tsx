@@ -11,7 +11,7 @@ import FinalConfirmation from "@/components/FinalConfirmation";
 import VehicleViewing from "@/pages/VehicleViewing";
 import { useAuth } from "@/hooks/useAuth";
 import { Car, Bell, ArrowLeft, Home } from "lucide-react";
-import bpcrLogoPath from "@assets/LogoBPCR-Small_1756613296893.png";
+import reimaginedLogoPath from "@assets/reimagined-rentalz-logo.png";
 
 type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'admin-login' | 'final-confirmation' | 'vehicle-viewing';
 
@@ -61,7 +61,7 @@ export default function HomePage() {
       <header className="glass fixed top-0 left-0 right-0 z-50 px-4 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <img src={bpcrLogoPath} alt="BPCR Logo" className="w-10 h-10 object-contain" />
+            <img src={reimaginedLogoPath} alt="Reimagined Rentalz Logo" className="w-10 h-10 object-contain" />
             <div>
               <h1 className="text-xl font-bold text-slate-800">Reimagined Rentalz</h1>
             </div>

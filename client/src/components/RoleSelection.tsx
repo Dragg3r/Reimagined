@@ -1,5 +1,5 @@
 import { UserCheck, UserPlus, Bus, Shield, Car, Eye, Sparkles } from "lucide-react";
-import bpcrLogoPath from "@assets/LogoBPCR-Small_1756613296893.png";
+import reimaginedLogoPath from "@assets/reimagined-rentalz-logo.png";
 
 interface RoleSelectionProps {
   onViewChange: (view: string) => void;
@@ -10,7 +10,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
     <div className="max-w-5xl mx-auto p-3 animate-fade-in">
       {/* Logo Section */}
       <div className="flex justify-center mb-4 animate-slideIn">
-        <img src={bpcrLogoPath} alt="BPCR Logo" className="w-36 h-30 object-contain" />
+        <img src={reimaginedLogoPath} alt="Reimagined Rentalz Logo" className="w-36 h-30 object-contain" />
       </div>
 
       {/* Vehicle Browsing Section */}
@@ -116,7 +116,7 @@ export default function RoleSelection({ onViewChange }: RoleSelectionProps) {
 
       {/* Footer */}
       <div className="text-center mt-8 pt-4 border-t border-slate-200">
-        <p className="text-xs text-slate-500 font-medium">Vehicle Rental System by AK13</p>
+        <p className="text-xs text-slate-500 font-medium">Reimagined Rentalz - Premium Car Rental</p>
       </div>
     </div>
   );
