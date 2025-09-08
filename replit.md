@@ -1,7 +1,7 @@
 # replit.md
 
 ## Overview
-This is a comprehensive car rental management system for Drive KL Executive Sdn Bhd, built with a modern full-stack architecture. The system handles the complete rental workflow from customer registration and vehicle booking to PDF agreement generation and staff administration.
+This is a comprehensive car rental management system for Reimagined Rentalz, built with a modern full-stack architecture. The system handles the complete rental workflow from customer registration and vehicle booking to PDF agreement generation and staff administration.
 
 ## System Architecture
 
