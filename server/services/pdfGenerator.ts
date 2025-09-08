@@ -22,7 +22,8 @@ export class PDFGenerator {
 
   // Check if we need a new page and add it if necessary
   private checkPageBreak(doc: PDFKit.PDFDocument, requiredSpace: number = 100) {
-    if (doc.y > 750 - requiredSpace) {
+    // Reduce max Y position to prevent text overlapping
+    if (doc.y > 680 - requiredSpace) {
       doc.addPage();
       doc.y = 50;
       return true;
@@ -93,16 +94,18 @@ export class PDFGenerator {
       // Add payment information section
       this.addPaymentSection(doc, rental);
 
-      // Terms and Conditions (check for page break first)
-      this.checkPageBreak(doc, 400);
+      // Terms and Conditions - Start on new page to avoid overlapping
+      doc.addPage();
+      doc.y = 50;
       this.addModernTermsSection(doc);
 
-      // Vehicle Photos (check for page break first)
-      this.checkPageBreak(doc, 300);
+      // Vehicle Photos - Start on new page to avoid overlapping
+      doc.addPage();
+      doc.y = 50;
       this.addModernPhotosSection(doc, rental);
 
-      // Digital signature section (check for page break first)
-      this.checkPageBreak(doc, 200);
+      // Digital signature section - Ensure enough space
+      this.checkPageBreak(doc, 250);
       this.addModernSignatureSection(doc, rental, customer);
 
       // Finalize the PDF

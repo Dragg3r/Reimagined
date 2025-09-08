@@ -346,10 +346,13 @@ export class EmailService {
 
     try {
       await this.transporter.sendMail(mailOptions);
-      console.log(`Admin notification sent for new rental booking: ${customer.fullName}`);
+      console.log(`✅ Admin notification sent for new rental booking: ${customer.fullName}`);
+      return true;
     } catch (error) {
-      console.error("Error sending admin rental notification:", error);
-      throw error;
+      console.error("❌ Error sending admin rental notification:", error);
+      console.error("Email error details:", error.message);
+      // Don't throw - let booking complete even if notification fails
+      return false;
     }
   }
 }
