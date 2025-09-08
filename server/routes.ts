@@ -7,6 +7,7 @@ import { pdfGenerator } from "./services/pdfGenerator";
 import { emailService } from "./services/emailService";
 import { whatsappService } from "./services/whatsappService";
 import { adminNotificationService } from "./services/adminNotificationService";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import multer from "multer";
 import express from "express";
 import path from "path";
@@ -21,9 +22,27 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Serve uploaded files
-  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  const objectStorageService = new ObjectStorageService();
+
+  // Serve uploaded files from object storage
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Keep backup serving for existing PDF files
   app.use('/backups', express.static(path.join(process.cwd(), 'backups')));
+  
+  // Keep legacy uploads serving for backwards compatibility
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
   
   // Check if file exists endpoint
   app.get('/api/check-file/:filename', (req, res) => {
