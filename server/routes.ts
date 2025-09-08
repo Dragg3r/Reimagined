@@ -328,13 +328,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("IC/Passport image processed successfully:", icPassportUrl);
 
-      // Verify IC/Passport file was actually created
-      const icPassportPath = path.join(process.cwd(), icPassportUrl);
-      const icPassportStats = await fsPromises.stat(icPassportPath);
-      if (icPassportStats.size === 0) {
-        throw new Error("IC/Passport file processing failed - file is empty");
-      }
-      console.log("✅ IC/Passport file verified:", icPassportStats.size, "bytes");
 
       // Process and watermark driver's license image
       console.log("Processing driver's license image...");
@@ -350,13 +343,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("Driver's license image processed successfully:", driversLicenseUrl);
 
-      // Verify driver's license file was actually created
-      const driversLicensePath = path.join(process.cwd(), driversLicenseUrl);
-      const driversLicenseStats = await fsPromises.stat(driversLicensePath);
-      if (driversLicenseStats.size === 0) {
-        throw new Error("Driver's license file processing failed - file is empty");
-      }
-      console.log("✅ Driver's license file verified:", driversLicenseStats.size, "bytes");
 
       // Process and watermark utility bill image
       console.log("Processing utility bill image...");
@@ -372,13 +358,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       console.log("Utility bill image processed successfully:", utilityBillUrl);
 
-      // Verify utility bill file was actually created
-      const utilityBillPath = path.join(process.cwd(), utilityBillUrl);
-      const utilityBillStats = await fsPromises.stat(utilityBillPath);
-      if (utilityBillStats.size === 0) {
-        throw new Error("Utility bill file processing failed - file is empty");
-      }
-      console.log("✅ Utility bill file verified:", utilityBillStats.size, "bytes");
 
       console.log("Creating customer in database...");
       const newCustomer = await storage.createCustomer({
