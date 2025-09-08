@@ -70,7 +70,7 @@ export class AdminNotificationService {
         <!-- Header -->
         <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
           <h1 style="margin: 0; font-size: 28px;">🔔 New Customer Alert</h1>
-          <p style="margin: 10px 0 0 0; font-size: 16px;">Budget Plus Transport Admin Dashboard</p>
+          <p style="margin: 10px 0 0 0; font-size: 16px;">Reimagined Rentalz Admin Dashboard</p>
         </div>
         
         <!-- Content -->
@@ -168,7 +168,7 @@ export class AdminNotificationService {
         <!-- Footer -->
         <div style="background: #2d3748; color: #a0aec0; text-align: center; padding: 20px;">
           <p style="margin: 0; font-size: 12px;">
-            Budget Plus Transport Sdn Bhd - Admin Notification System<br>
+            Reimagined Rentalz - Admin Notification System<br>
             This is an automated notification. Please do not reply to this email.
           </p>
         </div>
@@ -206,7 +206,7 @@ export class AdminNotificationService {
         <!-- Header -->
         <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
           <h1 style="margin: 0; font-size: 28px;">🚗 New Booking Alert</h1>
-          <p style="margin: 10px 0 0 0; font-size: 16px;">Budget Plus Transport Admin Dashboard</p>
+          <p style="margin: 10px 0 0 0; font-size: 16px;">Reimagined Rentalz Admin Dashboard</p>
         </div>
         
         <!-- Content -->
@@ -372,7 +372,7 @@ export class AdminNotificationService {
         <!-- Footer -->
         <div style="background: #2d3748; color: #a0aec0; text-align: center; padding: 20px;">
           <p style="margin: 0; font-size: 12px;">
-            Budget Plus Transport Sdn Bhd - Admin Notification System<br>
+            Reimagined Rentalz - Admin Notification System<br>
             This is an automated notification. Please do not reply to this email.
           </p>
         </div>

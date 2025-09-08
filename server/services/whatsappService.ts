@@ -36,7 +36,7 @@ export class WhatsAppService {
     
     return `Hello ${customerName}!
 
-Your Budget Plus Transport rental agreement is ready!
+Your Reimagined Rentalz rental agreement is ready!
 
 *Rental Details:*
 Vehicle: ${rentalDetails.vehicle} - ${rentalDetails.color}
@@ -48,10 +48,10 @@ ${fullPdfUrl}
 
 Please save this document for your records. If you have any questions, feel free to contact us.
 
-Thank you for choosing Budget Plus Transport Sdn Bhd!
+Thank you for choosing Reimagined Rentalz!
 
 --
-Budget Plus Transport Team`;
+Reimagined Rentalz Team`;
   }
 
   private generateWhatsAppUrl(phoneNumber: string, message: string): string {

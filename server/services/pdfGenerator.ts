@@ -105,8 +105,8 @@ export class PDFGenerator {
   }
 
   private addModernHeader(doc: PDFKit.PDFDocument) {
-    // Add Budget Plus logo with professional positioning
-    const logoPath = path.join(process.cwd(), 'server/assets/budget-plus-logo.png');
+    // Add Reimagined Rentalz logo with professional positioning
+    const logoPath = path.join(process.cwd(), 'server/assets/reimagined-rentalz-logo.png');
     if (fs.existsSync(logoPath)) {
       try {
         doc.image(logoPath, 50, 50, { width: 120, height: 40 });
@@ -115,10 +115,10 @@ export class PDFGenerator {
       }
     }
 
-    // Modern header styling with Budget Plus branding
+    // Modern header styling with Reimagined Rentalz branding
     doc.fontSize(24).font('Helvetica-Bold')
        .fillColor('#1a365d')
-       .text('BUDGET PLUS TRANSPORT SDN BHD', 200, 50);
+       .text('REIMAGINED RENTALZ', 200, 50);
 
     // Professional subtitle with accent color
     doc.fontSize(18).font('Helvetica-Bold')
@@ -363,7 +363,7 @@ export class PDFGenerator {
     // Introduction
     doc.fontSize(9).font('Helvetica')
        .fillColor('#4a5568')
-       .text('This Agreement outlines the terms for vehicle rental from Budget Plus Transport Sdn Bhd. By signing, the Renter agrees to these clauses.', 50, doc.y, {
+       .text('This Agreement outlines the terms for vehicle rental from Reimagined Rentalz. By signing, the Renter agrees to these clauses.', 50, doc.y, {
          width: 500,
          align: 'justify'
        });
@@ -618,7 +618,7 @@ export class PDFGenerator {
       doc.pipe(stream);
 
       // Header
-      doc.fontSize(20).font('Helvetica-Bold').text('BUDGET PLUS CAR RENTAL', { align: 'center' });
+      doc.fontSize(20).font('Helvetica-Bold').text('REIMAGINED RENTALZ', { align: 'center' });
       doc.fontSize(16).font('Helvetica').text('INVOICE', { align: 'center' });
       doc.moveDown();
 

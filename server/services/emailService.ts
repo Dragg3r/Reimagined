@@ -22,11 +22,11 @@ export class EmailService {
     const mailOptions = {
       from: process.env.SMTP_FROM || "budgetplusrentals@gmail.com",
       to: customer.email,
-      subject: "Your Budget Plus Transport Rental Agreement",
+      subject: "Your Reimagined Rentalz Rental Agreement",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Budget Plus Transport Sdn Bhd</h1>
+            <h1 style="margin: 0; font-size: 28px;">Reimagined Rentalz</h1>
             <p style="margin: 10px 0 0 0; font-size: 16px;">Your Rental Agreement is Ready</p>
           </div>
           
@@ -34,7 +34,7 @@ export class EmailService {
             <h2 style="color: #333; margin-top: 0;">Dear ${customer.fullName},</h2>
             
             <p style="color: #666; line-height: 1.6;">
-              Thank you for choosing Budget Plus Transport Sdn Bhd for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
+              Thank you for choosing Reimagined Rentalz for your car rental needs. Your rental agreement has been successfully generated and is attached to this email.
             </p>
             
             <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
@@ -58,13 +58,13 @@ export class EmailService {
             
             <p style="color: #666; line-height: 1.6;">
               Thank you for your business!<br>
-              <strong>Budget Plus Transport Team</strong>
+              <strong>Reimagined Rentalz Team</strong>
             </p>
           </div>
           
           <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
-            <p style="margin: 0;">Budget Plus Transport Sdn Bhd</p>
-            <p style="margin: 5px 0 0 0;">Professional Car Rental Services</p>
+            <p style="margin: 0;">Reimagined Rentalz</p>
+            <p style="margin: 5px 0 0 0;">Premium Car Rental Services</p>
           </div>
         </div>
       `,
@@ -96,7 +96,7 @@ export class EmailService {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
-            <h1 style="margin: 0; font-size: 28px;">Budget Plus Transport Sdn Bhd</h1>
+            <h1 style="margin: 0; font-size: 28px;">Reimagined Rentalz</h1>
             <p style="margin: 10px 0 0 0; font-size: 16px;">Rental Agreement Copy - Admin Record</p>
           </div>
           
@@ -132,13 +132,13 @@ export class EmailService {
             </p>
             
             <p style="color: #666; line-height: 1.6;">
-              <strong>Budget Plus Transport Admin System</strong><br>
+              <strong>Reimagined Rentalz Admin System</strong><br>
               Document generated: ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}
             </p>
           </div>
           
           <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
-            <p style="margin: 0;">Budget Plus Transport Sdn Bhd - Admin Copy</p>
+            <p style="margin: 0;">Reimagined Rentalz - Admin Copy</p>
             <p style="margin: 5px 0 0 0;">This is an automated admin record. Keep for business records.</p>
           </div>
         </div>
