@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ProcessingModal } from "@/components/ui/loading-spinner";
 
 const rentalFormSchema = z.object({
   customerId: z.number().optional(),
@@ -57,6 +58,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
   const [signatureData, setSignatureData] = useState<string>('');
   const [availabilityStatus, setAvailabilityStatus] = useState<{available: boolean; conflicts: any[]} | null>(null);
   const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const [processingStep, setProcessingStep] = useState<'creating' | 'generating' | null>(null);
   const { toast } = useToast();
   const { customer } = useAuth();
 
@@ -92,6 +94,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
 
   const createRentalMutation = useMutation({
     mutationFn: async (data: RentalFormData) => {
+      setProcessingStep('creating');
       console.log("Creating rental with mutation...");
       const formData = new FormData();
       
@@ -133,9 +136,11 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
     },
     onSuccess: (rental) => {
       console.log("Rental creation success, generating agreement for rental ID:", rental.id);
+      setProcessingStep('generating');
       generateAgreementMutation.mutate(rental.id);
     },
     onError: (error: Error) => {
+      setProcessingStep(null);
       console.error("Rental creation failed:", error);
       toast({
         title: "Rental Creation Failed",
@@ -154,6 +159,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       return data;
     },
     onSuccess: (data) => {
+      setProcessingStep(null);
       console.log("Agreement generated successfully:", data);
       toast({
         title: "Agreement Generated!",
@@ -163,6 +169,7 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       onViewChange('final-confirmation');
     },
     onError: (error: Error) => {
+      setProcessingStep(null);
       console.error("Agreement generation failed:", error);
       toast({
         title: "Agreement Generation Failed",
@@ -808,6 +815,17 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
       </div>
 
       {renderStep()}
+
+      {/* Processing Modal */}
+      <ProcessingModal 
+        isOpen={processingStep !== null}
+        variant="pdf"
+        message={
+          processingStep === 'creating' 
+            ? "Creating your rental booking..." 
+            : "Generating your professional rental agreement..."
+        }
+      />
     </div>
   );
 }
