@@ -50,7 +50,7 @@ export class ImageProcessor {
                   font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
                   fill="rgba(255,255,255,0.7)" opacity="0.8" 
                   transform="rotate(-45 ${width/2} ${height/2})">
-              FOR REIMAGINED RENTALZ USE ONLY
+              REIMAGINED RENTALZ
             </text>
           </svg>
         `;
