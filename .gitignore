@@ -27,11 +27,11 @@ replit.nix
 *.db
 *.sqlite
 
-# Uploads and temporary files
-uploads/*
-!uploads/.gitkeep
-backups/*
-!backups/.gitkeep
+# Old upload directories (now using app/ directory for persistence)
+# uploads/*
+# !uploads/.gitkeep
+# backups/*
+# !backups/.gitkeep
 
 # IDE
 .vscode
