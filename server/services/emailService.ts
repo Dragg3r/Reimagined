@@ -20,7 +20,7 @@ export class EmailService {
     const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
     
     const mailOptions = {
-      from: process.env.SMTP_FROM || "budgetplusrentals@gmail.com",
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
       to: customer.email,
       subject: "Your Reimagined Rentalz Rental Agreement",
       html: `
@@ -87,10 +87,10 @@ export class EmailService {
 
   async sendRentalAgreementCopyToAdmin(customer: Customer, pdfPath: string, rentalDetails: any) {
     const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
-    const adminEmail = "budgetplusrentals@gmail.com";
+    const adminEmail = "reimaginedrentalz@gmail.com";
     
     const mailOptions = {
-      from: process.env.SMTP_FROM || "budgetplusrentals@gmail.com",
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
       to: adminEmail,
       subject: `📋 Rental Agreement Copy - ${customer.fullName}`,
       html: `

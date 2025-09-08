@@ -6,7 +6,7 @@ export class AdminNotificationService {
   private adminEmail: string;
 
   constructor() {
-    this.adminEmail = "budgetplusrentals@gmail.com";
+    this.adminEmail = "reimaginedrentalz@gmail.com";
     
     // Gmail SMTP Configuration
     this.transporter = nodemailer.createTransport({
