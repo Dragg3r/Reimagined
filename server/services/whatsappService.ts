@@ -30,8 +30,8 @@ export class WhatsAppService {
   }
 
   private createWhatsAppMessage(customerName: string, rentalDetails: any, pdfUrl?: string): string {
-    // Use proper domain for PDF links
-    const baseUrl = process.env.BASE_URL || 'https://budgetplusrental.xyz';
+    // Use proper domain for PDF links - Replit app domain
+    const baseUrl = process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'http://localhost:5000';
     const fullPdfUrl = pdfUrl ? `${baseUrl}${pdfUrl}` : '';
     
     return `Hello ${customerName}!

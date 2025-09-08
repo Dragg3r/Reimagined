@@ -596,7 +596,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         message: emailSent ? "Agreement generated and emailed successfully" : "Agreement generated successfully (email delivery unavailable)",
         pdfUrl,
-        downloadUrl: `/api/rentals/${rentalRecord.id}/download-agreement`,
+        downloadUrl: pdfUrl, // Use direct PDF URL instead of API endpoint
         emailSent,
         // Include rental data for display
         customerName: customer.fullName,
