@@ -1,10 +1,12 @@
 import sharp from "sharp";
 import path from "path";
 import fs from "fs/promises";
+import { ObjectStorageService } from "../objectStorage";
 
 export class ImageProcessor {
   private uploadsDir = path.join(process.cwd(), "uploads");
   private backupsDir = path.join(process.cwd(), "backups");
+  private objectStorage = new ObjectStorageService();
 
   constructor() {
     this.ensureDirectories();
@@ -20,17 +22,10 @@ export class ImageProcessor {
   }
 
   async processAndWatermarkImage(buffer: Buffer, filename: string): Promise<string> {
-    const processedFilename = `processed_${Date.now()}_${filename}`;
-    const outputPath = path.join(this.uploadsDir, processedFilename);
-
     console.log('Processing image:', filename);
-    console.log('Output path:', outputPath);
     console.log('Buffer size:', buffer.length);
 
     try {
-      // Ensure the uploads directory exists
-      await this.ensureDirectories();
-      
       // Process the image with proper watermark handling
       console.log('Resizing and converting to JPEG...');
       const processedImage = await sharp(buffer)
@@ -47,6 +42,8 @@ export class ImageProcessor {
       const { width, height } = await sharp(processedImage).metadata();
       console.log('Image dimensions:', { width, height });
       
+      let finalBuffer: Buffer;
+      
       if (width && height) {
         // Create a watermark that matches the exact dimensions
         const watermarkSvg = `
@@ -60,71 +57,47 @@ export class ImageProcessor {
           </svg>
         `;
 
-        console.log('Applying watermark and saving to file...');
+        console.log('Applying watermark...');
         // Apply watermark to the processed image
-        await sharp(processedImage)
+        finalBuffer = await sharp(processedImage)
           .composite([{
             input: Buffer.from(watermarkSvg),
             blend: 'overlay'
           }])
           .jpeg({ quality: 92 })
-          .toFile(outputPath);
+          .toBuffer();
       } else {
-        console.log('Dimensions not available, saving without watermark...');
-        // Fallback: save without watermark if dimensions are not available
-        await sharp(processedImage).toFile(outputPath);
+        console.log('Dimensions not available, using without watermark...');
+        finalBuffer = processedImage;
       }
 
-      // Verify the file was created and has content
-      try {
-        const stats = await fs.stat(outputPath);
-        console.log('File saved successfully. Size:', stats.size, 'bytes');
-        
-        if (stats.size === 0) {
-          console.error('File was created but is empty (0 bytes)');
-          throw new Error('File was created but contains no data');
-        }
-        
-        if (stats.size < 100) {
-          console.error('File size suspiciously small:', stats.size, 'bytes');
-          throw new Error('File appears to be corrupted or incomplete');
-        }
-      } catch (verifyError) {
-        console.error('File verification failed:', verifyError);
-        throw new Error('File was not saved successfully');
-      }
-
-      return `/uploads/${processedFilename}`;
+      // Upload to object storage
+      console.log('Uploading to object storage...');
+      const objectPath = await this.objectStorage.uploadFile(finalBuffer, filename, 'image/jpeg');
+      console.log('File uploaded successfully to:', objectPath);
+      
+      return objectPath;
     } catch (error) {
       console.error('Error processing image:', error);
       console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
       
       try {
         // Fallback: save original image without processing if there's an error
-        console.log('Attempting fallback save...');
-        await sharp(buffer)
+        console.log('Attempting fallback upload...');
+        const fallbackBuffer = await sharp(buffer)
           .resize(1200, 1200, { 
             fit: 'inside',
             withoutEnlargement: true 
           })
           .jpeg({ quality: 92 })
-          .toFile(outputPath);
+          .toBuffer();
         
-        // Verify the fallback file was created and has content
-        const stats = await fs.stat(outputPath);
-        console.log('Fallback file saved successfully. Size:', stats.size, 'bytes');
+        const objectPath = await this.objectStorage.uploadFile(fallbackBuffer, filename, 'image/jpeg');
+        console.log('Fallback file uploaded successfully to:', objectPath);
         
-        if (stats.size === 0) {
-          throw new Error('Fallback file was created but is empty (0 bytes)');
-        }
-        
-        if (stats.size < 100) {
-          throw new Error('Fallback file appears to be corrupted or incomplete');
-        }
-        
-        return `/uploads/${processedFilename}`;
+        return objectPath;
       } catch (fallbackError) {
-        console.error('Fallback save also failed:', fallbackError);
+        console.error('Fallback upload also failed:', fallbackError);
         throw new Error(`Image processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
@@ -134,33 +107,20 @@ export class ImageProcessor {
     const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
     const buffer = Buffer.from(base64Data, 'base64');
     
-    const processedFilename = `signature_${Date.now()}_${filename}`;
-    const outputPath = path.join(this.uploadsDir, processedFilename);
-
-    await sharp(buffer)
+    const processedBuffer = await sharp(buffer)
       .png()
-      .toFile(outputPath);
+      .toBuffer();
 
-    // Verify the file was created and has content
-    try {
-      const stats = await fs.stat(outputPath);
-      if (stats.size === 0) {
-        throw new Error('Signature file was created but is empty');
-      }
-    } catch (verifyError) {
-      console.error('Signature file verification failed:', verifyError);
-      throw new Error('Signature file was not saved successfully');
-    }
-
-    return `/uploads/${processedFilename}`;
+    // Upload to object storage
+    const objectPath = await this.objectStorage.uploadFile(processedBuffer, filename, 'image/png');
+    console.log('Signature uploaded successfully to:', objectPath);
+    
+    return objectPath;
   }
 
   async processVehiclePhoto(buffer: Buffer, filename: string): Promise<string> {
-    const processedFilename = `vehicle_${Date.now()}_${filename}`;
-    const outputPath = path.join(this.uploadsDir, processedFilename);
-
     // Process with 4:3 aspect ratio (800x600) with high quality optimization
-    await sharp(buffer)
+    const processedBuffer = await sharp(buffer)
       .resize(800, 600, { 
         fit: 'cover', // Ensures exact 4:3 ratio by cropping if necessary
         position: 'center'
@@ -170,20 +130,13 @@ export class ImageProcessor {
         progressive: true,
         mozjpeg: true // Better compression
       })
-      .toFile(outputPath);
+      .toBuffer();
 
-    // Verify the file was created and has content
-    try {
-      const stats = await fs.stat(outputPath);
-      if (stats.size === 0) {
-        throw new Error('Vehicle photo file was created but is empty');
-      }
-    } catch (verifyError) {
-      console.error('Vehicle photo file verification failed:', verifyError);
-      throw new Error('Vehicle photo file was not saved successfully');
-    }
-
-    return `/uploads/${processedFilename}`;
+    // Upload to object storage
+    const objectPath = await this.objectStorage.uploadFile(processedBuffer, filename, 'image/jpeg');
+    console.log('Vehicle photo uploaded successfully to:', objectPath);
+    
+    return objectPath;
   }
 }
 
