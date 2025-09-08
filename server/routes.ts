@@ -1126,21 +1126,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         utilityBill: { exists: false, url: customer.utilityBillUrl, size: 0 }
       };
 
-      // Check each file
+      // Check each file in both local storage and object storage
       const checkFile = async (url: string | null, key: keyof typeof fileStatus) => {
         if (!url) return;
         
+        let fileFound = false;
+        let fileSize = 0;
+        
+        // First, check local storage
         try {
-          // Fix path resolution - URL is like "/uploads/filename", we need "app/uploads/filename"
           const normalizedUrl = url.startsWith('/uploads/') ? url.replace('/uploads/', 'app/uploads/') : url;
           const filePath = path.join(process.cwd(), normalizedUrl);
-          console.log(`Checking file for ${key}:`, url, '-> normalized:', normalizedUrl, '-> full path:', filePath);
+          console.log(`Checking local file for ${key}:`, url, '-> normalized:', normalizedUrl, '-> full path:', filePath);
           const stats = await fsPromises.stat(filePath);
+          fileFound = true;
+          fileSize = stats.size;
+          console.log(`✅ File exists in local storage for ${key}: ${filePath} (${stats.size} bytes)`);
+        } catch (localError) {
+          console.log(`❌ Local file check failed for ${key}:`, url, localError.message);
+          
+          // If local file not found, check object storage
+          try {
+            const filename = url.replace('/uploads/', '');
+            const objectFile = await objectStorageService.getObjectEntityFile(`/objects/uploads/${filename}`);
+            if (objectFile) {
+              const [metadata] = await objectFile.getMetadata();
+              fileFound = true;
+              fileSize = parseInt(metadata.size) || 0;
+              console.log(`✅ File exists in object storage for ${key}: /objects/uploads/${filename} (${fileSize} bytes)`);
+            }
+          } catch (objectError) {
+            console.log(`❌ Object storage check failed for ${key}:`, objectError.message);
+          }
+        }
+        
+        if (fileFound) {
           fileStatus[key].exists = true;
-          fileStatus[key].size = stats.size;
-          console.log(`✅ File exists for ${key}: ${filePath} (${stats.size} bytes)`);
-        } catch (error) {
-          console.log(`❌ File check failed for ${key}:`, url, error.message);
+          fileStatus[key].size = fileSize;
         }
       };
 
