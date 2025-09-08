@@ -1131,12 +1131,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!url) return;
         
         try {
-          const filePath = path.join(process.cwd(), url);
+          // Fix path resolution - URL is like "/uploads/filename", we need "app/uploads/filename"
+          const normalizedUrl = url.startsWith('/uploads/') ? url.replace('/uploads/', 'app/uploads/') : url;
+          const filePath = path.join(process.cwd(), normalizedUrl);
+          console.log(`Checking file for ${key}:`, url, '-> normalized:', normalizedUrl, '-> full path:', filePath);
           const stats = await fsPromises.stat(filePath);
           fileStatus[key].exists = true;
           fileStatus[key].size = stats.size;
+          console.log(`✅ File exists for ${key}: ${filePath} (${stats.size} bytes)`);
         } catch (error) {
-          console.log(`File check failed for ${key}:`, url, error.message);
+          console.log(`❌ File check failed for ${key}:`, url, error.message);
         }
       };
 
