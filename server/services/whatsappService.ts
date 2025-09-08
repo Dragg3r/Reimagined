@@ -98,7 +98,7 @@ Reimagined Rentalz Team`;
         })
       });
 
-      const result = await response.json();
+      const result = await response.json() as any;
       
       if (!response.ok) {
         throw new Error(`WhatsApp API error: ${result.error?.message || 'Unknown error'}`);
@@ -130,7 +130,7 @@ Reimagined Rentalz Team`;
       body: formData
     });
 
-    const result = await response.json();
+    const result = await response.json() as any;
     
     if (!response.ok) {
       throw new Error(`Media upload failed: ${result.error?.message || 'Unknown error'}`);
