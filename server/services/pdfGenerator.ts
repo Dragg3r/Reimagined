@@ -469,8 +469,24 @@ export class PDFGenerator {
     const photoHeight = 130;
     
     for (const [photoType, photoUrl] of Object.entries(photos)) {
-      if (photoUrl && fs.existsSync(path.join(process.cwd(), photoUrl.replace('/', '')))) {
+      if (photoUrl) {
         try {
+          // Build proper file path
+          let imagePath: string;
+          if (photoUrl.startsWith('/uploads/')) {
+            imagePath = path.join(process.cwd(), 'app', photoUrl.substring(1));
+          } else if (photoUrl.startsWith('/')) {
+            imagePath = path.join(process.cwd(), 'app', photoUrl.substring(1));
+          } else {
+            imagePath = path.join(process.cwd(), 'app', 'uploads', photoUrl);
+          }
+          
+          // Check if file exists
+          if (!fs.existsSync(imagePath)) {
+            console.log(`Photo not found at: ${imagePath}`);
+            continue;
+          }
+          
           // Check if we need space for a photo
           this.checkPageBreak(doc, photoHeight + 40);
           
@@ -495,7 +511,7 @@ export class PDFGenerator {
              .stroke();
           
           // Add photo
-          doc.image(path.join(process.cwd(), photoUrl.replace('/', '')), 
+          doc.image(imagePath, 
                    currentX + 5, currentY + 20, { 
                      width: photoWidth - 10, 
                      height: photoHeight - 10,
@@ -545,27 +561,44 @@ export class PDFGenerator {
     
     doc.y += 25;
     
-    if (rental.signatureUrl && fs.existsSync(path.join(process.cwd(), rental.signatureUrl.replace('/', '')))) {
+    if (rental.signatureUrl) {
       try {
-        doc.fontSize(10).font('Helvetica-Bold')
-           .fillColor('#2b6cb0')
-           .text('Customer Signature:', 60, doc.y);
+        // Build proper signature file path
+        let signaturePath: string;
+        if (rental.signatureUrl.startsWith('/uploads/')) {
+          signaturePath = path.join(process.cwd(), 'app', rental.signatureUrl.substring(1));
+        } else if (rental.signatureUrl.startsWith('/')) {
+          signaturePath = path.join(process.cwd(), 'app', rental.signatureUrl.substring(1));
+        } else {
+          signaturePath = path.join(process.cwd(), 'app', 'uploads', rental.signatureUrl);
+        }
         
-        doc.y += 15;
-        doc.rect(60, doc.y, 300, 80)
-           .lineWidth(1)
-           .strokeColor('#cbd5e0')
-           .stroke();
-        
-        doc.image(path.join(process.cwd(), rental.signatureUrl.replace('/', '')), 
-                 65, doc.y + 5, { 
-                   width: 290, 
-                   height: 70,
-                   fit: [290, 70]
-                 });
-        
-        doc.y += 90;
-        
+        if (fs.existsSync(signaturePath)) {
+          doc.fontSize(10).font('Helvetica-Bold')
+             .fillColor('#2b6cb0')
+             .text('Customer Signature:', 60, doc.y);
+          
+          doc.y += 15;
+          doc.rect(60, doc.y, 300, 80)
+             .lineWidth(1)
+             .strokeColor('#cbd5e0')
+             .stroke();
+          
+          doc.image(signaturePath, 
+                   65, doc.y + 5, { 
+                     width: 290, 
+                     height: 70,
+                     fit: [290, 70]
+                   });
+          
+          doc.y += 90;
+        } else {
+          console.log(`Signature file not found at: ${signaturePath}`);
+          doc.fontSize(10).font('Helvetica')
+             .fillColor('#718096')
+             .text('Digital signature file not found', 60, doc.y);
+          doc.y += 20;
+        }
       } catch (error) {
         console.error('Error adding signature:', error);
         doc.fontSize(10).font('Helvetica')
