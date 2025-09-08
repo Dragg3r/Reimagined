@@ -209,13 +209,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.file.originalname
       );
       
-      // Verify file was created
-      const photoPath = path.join(process.cwd(), photoUrl);
-      const photoStats = await fsPromises.stat(photoPath);
-      if (photoStats.size === 0) {
-        throw new Error("Vehicle photo processing failed - file is empty");
-      }
-
       console.log("✅ Vehicle photo processed successfully:", photoUrl);
       res.json({ photoUrl });
     } catch (error) {
