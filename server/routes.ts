@@ -63,6 +63,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Object storage upload URL endpoint
+  app.post('/api/objects/upload', async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL", error: error.message });
+    }
+  });
+
   // IC/Passport reupload endpoint
   app.post('/api/customers/:customerId/reupload-ic', upload.single('icPassport'), async (req, res) => {
     try {
