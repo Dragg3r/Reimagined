@@ -185,7 +185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log("Processing vehicle photo...");
-      const photoUrl = await imageProcessor.processAndWatermarkImage(
+      const photoUrl = await imageProcessor.processVehiclePhoto(
         req.file.buffer, 
         req.file.originalname
       );
