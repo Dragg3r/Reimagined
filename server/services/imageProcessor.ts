@@ -71,29 +71,38 @@ export class ImageProcessor {
         finalBuffer = processedImage;
       }
 
-      // Save to both local app storage AND object storage
-      console.log('Saving to dual storage (local + cloud)...');
+      // Save to object storage FIRST (permanent), then local (temporary backup)
+      console.log('Saving to permanent storage...');
       const timestamp = Date.now();
       const processedFilename = `processed_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
       
-      // Save to local app storage
-      const localFilePath = path.join(this.uploadsDir, processedFilename);
-      await fs.writeFile(localFilePath, finalBuffer);
-      console.log('✅ File saved to local storage:', localFilePath);
-      
-      // Save to object storage bucket
+      // PRIMARY: Save to object storage (permanent)
       try {
         const objectStorageUrl = await this.objectStorageService.uploadFile(
           finalBuffer,
           processedFilename,
           'image/jpeg'
         );
-        console.log('✅ File saved to object storage:', objectStorageUrl);
+        console.log('✅ File saved to PERMANENT object storage:', objectStorageUrl);
+        
+        // SECONDARY: Also save locally as backup
+        try {
+          const localFilePath = path.join(this.uploadsDir, processedFilename);
+          await fs.writeFile(localFilePath, finalBuffer);
+          console.log('✅ Backup saved to local storage:', localFilePath);
+        } catch (localError) {
+          console.warn('⚠️ Local backup failed (object storage succeeded):', localError.message);
+        }
+        
+        return `/uploads/${processedFilename}`;
       } catch (objectError) {
-        console.warn('⚠️ Failed to save to object storage (local storage still succeeded):', objectError.message);
+        console.error('❌ Object storage failed, falling back to local only:', objectError.message);
+        // Fallback to local storage if object storage fails
+        const localFilePath = path.join(this.uploadsDir, processedFilename);
+        await fs.writeFile(localFilePath, finalBuffer);
+        console.log('⚠️ Saved to local storage only (temporary):', localFilePath);
+        return `/uploads/${processedFilename}`;
       }
-      
-      return `/uploads/${processedFilename}`;
     } catch (error) {
       console.error('Error processing image:', error);
       console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
@@ -113,16 +122,17 @@ export class ImageProcessor {
         const fallbackFilename = `fallback_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
         const fallbackPath = path.join(this.uploadsDir, fallbackFilename);
         
-        // Save fallback to both storages
-        await fs.writeFile(fallbackPath, fallbackBuffer);
-        console.log('✅ Fallback file saved to local storage:', fallbackPath);
-        
+        // Save fallback to object storage FIRST
         try {
           await this.objectStorageService.uploadFile(fallbackBuffer, fallbackFilename, 'image/jpeg');
-          console.log('✅ Fallback file saved to object storage');
+          console.log('✅ Fallback saved to PERMANENT object storage');
         } catch (objectError) {
-          console.warn('⚠️ Failed to save fallback to object storage:', objectError.message);
+          console.error('❌ Failed to save fallback to object storage:', objectError.message);
         }
+        
+        // Also save locally as backup
+        await fs.writeFile(fallbackPath, fallbackBuffer);
+        console.log('✅ Fallback saved to local storage:', fallbackPath);
         
         return `/uploads/${fallbackFilename}`;
       } catch (fallbackError) {
@@ -140,22 +150,22 @@ export class ImageProcessor {
       .png()
       .toBuffer();
 
-    // Save to both local and object storage
+    // Save to object storage FIRST (permanent)
     const timestamp = Date.now();
     const signatureFilename = `signature_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const filePath = path.join(this.uploadsDir, signatureFilename);
     
-    // Save to local storage
-    await fs.writeFile(filePath, processedBuffer);
-    console.log('✅ Signature saved to local storage:', filePath);
-    
-    // Save to object storage
+    // PRIMARY: Save to object storage
     try {
       await this.objectStorageService.uploadFile(processedBuffer, signatureFilename, 'image/png');
-      console.log('✅ Signature saved to object storage');
+      console.log('✅ Signature saved to PERMANENT object storage');
     } catch (objectError) {
-      console.warn('⚠️ Failed to save signature to object storage:', objectError.message);
+      console.error('❌ Failed to save signature to object storage:', objectError.message);
     }
+    
+    // SECONDARY: Save locally as backup
+    const filePath = path.join(this.uploadsDir, signatureFilename);
+    await fs.writeFile(filePath, processedBuffer);
+    console.log('✅ Signature backup saved locally:', filePath);
     
     return `/uploads/${signatureFilename}`;
   }
@@ -174,22 +184,22 @@ export class ImageProcessor {
       })
       .toBuffer();
 
-    // Save to both local and object storage  
+    // Save to object storage FIRST (permanent)  
     const timestamp = Date.now();
     const vehicleFilename = `vehicle_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const filePath = path.join(this.uploadsDir, vehicleFilename);
     
-    // Save to local storage
-    await fs.writeFile(filePath, processedBuffer);
-    console.log('✅ Vehicle photo saved to local storage:', filePath);
-    
-    // Save to object storage
+    // PRIMARY: Save to object storage
     try {
       await this.objectStorageService.uploadFile(processedBuffer, vehicleFilename, 'image/jpeg');
-      console.log('✅ Vehicle photo saved to object storage');
+      console.log('✅ Vehicle photo saved to PERMANENT object storage');
     } catch (objectError) {
-      console.warn('⚠️ Failed to save vehicle photo to object storage:', objectError.message);
+      console.error('❌ Failed to save vehicle photo to object storage:', objectError.message);
     }
+    
+    // SECONDARY: Save locally as backup
+    const filePath = path.join(this.uploadsDir, vehicleFilename);
+    await fs.writeFile(filePath, processedBuffer);
+    console.log('✅ Vehicle photo backup saved locally:', filePath);
     
     return `/uploads/${vehicleFilename}`;
   }

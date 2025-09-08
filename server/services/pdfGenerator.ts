@@ -2,9 +2,11 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 import { Rental, Customer } from "@shared/schema";
+import { ObjectStorageService } from "../objectStorage";
 
 export class PDFGenerator {
   private backupsDir = path.join(process.cwd(), "app", "backups");
+  private objectStorageService = new ObjectStorageService();
 
   constructor() {
     this.ensureBackupsDirectory();
@@ -49,13 +51,22 @@ export class PDFGenerator {
         reject(error);
       });
       
-      stream.on('finish', () => {
+      stream.on('finish', async () => {
         console.log('PDF generated successfully:', filePath);
         // Verify the file exists and has content
         if (fs.existsSync(filePath)) {
           const stats = fs.statSync(filePath);
           console.log('PDF file size:', stats.size, 'bytes');
           if (stats.size > 0) {
+            // Upload to object storage for permanent storage
+            try {
+              const pdfBuffer = await fs.promises.readFile(filePath);
+              const objectPath = await this.objectStorageService.uploadPDF(pdfBuffer, filename);
+              console.log('✅ PDF uploaded to PERMANENT object storage:', objectPath);
+            } catch (uploadError) {
+              console.error('❌ Failed to upload PDF to object storage:', uploadError);
+              // Continue - local file still exists
+            }
             resolve(`/backups/${filename}`);
           } else {
             reject(new Error('PDF file was created but is empty'));

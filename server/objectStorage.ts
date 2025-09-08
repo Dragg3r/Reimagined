@@ -271,6 +271,79 @@ export class ObjectStorageService {
       requestedPermission: requestedPermission ?? ObjectPermission.READ,
     });
   }
+
+  // Upload a file to object storage
+  async uploadFile(buffer: Buffer, filename: string, contentType: string = 'application/octet-stream'): Promise<string> {
+    try {
+      const privateDir = this.getPrivateObjectDir();
+      const fullPath = `${privateDir}/uploads/${filename}`;
+      const { bucketName, objectName } = parseObjectPath(fullPath);
+      
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+      
+      await file.save(buffer, {
+        metadata: {
+          contentType: contentType,
+        },
+      });
+      
+      console.log(`✅ File uploaded to object storage: ${fullPath}`);
+      return `/objects/uploads/${filename}`;
+    } catch (error) {
+      console.error('❌ Failed to upload to object storage:', error);
+      throw error;
+    }
+  }
+
+  // Upload PDF to object storage
+  async uploadPDF(buffer: Buffer, filename: string): Promise<string> {
+    try {
+      const privateDir = this.getPrivateObjectDir();
+      const fullPath = `${privateDir}/backups/${filename}`;
+      const { bucketName, objectName } = parseObjectPath(fullPath);
+      
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+      
+      await file.save(buffer, {
+        metadata: {
+          contentType: 'application/pdf',
+        },
+      });
+      
+      console.log(`✅ PDF uploaded to object storage: ${fullPath}`);
+      return `/objects/backups/${filename}`;
+    } catch (error) {
+      console.error('❌ Failed to upload PDF to object storage:', error);
+      throw error;
+    }
+  }
+
+  // Retrieve file from object storage
+  async getFileFromStorage(objectPath: string): Promise<Buffer | null> {
+    try {
+      const privateDir = this.getPrivateObjectDir();
+      const fullPath = objectPath.startsWith('/objects/') 
+        ? `${privateDir}/${objectPath.replace('/objects/', '')}`
+        : `${privateDir}/uploads/${objectPath.replace('/uploads/', '')}`;
+      
+      const { bucketName, objectName } = parseObjectPath(fullPath);
+      const bucket = objectStorageClient.bucket(bucketName);
+      const file = bucket.file(objectName);
+      
+      const [exists] = await file.exists();
+      if (!exists) {
+        return null;
+      }
+      
+      const [buffer] = await file.download();
+      return buffer;
+    } catch (error) {
+      console.error('Failed to retrieve from object storage:', error);
+      return null;
+    }
+  }
 }
 
 function parseObjectPath(path: string): {
