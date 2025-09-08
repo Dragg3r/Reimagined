@@ -78,9 +78,9 @@ export default function TermsConditions({ onViewChange }: TermsConditionsProps) 
           className="glass-dark rounded-xl p-6 h-96 overflow-y-auto mb-6"
         >
           <div className="prose prose-slate max-w-none">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Budget Plus Transportation Sdn Bhd</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-4">Reimagined Rentalz</h3>
             <p className="text-slate-700 mb-4">
-              This Agreement outlines the terms for vehicle rental from Budget Plus Transportation Sdn Bhd. 
+              This Agreement outlines the terms for vehicle rental from Reimagined Rentalz. 
               By signing, the Renter agrees to these clauses. Breaches may lead to penalties, deposit forfeiture, 
               agreement termination, and legal action.
             </p>
@@ -88,7 +88,7 @@ export default function TermsConditions({ onViewChange }: TermsConditionsProps) 
             <h4 className="text-md font-semibold text-slate-800 mb-3">1. Rental Period and Vehicle Usage</h4>
             <p className="text-sm text-slate-700 mb-2">
               <strong>1.1. Genting Highland Usage Fee:</strong> An additional surcharge (RM150-RM350, vehicle-dependent) 
-              applies for Genting Highlands travel. Declare and settle this fee with Budget Plus Transportation Sdn Bhd before departure.
+              applies for Genting Highlands travel. Declare and settle this fee with Reimagined Rentalz before departure.
             </p>
             <p className="text-sm text-slate-700 mb-2">
               <strong>1.2. Early Termination of Rental:</strong> No refunds or partial refunds are provided for early returns. 
@@ -96,47 +96,47 @@ export default function TermsConditions({ onViewChange }: TermsConditionsProps) 
             </p>
             <p className="text-sm text-slate-700 mb-2">
               <strong>1.3. Late Return Penalty:</strong> Vehicles returned late incur a RM 25-300 per hour penalty, 
-              unless Budget Plus Transportation Sdn Bhd provides prior written agreement.
+              unless Reimagined Rentalz provides prior written agreement.
             </p>
             <p className="text-sm text-slate-700 mb-2">
               <strong>1.4. Mileage Limits & Charges:</strong> Exceeding any daily mileage cap results in an overage charge 
-              (RM1.50–RM5.00/km), payable to Budget Plus Transportation Sdn Bhd.
+              (RM1.50–RM5.00/km), payable to Reimagined Rentalz.
             </p>
             <p className="text-sm text-slate-700 mb-4">
               <strong>1.5. Fuel Level Requirement:</strong> Return vehicles with the same fuel level as received. 
-              Budget Plus Transportation Sdn Bhd will impose a RM50–RM200 refueling charge if not met.
+              Reimagined Rentalz will impose a RM50–RM200 refueling charge if not met.
             </p>
             
             <h4 className="text-md font-semibold text-slate-800 mb-3">2. Driver Authorization & Responsibilities</h4>
             <p className="text-sm text-slate-700 mb-2">
               <strong>2.1. Unregistered Drivers Prohibited:</strong> Only authorized individuals listed in this Agreement 
-              may drive the vehicle. Any unregistered driver voids this Agreement and forfeits the full deposit to Budget Plus Transportation Sdn Bhd.
+              may drive the vehicle. Any unregistered driver voids this Agreement and forfeits the full deposit to Reimagined Rentalz.
             </p>
             <p className="text-sm text-slate-700 mb-4">
               <strong>2.2. Traffic Violations & Summons:</strong> The Renter is solely responsible for all traffic fines, 
               parking summons, and toll charges incurred during the rental period. Outstanding penalties will be deducted 
-              from the deposit by Budget Plus Transportation Sdn Bhd.
+              from the deposit by Reimagined Rentalz.
             </p>
             
             <h4 className="text-md font-semibold text-slate-800 mb-3">3. Vehicle Care and Prohibited Actions</h4>
             <p className="text-sm text-slate-700 mb-2">
               <strong>3.1. Unauthorized Workshop Visits:</strong> Renters are strictly prohibited from sending the vehicle 
-              to any external workshop. Violations result in immediate agreement termination by Budget Plus Transportation Sdn Bhd 
-              and full deposit forfeiture. All repairs must be coordinated with Budget Plus Transportation Sdn Bhd.
+              to any external workshop. Violations result in immediate agreement termination by Reimagined Rentalz 
+              and full deposit forfeiture. All repairs must be coordinated with Reimagined Rentalz.
             </p>
             <p className="text-sm text-slate-700 mb-2">
               <strong>3.2. Vehicle Misuse & Reckless Behavior:</strong> Vehicle abuse (e.g., drifting, burnouts, 
               unauthorized decals/stickers, aggressive revving, off-road use, redlining while idle) is strictly forbidden. 
-              This results in full deposit forfeiture to Budget Plus Transportation Sdn Bhd and potential legal action.
+              This results in full deposit forfeiture to Reimagined Rentalz and potential legal action.
             </p>
             <p className="text-sm text-slate-700 mb-2">
               <strong>3.3. Speed Limit Violations:</strong> Speeding is monitored via GPS/dash cam. A first offense results 
-              in a written warning from Budget Plus Transportation Sdn Bhd. A second offense leads to immediate rental termination 
+              in a written warning from Reimagined Rentalz. A second offense leads to immediate rental termination 
               and full deposit forfeiture, with no exceptions.
             </p>
             <p className="text-sm text-slate-700 mb-4">
               <strong>3.4. Smoking & Vaping Strictly Prohibited:</strong> A RM300 cleaning fee will be charged by 
-              Budget Plus Transportation Sdn Bhd if the interior smells of smoke, vape, or strong odors.
+              Reimagined Rentalz if the interior smells of smoke, vape, or strong odors.
             </p>
             
             <div className="mt-8 p-4 bg-slate-100 rounded-lg">

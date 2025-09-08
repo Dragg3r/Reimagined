@@ -164,13 +164,13 @@ export default function InvoiceGenerator() {
                 Generate New Invoice
               </DialogTitle>
               <DialogDescription className="text-slate-600">
-                Create a new invoice for Budget Plus Transportation Sdn Bhd
+                Create a new invoice for Reimagined Rentalz
               </DialogDescription>
             </DialogHeader>
 
             {/* Company Info Display */}
             <div className="glass-dark rounded-lg p-4 mb-4">
-              <h3 className="font-bold text-slate-800">Title: Budget Plus Enterprise</h3>
+              <h3 className="font-bold text-slate-800">Title: Reimagined Rentalz</h3>
               <p className="text-sm text-slate-600">Bank: Maybank</p>
               <p className="text-sm text-slate-600">Account#: 564427995291</p>
             </div>

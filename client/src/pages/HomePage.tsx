@@ -63,7 +63,7 @@ export default function HomePage() {
           <div className="flex items-center space-x-3">
             <img src={bpcrLogoPath} alt="BPCR Logo" className="w-10 h-10 object-contain" />
             <div>
-              <h1 className="text-xl font-bold text-slate-800">Budget+ Rentals</h1>
+              <h1 className="text-xl font-bold text-slate-800">Reimagined Rentalz</h1>
             </div>
           </div>
           <div className="flex items-center space-x-2">

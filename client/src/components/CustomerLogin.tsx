@@ -34,7 +34,7 @@ export default function CustomerLogin({ onViewChange }: CustomerLoginProps) {
       setCustomer(customer);
       toast({
         title: "Login Successful",
-        description: "Welcome back to Budget Plus!",
+        description: "Welcome back to Reimagined Rentalz!",
       });
       
       // Always show terms for every booking
@@ -62,7 +62,7 @@ export default function CustomerLogin({ onViewChange }: CustomerLoginProps) {
               <LogIn className="text-white" size={24} />
             </div>
             <h2 className="text-2xl font-bold text-slate-800">Welcome Back</h2>
-            <p className="text-slate-600">Budget Plus Transportation • Email Access</p>
+            <p className="text-slate-600">Reimagined Rentalz • Email Access</p>
           </div>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
