@@ -71,12 +71,16 @@ export class ImageProcessor {
         finalBuffer = processedImage;
       }
 
-      // Upload to object storage
-      console.log('Uploading to object storage...');
-      const objectPath = await this.objectStorage.uploadFile(finalBuffer, filename, 'image/jpeg');
-      console.log('File uploaded successfully to:', objectPath);
+      // Save to app storage
+      console.log('Saving to app storage...');
+      const timestamp = Date.now();
+      const processedFilename = `processed_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+      const filePath = path.join(this.uploadsDir, processedFilename);
       
-      return objectPath;
+      await fs.writeFile(filePath, finalBuffer);
+      console.log('File saved successfully to:', filePath);
+      
+      return `/uploads/${processedFilename}`;
     } catch (error) {
       console.error('Error processing image:', error);
       console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
@@ -92,10 +96,14 @@ export class ImageProcessor {
           .jpeg({ quality: 92 })
           .toBuffer();
         
-        const objectPath = await this.objectStorage.uploadFile(fallbackBuffer, filename, 'image/jpeg');
-        console.log('Fallback file uploaded successfully to:', objectPath);
+        const timestamp = Date.now();
+        const fallbackFilename = `fallback_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const fallbackPath = path.join(this.uploadsDir, fallbackFilename);
         
-        return objectPath;
+        await fs.writeFile(fallbackPath, fallbackBuffer);
+        console.log('Fallback file saved successfully to:', fallbackPath);
+        
+        return `/uploads/${fallbackFilename}`;
       } catch (fallbackError) {
         console.error('Fallback upload also failed:', fallbackError);
         throw new Error(`Image processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -111,11 +119,15 @@ export class ImageProcessor {
       .png()
       .toBuffer();
 
-    // Upload to object storage
-    const objectPath = await this.objectStorage.uploadFile(processedBuffer, filename, 'image/png');
-    console.log('Signature uploaded successfully to:', objectPath);
+    // Save to app storage
+    const timestamp = Date.now();
+    const signatureFilename = `signature_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const filePath = path.join(this.uploadsDir, signatureFilename);
     
-    return objectPath;
+    await fs.writeFile(filePath, processedBuffer);
+    console.log('Signature saved successfully to:', filePath);
+    
+    return `/uploads/${signatureFilename}`;
   }
 
   async processVehiclePhoto(buffer: Buffer, filename: string): Promise<string> {
@@ -132,11 +144,15 @@ export class ImageProcessor {
       })
       .toBuffer();
 
-    // Upload to object storage
-    const objectPath = await this.objectStorage.uploadFile(processedBuffer, filename, 'image/jpeg');
-    console.log('Vehicle photo uploaded successfully to:', objectPath);
+    // Save to app storage  
+    const timestamp = Date.now();
+    const vehicleFilename = `vehicle_${timestamp}_${filename.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const filePath = path.join(this.uploadsDir, vehicleFilename);
     
-    return objectPath;
+    await fs.writeFile(filePath, processedBuffer);
+    console.log('Vehicle photo saved successfully to:', filePath);
+    
+    return `/uploads/${vehicleFilename}`;
   }
 }
 
