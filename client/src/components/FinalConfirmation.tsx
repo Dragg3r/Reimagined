@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Download, Home, Mail, Phone, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { ProcessingModal } from "@/components/ui/loading-spinner";
 
 interface FinalConfirmationProps {
   onViewChange: (view: string) => void;
@@ -11,6 +12,7 @@ interface FinalConfirmationProps {
 export default function FinalConfirmation({ onViewChange, agreementData }: FinalConfirmationProps) {
   const [emailLoading, setEmailLoading] = useState(false);
   const [whatsappLoading, setWhatsappLoading] = useState(false);
+  const [showWhatsappModal, setShowWhatsappModal] = useState(false);
   const { toast } = useToast();
 
   const handleDownload = () => {
@@ -56,6 +58,11 @@ export default function FinalConfirmation({ onViewChange, agreementData }: Final
     if (!agreementData?.rental?.id) return;
     
     setWhatsappLoading(true);
+    setShowWhatsappModal(true);
+    
+    // Add a small delay for better UX
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
     try {
       const response = await fetch(`/api/rentals/${agreementData.rental.id}/send-whatsapp`, {
         method: 'POST',
@@ -83,6 +90,7 @@ export default function FinalConfirmation({ onViewChange, agreementData }: Final
       });
     } finally {
       setWhatsappLoading(false);
+      setShowWhatsappModal(false);
     }
   };
 
@@ -124,33 +132,43 @@ export default function FinalConfirmation({ onViewChange, agreementData }: Final
             <Button 
               onClick={handleSendEmail}
               disabled={emailLoading}
-              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3"
+              className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 transition-all duration-200 hover:scale-105"
             >
               {emailLoading ? (
-                <Loader2 className="mr-2 animate-spin" size={16} />
+                <>
+                  <Loader2 className="mr-2 animate-spin" size={16} />
+                  <span className="animate-pulse">Sending...</span>
+                </>
               ) : (
-                <Mail className="mr-2" size={16} />
+                <>
+                  <Mail className="mr-2" size={16} />
+                  Send via Email
+                </>
               )}
-              Send via Email
             </Button>
             
             <Button 
               onClick={handleSendWhatsApp}
               disabled={whatsappLoading}
-              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3"
+              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3 transition-all duration-200 hover:scale-105"
             >
               {whatsappLoading ? (
-                <Loader2 className="mr-2 animate-spin" size={16} />
+                <>
+                  <Loader2 className="mr-2 animate-spin" size={16} />
+                  <span className="animate-pulse">Preparing...</span>
+                </>
               ) : (
-                <Phone className="mr-2" size={16} />
+                <>
+                  <Phone className="mr-2" size={16} />
+                  Send via WhatsApp
+                </>
               )}
-              Send via WhatsApp
             </Button>
             
             <Button 
               onClick={handleDownload}
               variant="outline"
-              className="px-6 py-3"
+              className="px-6 py-3 transition-all duration-200 hover:scale-105 hover:bg-slate-50"
             >
               <Download className="mr-2" size={16} />
               Download PDF
@@ -167,6 +185,13 @@ export default function FinalConfirmation({ onViewChange, agreementData }: Final
           </Button>
         </div>
       </div>
+      
+      {/* WhatsApp Processing Modal */}
+      <ProcessingModal 
+        isOpen={showWhatsappModal}
+        variant="whatsapp"
+        message="Creating WhatsApp message with your rental agreement..."
+      />
     </div>
   );
 }
