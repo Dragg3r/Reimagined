@@ -38,11 +38,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve backup PDFs from persistent app directory
-  app.use('/backups', express.static(path.join(process.cwd(), 'app', 'backups')));
+  // Serve backup PDFs - CHECK OBJECT STORAGE FIRST (permanent)
+  app.get('/backups/:filename', async (req, res) => {
+    const filename = req.params.filename;
+    
+    // FIRST: Try object storage (permanent)
+    try {
+      const buffer = await objectStorageService.getFileFromStorage(`/backups/${filename}`);
+      if (buffer) {
+        console.log(`✅ Serving PDF from PERMANENT storage: ${filename}`);
+        res.set('Content-Type', 'application/pdf');
+        res.set('Content-Disposition', `inline; filename="${filename}"`);
+        res.send(buffer);
+        return;
+      }
+    } catch (err) {
+      console.log(`⚠️ Object storage failed for PDF ${filename}, trying local...`);
+    }
+    
+    // FALLBACK: Local storage
+    const filePath = path.join(process.cwd(), 'app', 'backups', filename);
+    if (fs.existsSync(filePath)) {
+      console.log(`✅ Serving PDF from LOCAL storage: ${filename}`);
+      res.sendFile(filePath);
+    } else {
+      console.error(`❌ PDF not found: ${filename}`);
+      res.status(404).send('PDF not found');
+    }
+  });
   
-  // Serve uploaded files from persistent app directory
-  app.use('/uploads', express.static(path.join(process.cwd(), 'app', 'uploads')));
+  // Serve uploaded files - CHECK OBJECT STORAGE FIRST (permanent)
+  app.get('/uploads/:filename', async (req, res) => {
+    const filename = req.params.filename;
+    
+    // FIRST: Try object storage (permanent)
+    try {
+      const buffer = await objectStorageService.getFileFromStorage(`/uploads/${filename}`);
+      if (buffer) {
+        console.log(`✅ Serving file from PERMANENT storage: ${filename}`);
+        const contentType = filename.endsWith('.pdf') ? 'application/pdf' : 
+                           filename.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        res.set('Content-Type', contentType);
+        res.send(buffer);
+        return;
+      }
+    } catch (err) {
+      console.log(`⚠️ Object storage failed for ${filename}, trying local...`);
+    }
+    
+    // FALLBACK: Local storage
+    const filePath = path.join(process.cwd(), 'app', 'uploads', filename);
+    if (fs.existsSync(filePath)) {
+      console.log(`✅ Serving file from LOCAL storage: ${filename}`);
+      res.sendFile(filePath);
+    } else {
+      console.error(`❌ File not found: ${filename}`);
+      res.status(404).send('File not found');
+    }
+  });
   
   // Check if file exists endpoint
   app.get('/api/check-file/:filename', (req, res) => {
@@ -1135,37 +1188,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         utilityBill: { exists: false, url: customer.utilityBillUrl, size: 0 }
       };
 
-      // Check each file in both local storage and object storage
+      // Check each file - OBJECT STORAGE FIRST (permanent), then local (temporary)
       const checkFile = async (url: string | null, key: keyof typeof fileStatus) => {
         if (!url) return;
         
         let fileFound = false;
         let fileSize = 0;
         
-        // First, check local storage
+        // FIRST: Check object storage (permanent storage)
         try {
-          const normalizedUrl = url.startsWith('/uploads/') ? url.replace('/uploads/', 'app/uploads/') : url;
-          const filePath = path.join(process.cwd(), normalizedUrl);
-          console.log(`Checking local file for ${key}:`, url, '-> normalized:', normalizedUrl, '-> full path:', filePath);
-          const stats = await fsPromises.stat(filePath);
-          fileFound = true;
-          fileSize = stats.size;
-          console.log(`✅ File exists in local storage for ${key}: ${filePath} (${stats.size} bytes)`);
-        } catch (localError) {
-          console.log(`❌ Local file check failed for ${key}:`, url, localError.message);
+          const filename = url.replace('/uploads/', '');
+          const objectFile = await objectStorageService.getObjectEntityFile(`/objects/uploads/${filename}`);
+          if (objectFile) {
+            const [metadata] = await objectFile.getMetadata();
+            fileFound = true;
+            fileSize = parseInt(metadata.size) || 0;
+            console.log(`✅ File exists in PERMANENT object storage for ${key}: /objects/uploads/${filename} (${fileSize} bytes)`);
+          }
+        } catch (objectError) {
+          console.log(`⚠️ Object storage check failed for ${key}, checking local...`);
           
-          // If local file not found, check object storage
+          // FALLBACK: Check local storage if not in object storage
           try {
-            const filename = url.replace('/uploads/', '');
-            const objectFile = await objectStorageService.getObjectEntityFile(`/objects/uploads/${filename}`);
-            if (objectFile) {
-              const [metadata] = await objectFile.getMetadata();
-              fileFound = true;
-              fileSize = parseInt(metadata.size) || 0;
-              console.log(`✅ File exists in object storage for ${key}: /objects/uploads/${filename} (${fileSize} bytes)`);
-            }
-          } catch (objectError) {
-            console.log(`❌ Object storage check failed for ${key}:`, objectError.message);
+            const normalizedUrl = url.startsWith('/uploads/') ? url.replace('/uploads/', 'app/uploads/') : url;
+            const filePath = path.join(process.cwd(), normalizedUrl);
+            const stats = await fsPromises.stat(filePath);
+            fileFound = true;
+            fileSize = stats.size;
+            console.log(`✅ File exists in LOCAL storage for ${key}: ${filePath} (${stats.size} bytes)`);
+          } catch (localError) {
+            console.log(`❌ File not found in either storage for ${key}:`, url);
           }
         }
         
