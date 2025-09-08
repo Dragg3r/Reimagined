@@ -162,6 +162,196 @@ export class EmailService {
       // Don't throw error to avoid disrupting the main booking flow
     }
   }
+
+  async sendCustomerRegistrationWelcome(customer: Customer) {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
+      to: customer.email,
+      subject: "Welcome to Reimagined Rentalz - Registration Successful",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">Welcome to Reimagined Rentalz!</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Your Account is Ready</p>
+          </div>
+          
+          <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="color: #333; margin-top: 0;">Dear ${customer.fullName},</h2>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Welcome to Reimagined Rentalz! Your registration has been successfully completed and your account is now active.
+            </p>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <h3 style="color: #333; margin-top: 0;">Account Details:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Name:</strong> ${customer.fullName}</li>
+                <li><strong>Email:</strong> ${customer.email}</li>
+                <li><strong>Phone:</strong> ${customer.phone}</li>
+                <li><strong>Customer ID:</strong> #${customer.id}</li>
+              </ul>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              You can now proceed to book your vehicle rental. Our team will review your documents and contact you for vehicle collection arrangements.
+            </p>
+            
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 20px 0;">
+              <p style="margin: 0; color: #1976d2; font-weight: 500;">
+                <strong>Next Steps:</strong> You can now log in and book your rental vehicle.
+              </p>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              If you have any questions or need assistance, please don't hesitate to contact us.
+            </p>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Thank you for choosing Reimagined Rentalz!<br>
+              <strong>The Reimagined Rentalz Team</strong>
+            </p>
+          </div>
+          
+          <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
+            <p style="margin: 0;">Reimagined Rentalz</p>
+            <p style="margin: 5px 0 0 0;">Premium Car Rental Services</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`Welcome email sent to customer: ${customer.email}`);
+    } catch (error) {
+      console.error("Error sending welcome email:", error);
+      throw error;
+    }
+  }
+
+  async sendAdminNewCustomerNotification(customer: Customer) {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
+      to: "reimaginedrentalz@gmail.com",
+      subject: `New Customer Registration - ${customer.fullName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">New Customer Registration</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Reimagined Rentalz Admin Notification</p>
+          </div>
+          
+          <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="color: #333; margin-top: 0;">New Customer Registered</h2>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #38b2ac;">
+              <h3 style="color: #333; margin-top: 0;">Customer Details:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Name:</strong> ${customer.fullName}</li>
+                <li><strong>Email:</strong> ${customer.email}</li>
+                <li><strong>Phone:</strong> ${customer.phone}</li>
+                <li><strong>Address:</strong> ${customer.address}</li>
+                <li><strong>IC/Passport Number:</strong> ${customer.icPassportNumber}</li>
+                <li><strong>Customer ID:</strong> #${customer.id}</li>
+                <li><strong>Registration Time:</strong> ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}</li>
+              </ul>
+            </div>
+            
+            <div style="background: #e6fffa; border-left: 4px solid #38b2ac; padding: 15px; border-radius: 0 8px 8px 0; margin: 20px 0;">
+              <p style="margin: 0; color: #2c7a7b; font-weight: 500;">
+                <strong>Status:</strong> Customer account created and welcome email sent.
+              </p>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Please review the customer's documents and be ready to process any rental bookings.
+            </p>
+            
+            <p style="color: #666; line-height: 1.6;">
+              <strong>Reimagined Rentalz Admin System</strong><br>
+              Notification generated: ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}
+            </p>
+          </div>
+          
+          <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
+            <p style="margin: 0;">Reimagined Rentalz - Admin Notification</p>
+            <p style="margin: 5px 0 0 0;">This is an automated admin notification.</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`Admin notification sent for new customer: ${customer.fullName}`);
+    } catch (error) {
+      console.error("Error sending admin notification:", error);
+      throw error;
+    }
+  }
+
+  async sendAdminNewRentalNotification(customer: Customer, rentalDetails: any) {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
+      to: "reimaginedrentalz@gmail.com",
+      subject: `New Rental Booking - ${customer.fullName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">New Rental Booking</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Reimagined Rentalz Admin Notification</p>
+          </div>
+          
+          <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="color: #333; margin-top: 0;">New Booking Received</h2>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <h3 style="color: #333; margin-top: 0;">Booking Details:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Customer:</strong> ${customer.fullName}</li>
+                <li><strong>Email:</strong> ${customer.email}</li>
+                <li><strong>Phone:</strong> ${customer.phone}</li>
+                <li><strong>Vehicle:</strong> ${rentalDetails.vehicle} - ${rentalDetails.color}</li>
+                <li><strong>Rental Period:</strong> ${new Date(rentalDetails.startDate).toLocaleDateString()} - ${new Date(rentalDetails.endDate).toLocaleDateString()}</li>
+                <li><strong>Duration:</strong> ${rentalDetails.totalDays} days</li>
+                <li><strong>Total Amount:</strong> RM ${rentalDetails.grandTotal}</li>
+                <li><strong>Booking ID:</strong> #${rentalDetails.id}</li>
+                <li><strong>Booking Time:</strong> ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}</li>
+              </ul>
+            </div>
+            
+            <div style="background: #e6fffa; border-left: 4px solid #38b2ac; padding: 15px; border-radius: 0 8px 8px 0; margin: 20px 0;">
+              <p style="margin: 0; color: #2c7a7b; font-weight: 500;">
+                <strong>Status:</strong> Booking completed, agreement generated, and customer notified.
+              </p>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Please prepare the vehicle and contact the customer for collection arrangements.
+            </p>
+            
+            <p style="color: #666; line-height: 1.6;">
+              <strong>Reimagined Rentalz Admin System</strong><br>
+              Notification generated: ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}
+            </p>
+          </div>
+          
+          <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
+            <p style="margin: 0;">Reimagined Rentalz - Admin Notification</p>
+            <p style="margin: 5px 0 0 0;">This is an automated admin notification.</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`Admin notification sent for new rental booking: ${customer.fullName}`);
+    } catch (error) {
+      console.error("Error sending admin rental notification:", error);
+      throw error;
+    }
+  }
 }
 
 export const emailService = new EmailService();

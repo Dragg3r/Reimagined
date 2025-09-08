@@ -374,9 +374,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Customer created successfully:", newCustomer.id);
       
+      // Send welcome email to customer
+      try {
+        await emailService.sendCustomerRegistrationWelcome(newCustomer);
+        console.log("Welcome email sent to customer:", newCustomer.email);
+      } catch (emailError) {
+        console.error("Failed to send welcome email to customer:", emailError);
+        // Continue - customer creation was successful
+      }
+
       // Send admin notification for new customer registration
       try {
-        await adminNotificationService.notifyNewCustomerRegistration(newCustomer);
+        await emailService.sendAdminNewCustomerNotification(newCustomer);
         console.log("Admin notification sent for new customer registration");
       } catch (notificationError) {
         console.error("Failed to send admin notification for new customer:", notificationError);
@@ -537,7 +546,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const customer = await storage.getCustomer(transformedData.customerId);
         if (customer) {
-          await adminNotificationService.notifyNewRentalBooking(rental, customer);
+          await emailService.sendAdminNewRentalNotification(customer, rental);
           console.log("Admin notification sent for new rental booking");
         }
       } catch (notificationError) {
