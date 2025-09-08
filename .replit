@@ -40,4 +40,4 @@ waitForPort = 5000
 integrations = ["javascript_database:1.0.0", "javascript_object_storage:1.0.0"]
 
 [objectStorage]
-defaultBucketID = "replit-objstore-9f1bc14a-922f-4d60-8558-6c65af1557fd"
+defaultBucketID = "replit-objstore-5f333cd5-d51a-47f1-9b82-bb4887cd8583"
