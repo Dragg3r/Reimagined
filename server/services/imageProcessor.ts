@@ -4,8 +4,8 @@ import fs from "fs/promises";
 import { ObjectStorageService } from "../objectStorage";
 
 export class ImageProcessor {
-  private uploadsDir = path.join(process.cwd(), "uploads");
-  private backupsDir = path.join(process.cwd(), "backups");
+  private uploadsDir = path.join(process.cwd(), "app", "uploads");
+  private backupsDir = path.join(process.cwd(), "app", "backups");
   private objectStorage = new ObjectStorageService();
 
   constructor() {
@@ -52,7 +52,7 @@ export class ImageProcessor {
                   font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
                   fill="rgba(255,255,255,0.7)" opacity="0.8" 
                   transform="rotate(-45 ${width/2} ${height/2})">
-              FOR DRIVE KL RENTAL SYSTEM USE ONLY
+              FOR REIMAGINED RENTALZ USE ONLY
             </text>
           </svg>
         `;
