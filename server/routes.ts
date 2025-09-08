@@ -809,8 +809,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve static files from backups directory
-  app.use('/backups', express.static(path.join(process.cwd(), 'backups')));
 
   // Staff Login
   app.post("/api/staff/login", async (req, res) => {
