@@ -877,52 +877,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = staffLoginSchema.parse(req.body);
       
-      // Staff credentials (case-insensitive usernames)
-      const staffCredentials = [
-        { id: 1, username: "Akib", password: "1234" },
-        { id: 2, username: "MohammadR", password: "5839" },
-        { id: 3, username: "Mohanad", password: "8386" },
-        { id: 4, username: "Office", password: "9090" },
-        { id: 5, username: "Abonawaf", password: "0088" },
-        { id: 6, username: "Shah", password: "1723" },
-        { id: 7, username: "Husna", password: "5234" },
-        { id: 8, username: "Omnawaf", password: "0088" },
-        { id: 99, username: "superstaff", password: "7145" }
-      ];
-
-      // Find matching staff (case-insensitive username comparison)
-      const matchingStaff = staffCredentials.find(staff => 
-        staff.username.toLowerCase() === username.toLowerCase() && 
-        staff.password === password
-      );
-
-      if (matchingStaff) {
-        // Log staff login activity
-        try {
-          await storage.createStaffLog({
-            staffId: matchingStaff.id,
-            staffUsername: matchingStaff.username,
-            action: "STAFF_LOGIN",
-            targetType: "authentication",
-            targetId: matchingStaff.id,
-            details: {
-              loginTime: new Date().toISOString(),
-              ipAddress: req.ip,
-              userAgent: req.get('User-Agent')
-            }
-          });
-        } catch (logError) {
-          console.error("Failed to log staff login:", logError);
-        }
-
-        res.json({ 
-          id: matchingStaff.id, 
-          username: matchingStaff.username,
-          message: "Login successful" 
-        });
-      } else {
-        res.status(401).json({ message: "Invalid staff credentials" });
+      // Find staff member in database by username
+      const staffMember = await storage.getStaffByUsername(username);
+      
+      if (!staffMember) {
+        return res.status(401).json({ message: "Invalid staff credentials" });
       }
+
+      // Verify password using bcrypt
+      const isPasswordValid = await storage.comparePassword(password, staffMember.hashedPassword);
+      
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Invalid staff credentials" });
+      }
+
+      // Log staff login activity
+      try {
+        await storage.createStaffLog({
+          staffId: staffMember.id,
+          staffUsername: staffMember.username,
+          action: "STAFF_LOGIN",
+          targetType: "authentication",
+          targetId: staffMember.id,
+          details: {
+            loginTime: new Date().toISOString(),
+            ipAddress: req.ip,
+            userAgent: req.get('User-Agent')
+          }
+        });
+      } catch (logError) {
+        console.error("Failed to log staff login:", logError);
+      }
+
+      res.json({ 
+        id: staffMember.id, 
+        username: staffMember.username,
+        message: "Login successful" 
+      });
     } catch (error) {
       console.error("Staff login error:", error);
       res.status(400).json({ message: "Staff login failed", error: error instanceof Error ? error.message : "Unknown error" });
