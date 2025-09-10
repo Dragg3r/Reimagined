@@ -93,6 +93,24 @@ export const staffLogs = pgTable("staff_logs", {
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
+export const bookingRequests = pgTable("booking_requests", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => customers.id).notNull(),
+  vehicleId: integer("vehicle_id").references(() => vehicles.id).notNull(),
+  vehicleName: text("vehicle_name").notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  totalDays: integer("total_days").notNull(),
+  customerMessage: text("customer_message"), // Optional message from customer
+  status: text("status").notNull().default("pending"), // pending, confirmed, rejected, cancelled
+  emailSent: boolean("email_sent").notNull().default(false),
+  whatsappSent: boolean("whatsapp_sent").notNull().default(false),
+  confirmedByStaffId: integer("confirmed_by_staff_id").references(() => staff.id),
+  confirmedAt: timestamp("confirmed_at"),
+  rejectedReason: text("rejected_reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
   createdAt: true,
@@ -140,6 +158,25 @@ export const insertStaffLogSchema = createInsertSchema(staffLogs).omit({
   timestamp: true,
 });
 
+export const insertBookingRequestSchema = createInsertSchema(bookingRequests).omit({
+  id: true,
+  createdAt: true,
+  emailSent: true,
+  whatsappSent: true,
+  confirmedByStaffId: true,
+  confirmedAt: true,
+  rejectedReason: true,
+});
+
+export const bookingRequestSchema = z.object({
+  customerId: z.number(),
+  vehicleId: z.number(),
+  vehicleName: z.string(),
+  startDate: z.string(), // ISO string from frontend
+  endDate: z.string(), // ISO string from frontend
+  customerMessage: z.string().optional(),
+});
+
 export type Customer = typeof customers.$inferSelect;
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type StaffLog = typeof staffLogs.$inferSelect;
@@ -153,3 +190,6 @@ export type Delivery = typeof deliveries.$inferSelect;
 export type InsertDelivery = z.infer<typeof insertDeliverySchema>;
 export type Invoice = typeof invoices.$inferSelect;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
+export type BookingRequest = typeof bookingRequests.$inferSelect;
+export type InsertBookingRequest = z.infer<typeof insertBookingRequestSchema>;
+export type BookingRequestData = z.infer<typeof bookingRequestSchema>;
