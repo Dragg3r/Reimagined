@@ -28,11 +28,11 @@ export default function TermsConditions({ onViewChange }: TermsConditionsProps) 
       }
       toast({
         title: "Terms Accepted",
-        description: "You can now proceed with your rental booking.",
+        description: "You can now browse vehicles and make booking requests.",
       });
-      // Navigate to rental form after accepting terms
+      // Navigate to customer portal after accepting terms
       setTimeout(() => {
-        onViewChange('rental-form');
+        onViewChange('customer-portal');
       }, 1000);
     },
     onError: (error: Error) => {
