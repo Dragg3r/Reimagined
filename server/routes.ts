@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCustomerSchema, loginSchema, staffLoginSchema, insertRentalSchema, insertDeliverySchema, insertInvoiceSchema } from "@shared/schema";
+import { insertCustomerSchema, loginSchema, staffLoginSchema, insertRentalSchema, insertDeliverySchema, insertInvoiceSchema, bookingRequestSchema, insertBookingRequestSchema } from "@shared/schema";
 import { imageProcessor } from "./services/imageProcessor";
 import { pdfGenerator } from "./services/pdfGenerator";
 import { emailService } from "./services/emailService";
@@ -270,6 +270,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to upload vehicle photo", 
         error: error instanceof Error ? error.message : 'Unknown error' 
       });
+    }
+  });
+
+  // Booking Request endpoints
+  app.post("/api/booking-requests", async (req, res) => {
+    try {
+      const requestData = bookingRequestSchema.parse(req.body);
+      
+      // Calculate total days
+      const startDate = new Date(requestData.startDate);
+      const endDate = new Date(requestData.endDate);
+      const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (totalDays <= 0) {
+        return res.status(400).json({ message: "End date must be after start date" });
+      }
+
+      // Create booking request
+      const bookingRequest = await storage.createBookingRequest({
+        customerId: requestData.customerId,
+        vehicleId: requestData.vehicleId,
+        vehicleName: requestData.vehicleName,
+        startDate,
+        endDate,
+        totalDays,
+        customerMessage: requestData.customerMessage,
+        status: "pending"
+      });
+
+      // TODO: Send email notification
+      // TODO: Mark WhatsApp as available option
+
+      res.json({ 
+        message: "Booking request submitted successfully",
+        bookingRequest: {
+          id: bookingRequest.id,
+          vehicleName: bookingRequest.vehicleName,
+          startDate: bookingRequest.startDate,
+          endDate: bookingRequest.endDate,
+          status: bookingRequest.status
+        }
+      });
+    } catch (error) {
+      console.error("Create booking request error:", error);
+      res.status(500).json({ message: "Failed to create booking request" });
+    }
+  });
+
+  app.get("/api/booking-requests/customer/:customerId", async (req, res) => {
+    try {
+      const customerId = parseInt(req.params.customerId);
+      const requests = await storage.getBookingRequestsByCustomer(customerId);
+      res.json(requests);
+    } catch (error) {
+      console.error("Get customer booking requests error:", error);
+      res.status(500).json({ message: "Failed to get booking requests" });
+    }
+  });
+
+  app.get("/api/staff/booking-requests", async (req, res) => {
+    try {
+      const { status } = req.query;
+      const requests = status ? 
+        await storage.getBookingRequestsByStatus(status as string) :
+        await storage.getAllBookingRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error("Get booking requests error:", error);
+      res.status(500).json({ message: "Failed to get booking requests" });
+    }
+  });
+
+  app.patch("/api/staff/booking-requests/:id/status", async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      const { status, staffId, reason } = req.body;
+      
+      await storage.updateBookingRequestStatus(requestId, status, staffId, reason);
+      
+      res.json({ message: `Booking request ${status} successfully` });
+    } catch (error) {
+      console.error("Update booking request status error:", error);
+      res.status(500).json({ message: "Failed to update booking request status" });
     }
   });
 
