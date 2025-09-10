@@ -549,6 +549,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gamification API routes
+  app.get("/api/customers/profile", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const profile = await storage.getCustomerById(customer.id);
+      res.json(profile);
+    } catch (error) {
+      console.error("Get customer profile error:", error);
+      res.status(500).json({ message: "Failed to get profile" });
+    }
+  });
+
+  app.get("/api/customers/badges", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const badges = await storage.getCustomerBadges(customer.id);
+      res.json(badges);
+    } catch (error) {
+      console.error("Get customer badges error:", error);
+      res.status(500).json({ message: "Failed to get badges" });
+    }
+  });
+
+  app.get("/api/customers/activities", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const activities = await storage.getCustomerActivities(customer.id);
+      res.json(activities);
+    } catch (error) {
+      console.error("Get customer activities error:", error);
+      res.status(500).json({ message: "Failed to get activities" });
+    }
+  });
+
+  app.get("/api/customers/reviews", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const reviews = await storage.getCustomerReviews(customer.id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Get customer reviews error:", error);
+      res.status(500).json({ message: "Failed to get reviews" });
+    }
+  });
+
+  app.post("/api/customers/reviews", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const { rating, reviewText } = req.body;
+      
+      // Create review
+      const review = await storage.createCustomerReview({
+        customerId: customer.id,
+        rating: parseInt(rating),
+        reviewText: reviewText,
+        isPublic: true
+      });
+      
+      // Award points for review
+      const currentCustomer = await storage.getCustomerById(customer.id);
+      const newPoints = (currentCustomer?.totalPoints || 0) + 25;
+      await storage.updateCustomerPoints(customer.id, newPoints);
+      
+      // Add activity log
+      await storage.addCustomerActivity({
+        customerId: customer.id,
+        activityType: 'review_submitted',
+        pointsEarned: 25,
+        description: 'Submitted a review for rental experience',
+        metadata: { reviewId: review.id, rating }
+      });
+      
+      res.json(review);
+    } catch (error) {
+      console.error("Create review error:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  app.get("/api/customers/leaderboard", customerAuth, async (req, res) => {
+    try {
+      const leaderboard = await storage.getCustomerLeaderboard(10);
+      res.json(leaderboard);
+    } catch (error) {
+      console.error("Get leaderboard error:", error);
+      res.status(500).json({ message: "Failed to get leaderboard" });
+    }
+  });
+
+  app.get("/api/customers/loyalty-tier", customerAuth, async (req, res) => {
+    try {
+      const customer = req.customer;
+      if (!customer) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const profile = await storage.getCustomerById(customer.id);
+      if (!profile) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+      
+      const tier = await storage.getLoyaltyTierByPoints(profile.totalPoints);
+      res.json(tier);
+    } catch (error) {
+      console.error("Get loyalty tier error:", error);
+      res.status(500).json({ message: "Failed to get loyalty tier" });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {

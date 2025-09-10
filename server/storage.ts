@@ -1,4 +1,4 @@
-import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, bookingRequests, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog, type BookingRequest, type InsertBookingRequest } from "@shared/schema";
+import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, bookingRequests, customerBadges, customerActivity, customerReviews, loyaltyTiers, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog, type BookingRequest, type InsertBookingRequest, type CustomerBadge, type InsertCustomerBadge, type CustomerActivity, type InsertCustomerActivity, type CustomerReview, type InsertCustomerReview, type LoyaltyTier, type InsertLoyaltyTier } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
 import bcrypt from "bcrypt";
@@ -62,6 +62,20 @@ export interface IStorage {
   updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void>;
   updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void>;
   updateBookingRequestConversion(id: number, rentalId: number): Promise<void>;
+  
+  // Gamification methods
+  updateCustomerPoints(customerId: number, points: number): Promise<void>;
+  addCustomerActivity(activity: InsertCustomerActivity): Promise<CustomerActivity>;
+  addCustomerBadge(badge: InsertCustomerBadge): Promise<CustomerBadge>;
+  getCustomerBadges(customerId: number): Promise<CustomerBadge[]>;
+  getCustomerActivities(customerId: number): Promise<CustomerActivity[]>;
+  createCustomerReview(review: InsertCustomerReview): Promise<CustomerReview>;
+  getCustomerReviews(customerId: number): Promise<CustomerReview[]>;
+  getPublicReviews(): Promise<CustomerReview[]>;
+  getCustomerLeaderboard(limit?: number): Promise<Customer[]>;
+  getLoyaltyTierByPoints(points: number): Promise<LoyaltyTier | undefined>;
+  updateCustomerLevel(customerId: number, level: number): Promise<void>;
+  updateCustomerStats(customerId: number, updates: { totalBookings?: number; totalSpent?: string }): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -523,10 +537,99 @@ export class DatabaseStorage implements IStorage {
   async updateBookingRequestConversion(id: number, rentalId: number): Promise<void> {
     await db.update(bookingRequests)
       .set({ 
-        convertedToRentalId: rentalId,
-        updatedAt: new Date()
+        status: 'converted_to_rental'
       })
       .where(eq(bookingRequests.id, id));
+  }
+
+  // Gamification methods
+  async updateCustomerPoints(customerId: number, points: number): Promise<void> {
+    await db.update(customers)
+      .set({ 
+        totalPoints: points,
+        lastActivityAt: new Date()
+      })
+      .where(eq(customers.id, customerId));
+  }
+
+  async addCustomerActivity(activity: InsertCustomerActivity): Promise<CustomerActivity> {
+    const [newActivity] = await db.insert(customerActivity)
+      .values(activity)
+      .returning();
+    return newActivity;
+  }
+
+  async addCustomerBadge(badge: InsertCustomerBadge): Promise<CustomerBadge> {
+    const [newBadge] = await db.insert(customerBadges)
+      .values(badge)
+      .returning();
+    return newBadge;
+  }
+
+  async getCustomerBadges(customerId: number): Promise<CustomerBadge[]> {
+    return db.select()
+      .from(customerBadges)
+      .where(eq(customerBadges.customerId, customerId))
+      .orderBy(desc(customerBadges.earnedAt));
+  }
+
+  async getCustomerActivities(customerId: number): Promise<CustomerActivity[]> {
+    return db.select()
+      .from(customerActivity)
+      .where(eq(customerActivity.customerId, customerId))
+      .orderBy(desc(customerActivity.createdAt))
+      .limit(20);
+  }
+
+  async createCustomerReview(review: InsertCustomerReview): Promise<CustomerReview> {
+    const [newReview] = await db.insert(customerReviews)
+      .values(review)
+      .returning();
+    return newReview;
+  }
+
+  async getCustomerReviews(customerId: number): Promise<CustomerReview[]> {
+    return db.select()
+      .from(customerReviews)
+      .where(eq(customerReviews.customerId, customerId))
+      .orderBy(desc(customerReviews.createdAt));
+  }
+
+  async getPublicReviews(): Promise<CustomerReview[]> {
+    return db.select()
+      .from(customerReviews)
+      .where(eq(customerReviews.isPublic, true))
+      .orderBy(desc(customerReviews.createdAt))
+      .limit(10);
+  }
+
+  async getCustomerLeaderboard(limit: number = 10): Promise<Customer[]> {
+    return db.select()
+      .from(customers)
+      .where(eq(customers.status, 'active'))
+      .orderBy(desc(customers.totalPoints))
+      .limit(limit);
+  }
+
+  async getLoyaltyTierByPoints(points: number): Promise<LoyaltyTier | undefined> {
+    const tiers = await db.select()
+      .from(loyaltyTiers)
+      .where(lte(loyaltyTiers.minPoints, points))
+      .orderBy(desc(loyaltyTiers.minPoints))
+      .limit(1);
+    return tiers[0];
+  }
+
+  async updateCustomerLevel(customerId: number, level: number): Promise<void> {
+    await db.update(customers)
+      .set({ currentLevel: level })
+      .where(eq(customers.id, customerId));
+  }
+
+  async updateCustomerStats(customerId: number, updates: { totalBookings?: number; totalSpent?: string }): Promise<void> {
+    await db.update(customers)
+      .set(updates)
+      .where(eq(customers.id, customerId));
   }
 }
 
