@@ -550,7 +550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Gamification API routes
-  app.get("/api/customers/profile", customerAuth, async (req, res) => {
+  app.get("/api/customers/profile", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
@@ -565,7 +565,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/customers/badges", customerAuth, async (req, res) => {
+  app.get("/api/customers/badges", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
@@ -580,7 +580,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/customers/activities", customerAuth, async (req, res) => {
+  app.get("/api/customers/activities", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
@@ -595,7 +595,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/customers/reviews", customerAuth, async (req, res) => {
+  app.get("/api/customers/reviews", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
@@ -610,7 +610,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/customers/reviews", customerAuth, async (req, res) => {
+  app.post("/api/customers/reviews", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
@@ -648,7 +648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/customers/leaderboard", customerAuth, async (req, res) => {
+  app.get("/api/customers/leaderboard", async (req, res) => {
     try {
       const leaderboard = await storage.getCustomerLeaderboard(10);
       res.json(leaderboard);
@@ -658,7 +658,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/customers/loyalty-tier", customerAuth, async (req, res) => {
+  app.get("/api/customers/loyalty-tier", async (req, res) => {
     try {
       const customer = req.customer;
       if (!customer) {
