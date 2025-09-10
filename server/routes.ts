@@ -21,6 +21,30 @@ const upload = multer({
   }
 });
 
+// Helper function to generate and send rental agreement
+async function generateAndSendRentalAgreement(rentalId: number, customer: any): Promise<void> {
+  try {
+    // Generate the rental agreement PDF
+    const response = await fetch(`http://localhost:${process.env.PORT || 3000}/api/rentals/${rentalId}/generate-agreement`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to generate agreement: ${response.status}`);
+    }
+
+    const agreementData = await response.json();
+    console.log(`✅ Rental agreement generated and sent for rental ${rentalId}`);
+    
+  } catch (error) {
+    console.error(`❌ Failed to generate/send agreement for rental ${rentalId}:`, error);
+    throw error;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   const objectStorageService = new ObjectStorageService();
 
@@ -366,9 +390,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const requestId = parseInt(req.params.id);
       const { status, staffId, reason } = req.body;
       
+      // Update booking request status first
       await storage.updateBookingRequestStatus(requestId, status, staffId, reason);
       
-      res.json({ message: `Booking request ${status} successfully` });
+      // If status is confirmed, automatically create a rental
+      if (status === 'confirmed') {
+        try {
+          // Get the booking request details
+          const bookingRequest = await storage.getBookingRequestById(requestId);
+          if (!bookingRequest) {
+            throw new Error("Booking request not found");
+          }
+
+          // Get customer details
+          const customer = await storage.getCustomerById(bookingRequest.customerId);
+          if (!customer) {
+            throw new Error("Customer not found");
+          }
+
+          // Get vehicle details
+          const vehicle = await storage.getVehicleById(bookingRequest.vehicleId);
+          if (!vehicle) {
+            throw new Error("Vehicle not found");
+          }
+
+          // Calculate rental pricing (basic estimation)
+          const dailyRate = 120; // Default daily rate
+          const deposit = dailyRate * 2; // 2 days deposit
+          const subtotal = dailyRate * bookingRequest.totalDays;
+          const grandTotal = subtotal + deposit;
+
+          // Create rental record with booking request data
+          const rentalData = {
+            customerId: customer.id,
+            fuelLevel: 4, // Default full tank
+            currentMileage: 0, // Staff will update this
+            mileageLimit: vehicle.mileageLimit || 300,
+            extraMileageCharge: "1.50",
+            vehicle: bookingRequest.vehicleName,
+            color: "TBD", // Staff will update this
+            startDate: bookingRequest.startDate,
+            endDate: bookingRequest.endDate,
+            totalDays: bookingRequest.totalDays,
+            rentalPerDay: dailyRate.toString(),
+            deposit: deposit.toString(),
+            discount: "0",
+            grandTotal: grandTotal.toString(),
+            status: "confirmed",
+            bookingRequestId: requestId // Link back to original request
+          };
+
+          // Create the rental record
+          const rental = await storage.createRental(rentalData);
+          
+          // Generate and send rental agreement
+          await generateAndSendRentalAgreement(rental.id, customer);
+
+          // Update booking request to track that it was converted
+          await storage.updateBookingRequestConversion(requestId, rental.id);
+
+          console.log(`✅ Booking request ${requestId} confirmed and converted to rental ${rental.id}`);
+
+          res.json({ 
+            message: `Booking request confirmed and converted to rental successfully`,
+            rentalId: rental.id
+          });
+
+        } catch (conversionError) {
+          console.error("Failed to convert booking request to rental:", conversionError);
+          // Don't fail the status update, just log the conversion error
+          res.json({ 
+            message: `Booking request ${status} successfully, but rental conversion failed: ${conversionError.message}`,
+            conversionError: true
+          });
+        }
+      } else {
+        res.json({ message: `Booking request ${status} successfully` });
+      }
+      
     } catch (error) {
       console.error("Update booking request status error:", error);
       res.status(500).json({ message: "Failed to update booking request status" });

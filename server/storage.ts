@@ -61,6 +61,7 @@ export interface IStorage {
   getBookingRequestsByStatus(status: string): Promise<BookingRequest[]>;
   updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void>;
   updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void>;
+  updateBookingRequestConversion(id: number, rentalId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -516,6 +517,15 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(bookingRequests)
       .set(updates)
+      .where(eq(bookingRequests.id, id));
+  }
+
+  async updateBookingRequestConversion(id: number, rentalId: number): Promise<void> {
+    await db.update(bookingRequests)
+      .set({ 
+        convertedToRentalId: rentalId,
+        updatedAt: new Date()
+      })
       .where(eq(bookingRequests.id, id));
   }
 }
