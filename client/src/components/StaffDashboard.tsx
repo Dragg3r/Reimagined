@@ -12,7 +12,7 @@ import InvoiceGenerator from "./InvoiceGenerator";
 import ImageCropper from "./ImageCropper";
 import { 
   Users, FileText, LogOut, Calendar, 
-  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle, CheckCircle2, AlertCircle
+  Truck, Receipt, Download, Car, Badge, Phone, Mail, MapPin, Eye, Ban, Plus, Edit, Trash2, Shield, Clock, ArrowLeft, Home, XCircle, CheckCircle2, AlertCircle, ClipboardList
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -241,13 +241,20 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
         <div className="max-w-7xl mx-auto">
           <Tabs defaultValue="customers" className="space-y-6">
             {/* Mobile-Optimized Tab List */}
-            <TabsList className="glass grid grid-cols-6 h-auto p-1 gap-1">
+            <TabsList className="glass grid grid-cols-7 h-auto p-1 gap-1">
               <TabsTrigger 
                 value="customers" 
                 className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
               >
                 <Users className="w-4 h-4 mb-1" />
                 Customers
+              </TabsTrigger>
+              <TabsTrigger 
+                value="booking-requests" 
+                className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
+              >
+                <ClipboardList className="w-4 h-4 mb-1" />
+                Requests
               </TabsTrigger>
               <TabsTrigger 
                 value="rentals" 
@@ -531,6 +538,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                   ))
                 )}
               </div>
+            </TabsContent>
+
+            {/* Booking Requests Tab */}
+            <TabsContent value="booking-requests" className="space-y-4">
+              <BookingRequestManagement />
             </TabsContent>
 
             {/* Rentals Tab */}
@@ -969,6 +981,183 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
           </form>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// Booking Request Management Component
+function BookingRequestManagement() {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { staff } = useAuth();
+
+  const { data: bookingRequests, isLoading: requestsLoading } = useQuery({
+    queryKey: ['/api/staff/booking-requests', statusFilter],
+    queryFn: async () => {
+      const url = statusFilter === "all" 
+        ? '/api/staff/booking-requests'
+        : `/api/staff/booking-requests?status=${statusFilter}`;
+      return getQueryFn({ on401: "throw" })(url);
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ requestId, status, reason }: { requestId: number; status: string; reason?: string }) => {
+      return apiRequest('PATCH', `/api/staff/booking-requests/${requestId}/status`, {
+        status,
+        staffId: staff?.id,
+        reason: reason || undefined
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/booking-requests'] });
+      toast({
+        title: "Status Updated",
+        description: "Booking request status has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStatusUpdate = (requestId: number, status: string, reason?: string) => {
+    updateStatusMutation.mutate({ requestId, status, reason });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Pending</span>;
+      case 'confirmed':
+        return <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Confirmed</span>;
+      case 'rejected':
+        return <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">Rejected</span>;
+      default:
+        return <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">{status}</span>;
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold text-slate-800">Booking Requests</h2>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Requests</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="confirmed">Confirmed</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid gap-4">
+        {requestsLoading ? (
+          <div className="glass rounded-xl p-8 text-center">
+            <ClipboardList className="w-8 h-8 mx-auto mb-2 text-blue-500 animate-pulse" />
+            <p>Loading booking requests...</p>
+          </div>
+        ) : !bookingRequests || (bookingRequests as any[]).length === 0 ? (
+          <div className="glass rounded-xl p-8 text-center">
+            <ClipboardList className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+            <p className="text-slate-600">No booking requests found</p>
+            <p className="text-sm text-slate-500 mt-2">
+              {statusFilter === "all" ? "No requests have been submitted yet" : `No ${statusFilter} requests found`}
+            </p>
+          </div>
+        ) : (
+          (bookingRequests as any[]).map((request: any) => (
+            <Card key={request.id} className="glass hover:shadow-lg transition-all duration-300">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg flex items-center">
+                    <ClipboardList className="w-5 h-5 mr-2 text-blue-600" />
+                    Request #{request.id}
+                  </CardTitle>
+                  {getStatusBadge(request.status)}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-slate-700">Customer Details</h4>
+                    <div className="text-sm space-y-1">
+                      <p><strong>Name:</strong> {request.customerName}</p>
+                      <p><strong>Email:</strong> {request.customerEmail}</p>
+                      <p><strong>Phone:</strong> {request.customerPhone}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-slate-700">Booking Details</h4>
+                    <div className="text-sm space-y-1">
+                      <p><strong>Vehicle:</strong> {request.vehicleName}</p>
+                      <p><strong>Period:</strong> {new Date(request.startDate).toLocaleDateString()} - {new Date(request.endDate).toLocaleDateString()}</p>
+                      <p><strong>Duration:</strong> {request.totalDays} days</p>
+                      <p><strong>Requested:</strong> {new Date(request.createdAt).toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {request.customerMessage && (
+                  <div className="border-t border-slate-200 pt-3">
+                    <h4 className="font-semibold text-slate-700 mb-2">Customer Message</h4>
+                    <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg">
+                      "{request.customerMessage}"
+                    </p>
+                  </div>
+                )}
+
+                {request.status === 'pending' && (
+                  <div className="border-t border-slate-200 pt-3 flex gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => handleStatusUpdate(request.id, 'confirmed')}
+                      disabled={updateStatusMutation.isPending}
+                      className="bg-green-600 hover:bg-green-700"
+                      data-testid={`button-confirm-request-${request.id}`}
+                    >
+                      <CheckCircle2 className="w-4 h-4 mr-1" />
+                      Confirm Booking
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleStatusUpdate(request.id, 'rejected', 'Vehicle not available for selected dates')}
+                      disabled={updateStatusMutation.isPending}
+                      className="text-red-600 border-red-200 hover:bg-red-50"
+                      data-testid={`button-reject-request-${request.id}`}
+                    >
+                      <XCircle className="w-4 h-4 mr-1" />
+                      Reject Request
+                    </Button>
+                  </div>
+                )}
+
+                {request.status !== 'pending' && request.statusUpdatedAt && (
+                  <div className="border-t border-slate-200 pt-3 text-sm text-slate-500">
+                    Status updated on: {new Date(request.statusUpdatedAt).toLocaleString()}
+                    {request.staffUsername && ` by ${request.staffUsername}`}
+                    {request.statusReason && (
+                      <p className="mt-1">
+                        <strong>Reason:</strong> {request.statusReason}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
     </div>
   );
 }
