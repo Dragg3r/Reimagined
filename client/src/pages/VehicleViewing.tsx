@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getQueryFn } from "@/lib/queryClient";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { getQueryFn, apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
-import { Car, Calendar as CalendarIcon, Users, MapPin, Fuel, CheckCircle2, XCircle, ArrowLeft, UserCheck, UserPlus } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Car, Calendar as CalendarIcon, Users, MapPin, Fuel, CheckCircle2, XCircle, ArrowLeft, UserCheck, UserPlus, Send, MessageSquare } from "lucide-react";
 import { format } from "date-fns";
 import type { Vehicle } from "@shared/schema";
 
@@ -23,10 +27,44 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup, onN
   }>({ from: undefined, to: undefined });
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [availabilityResult, setAvailabilityResult] = useState<{ available: boolean; conflictingDates?: any[] } | null>(null);
+  const [showBookingForm, setShowBookingForm] = useState(false);
+  const [customerMessage, setCustomerMessage] = useState("");
+  
+  const { customer } = useAuth();
+  const { toast } = useToast();
 
   const { data: vehicles, isLoading } = useQuery({
     queryKey: ['/api/vehicles'],
     queryFn: () => fetch('/api/vehicles').then(res => res.json()),
+  });
+
+  const bookingRequestMutation = useMutation({
+    mutationFn: async (data: {
+      customerId: number;
+      vehicleId: number;
+      vehicleName: string;
+      startDate: string;
+      endDate: string;
+      customerMessage?: string;
+    }) => {
+      return apiRequest('POST', '/api/booking-requests', data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Booking Request Submitted!",
+        description: "We'll review your request and get back to you soon. Check your email for confirmation.",
+      });
+      setShowBookingForm(false);
+      setCustomerMessage("");
+      resetSelection();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Request Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const checkAvailability = async () => {
@@ -59,6 +97,21 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup, onN
     setSelectedVehicle(null);
     setDateRange({ from: undefined, to: undefined });
     setAvailabilityResult(null);
+    setShowBookingForm(false);
+    setCustomerMessage("");
+  };
+
+  const handleBookingRequest = () => {
+    if (!selectedVehicle || !dateRange.from || !dateRange.to || !customer) return;
+
+    bookingRequestMutation.mutate({
+      customerId: customer.id,
+      vehicleId: selectedVehicle.id,
+      vehicleName: selectedVehicle.name,
+      startDate: dateRange.from.toISOString(),
+      endDate: dateRange.to.toISOString(),
+      customerMessage: customerMessage.trim() || undefined,
+    });
   };
 
   if (isLoading) {
@@ -271,26 +324,88 @@ export default function VehicleViewing({ onNavigateBack, onNavigateToSignup, onN
                         <p className="text-green-700">
                           Great news! This vehicle is available for your selected dates.
                         </p>
-                        <div className="space-y-2">
-                          <p className="text-sm font-medium text-slate-700">Choose how to continue:</p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <Button
-                              onClick={onNavigateToLogin}
-                              variant="outline"
-                              className="w-full"
-                            >
-                              <UserCheck className="w-4 h-4 mr-2" />
-                              Login & Book
-                            </Button>
-                            <Button
-                              onClick={onNavigateToSignup}
-                              className="w-full btn-gradient"
-                            >
-                              <UserPlus className="w-4 h-4 mr-2" />
-                              Create Account
-                            </Button>
+                        
+                        {customer ? (
+                          // Logged-in customer: Show booking request options
+                          <div className="space-y-3">
+                            <p className="text-sm font-medium text-slate-700">Ready to book? We'll review your request and contact you within 24 hours.</p>
+                            
+                            {!showBookingForm ? (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <Button
+                                  onClick={() => setShowBookingForm(true)}
+                                  className="w-full btn-gradient"
+                                >
+                                  <Send className="w-4 h-4 mr-2" />
+                                  Request Booking
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  onClick={() => window.open(`https://wa.me/601111911595?text=${encodeURIComponent(`Hi! I would like to book ${selectedVehicle?.name} from ${dateRange.from ? format(dateRange.from, 'PPP') : ''} to ${dateRange.to ? format(dateRange.to, 'PPP') : ''}. Please confirm availability and pricing.`)}`, '_blank')}
+                                  className="w-full"
+                                >
+                                  <MessageSquare className="w-4 h-4 mr-2" />
+                                  WhatsApp Us
+                                </Button>
+                              </div>
+                            ) : (
+                              // Booking request form
+                              <div className="space-y-4 glass-panel p-4">
+                                <div className="space-y-2">
+                                  <Label htmlFor="customerMessage">Additional Message (Optional)</Label>
+                                  <Textarea
+                                    id="customerMessage"
+                                    placeholder="Any special requests or questions about your booking..."
+                                    value={customerMessage}
+                                    onChange={(e) => setCustomerMessage(e.target.value)}
+                                    rows={3}
+                                  />
+                                </div>
+                                <div className="flex gap-3">
+                                  <Button
+                                    onClick={handleBookingRequest}
+                                    disabled={bookingRequestMutation.isPending}
+                                    className="flex-1 btn-gradient"
+                                  >
+                                    <Send className="w-4 h-4 mr-2" />
+                                    {bookingRequestMutation.isPending ? 'Submitting...' : 'Submit Request'}
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    onClick={() => {
+                                      setShowBookingForm(false);
+                                      setCustomerMessage("");
+                                    }}
+                                  >
+                                    Cancel
+                                  </Button>
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        </div>
+                        ) : (
+                          // Not logged in: Show login/signup options
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-slate-700">Choose how to continue:</p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <Button
+                                onClick={onNavigateToLogin}
+                                variant="outline"
+                                className="w-full"
+                              >
+                                <UserCheck className="w-4 h-4 mr-2" />
+                                Login & Book
+                              </Button>
+                              <Button
+                                onClick={onNavigateToSignup}
+                                className="w-full btn-gradient"
+                              >
+                                <UserPlus className="w-4 h-4 mr-2" />
+                                Create Account
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-3">
