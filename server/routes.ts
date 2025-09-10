@@ -402,6 +402,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/staff/booking-requests/:id/complete-booking", async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      
+      // Get the booking request details
+      const bookingRequest = await storage.getBookingRequestById(requestId);
+      if (!bookingRequest) {
+        return res.status(404).json({ message: "Booking request not found" });
+      }
+
+      if (bookingRequest.status !== 'confirmed') {
+        return res.status(400).json({ message: "Only confirmed booking requests can be completed" });
+      }
+
+      // Get customer details
+      const customer = await storage.getCustomerById(bookingRequest.customerId);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+
+      // Get vehicle details
+      const vehicle = await storage.getVehicleById(bookingRequest.vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Calculate rental pricing (basic estimation)
+      const dailyRate = 120; // Default daily rate
+      const deposit = dailyRate * 2; // 2 days deposit
+      const subtotal = dailyRate * bookingRequest.totalDays;
+      const grandTotal = subtotal + deposit;
+
+      // Create rental record with booking request data
+      const rentalData = {
+        customerId: customer.id,
+        fuelLevel: 4, // Default full tank
+        currentMileage: 0, // Staff will update this
+        mileageLimit: vehicle.mileageLimit || 300,
+        extraMileageCharge: "1.50",
+        vehicle: bookingRequest.vehicleName,
+        color: "TBD", // Staff will update this during handover
+        startDate: bookingRequest.startDate,
+        endDate: bookingRequest.endDate,
+        totalDays: bookingRequest.totalDays,
+        rentalPerDay: dailyRate.toString(),
+        deposit: deposit.toString(),
+        discount: "0",
+        grandTotal: grandTotal.toString(),
+        status: "pending", // Will be completed during handover process
+      };
+
+      // Create the rental record
+      const rental = await storage.createRental(rentalData);
+      
+      // Update booking request to track that it was converted
+      await storage.updateBookingRequestStatus(requestId, 'completed', null, 'Converted to rental agreement');
+
+      console.log(`✅ Booking request ${requestId} completed and converted to rental ${rental.id}`);
+
+      res.json({ 
+        message: "Booking completed successfully. Customer can now proceed with rental agreement.",
+        rentalId: rental.id,
+        customer: {
+          id: customer.id,
+          fullName: customer.fullName,
+          email: customer.email
+        }
+      });
+      
+    } catch (error) {
+      console.error("Complete booking request error:", error);
+      res.status(500).json({ message: "Failed to complete booking request" });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {

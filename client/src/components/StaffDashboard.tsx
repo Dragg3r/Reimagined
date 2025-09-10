@@ -991,6 +991,7 @@ function BookingRequestManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { staff } = useAuth();
+  const [completingBooking, setCompletingBooking] = useState<number | null>(null);
 
   const { data: bookingRequests, isLoading: requestsLoading } = useQuery({
     queryKey: ['/api/staff/booking-requests', statusFilter],
@@ -1032,6 +1033,34 @@ function BookingRequestManagement() {
 
   const handleStatusUpdate = (requestId: number, status: string, reason?: string) => {
     updateStatusMutation.mutate({ requestId, status, reason });
+  };
+
+  const completeBookingMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      const response = await apiRequest('POST', `/api/staff/booking-requests/${requestId}/complete-booking`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Booking Completed!",
+        description: "Customer has been directed to complete the rental agreement process.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/booking-requests'] });
+      setCompletingBooking(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Complete Booking Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+      setCompletingBooking(null);
+    },
+  });
+
+  const handleCompleteBooking = (requestId: number) => {
+    setCompletingBooking(requestId);
+    completeBookingMutation.mutate(requestId);
   };
 
   const getStatusBadge = (status: string) => {
@@ -1146,7 +1175,37 @@ function BookingRequestManagement() {
                   </div>
                 )}
 
-                {request.status !== 'pending' && request.statusUpdatedAt && (
+                {request.status === 'confirmed' && (
+                  <div className="border-t border-slate-200 pt-3">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-sm text-green-700 font-medium">
+                        ✅ Booking Approved - Ready for Collection
+                      </div>
+                    </div>
+                    <Button
+                      onClick={() => handleCompleteBooking(request.id)}
+                      disabled={completingBooking === request.id}
+                      className="bg-blue-600 hover:bg-blue-700 w-full"
+                      data-testid={`button-complete-booking-${request.id}`}
+                    >
+                      {completingBooking === request.id ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          📋 Complete Booking (Start Rental Agreement)
+                        </>
+                      )}
+                    </Button>
+                    <p className="text-xs text-slate-500 mt-2 text-center">
+                      This will begin the vehicle handover process: photos, mileage, fuel level, and signature
+                    </p>
+                  </div>
+                )}
+
+                {request.status !== 'pending' && request.status !== 'confirmed' && request.statusUpdatedAt && (
                   <div className="border-t border-slate-200 pt-3 text-sm text-slate-500">
                     Status updated on: {new Date(request.statusUpdatedAt).toLocaleString()}
                     {request.staffUsername && ` by ${request.staffUsername}`}
