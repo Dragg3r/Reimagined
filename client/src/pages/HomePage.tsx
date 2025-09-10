@@ -9,11 +9,12 @@ import StaffLogin from "@/components/StaffLogin";
 import AdminLogin from "@/components/AdminLogin";
 import FinalConfirmation from "@/components/FinalConfirmation";
 import VehicleViewing from "@/pages/VehicleViewing";
+import CustomerPortal from "@/pages/CustomerPortal";
 import { useAuth } from "@/hooks/useAuth";
 import { Car, Bell, ArrowLeft, Home } from "lucide-react";
 import reimaginedLogoPath from "@assets/reimagined-rentalz-logo.png";
 
-type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'admin-login' | 'final-confirmation' | 'vehicle-viewing';
+type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'customer-portal' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'admin-login' | 'final-confirmation' | 'vehicle-viewing';
 
 export default function HomePage() {
   const [currentView, setCurrentView] = useState<View>('role-selection');
@@ -34,6 +35,8 @@ export default function HomePage() {
         return <CustomerLogin onViewChange={handleViewChange} />;
       case 'terms-conditions':
         return <TermsConditions onViewChange={handleViewChange} />;
+      case 'customer-portal':
+        return <CustomerPortal onViewChange={handleViewChange} />;
       case 'rental-form':
         return <RentalForm onViewChange={handleViewChange} onComplete={setAgreementData} />;
       case 'staff-login':
