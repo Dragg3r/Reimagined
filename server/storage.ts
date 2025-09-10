@@ -301,6 +301,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCalendarBookings(month?: number, year?: number): Promise<any[]> {
+    // Include all non-cancelled rentals (pending, completed)
     let conditions = ne(rentals.status, 'cancelled');
 
     if (month && year) {
