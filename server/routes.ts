@@ -557,12 +557,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Gamification API routes
   app.get("/api/customers/profile", async (req, res) => {
     try {
-      const customer = req.customer;
-      if (!customer) {
-        return res.status(401).json({ message: "Unauthorized" });
+      const customerId = req.headers['customer-id'];
+      if (!customerId) {
+        return res.status(400).json({ message: "Customer ID required" });
       }
       
-      const profile = await storage.getCustomerById(customer.id);
+      const profile = await storage.getCustomerById(parseInt(customerId.toString()));
+      if (!profile) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
       res.json(profile);
     } catch (error) {
       console.error("Get customer profile error:", error);
@@ -572,12 +575,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/customers/badges", async (req, res) => {
     try {
-      const customer = req.customer;
-      if (!customer) {
-        return res.status(401).json({ message: "Unauthorized" });
+      const customerId = req.headers['customer-id'];
+      if (!customerId) {
+        return res.status(400).json({ message: "Customer ID required" });
       }
       
-      const badges = await storage.getCustomerBadges(customer.id);
+      const badges = await storage.getCustomerBadges(parseInt(customerId.toString()));
       res.json(badges);
     } catch (error) {
       console.error("Get customer badges error:", error);
@@ -587,12 +590,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/customers/activities", async (req, res) => {
     try {
-      const customer = req.customer;
-      if (!customer) {
-        return res.status(401).json({ message: "Unauthorized" });
+      const customerId = req.headers['customer-id'];
+      if (!customerId) {
+        return res.status(400).json({ message: "Customer ID required" });
       }
       
-      const activities = await storage.getCustomerActivities(customer.id);
+      const activities = await storage.getCustomerActivities(parseInt(customerId.toString()));
       res.json(activities);
     } catch (error) {
       console.error("Get customer activities error:", error);
@@ -602,12 +605,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/customers/reviews", async (req, res) => {
     try {
-      const customer = req.customer;
-      if (!customer) {
-        return res.status(401).json({ message: "Unauthorized" });
+      const customerId = req.headers['customer-id'];
+      if (!customerId) {
+        return res.status(400).json({ message: "Customer ID required" });
       }
       
-      const reviews = await storage.getCustomerReviews(customer.id);
+      const reviews = await storage.getCustomerReviews(parseInt(customerId.toString()));
       res.json(reviews);
     } catch (error) {
       console.error("Get customer reviews error:", error);
@@ -617,29 +620,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/customers/reviews", async (req, res) => {
     try {
-      const customer = req.customer;
-      if (!customer) {
-        return res.status(401).json({ message: "Unauthorized" });
+      const customerId = req.headers['customer-id'];
+      if (!customerId) {
+        return res.status(400).json({ message: "Customer ID required" });
       }
       
       const { rating, reviewText } = req.body;
       
       // Create review
       const review = await storage.createCustomerReview({
-        customerId: customer.id,
+        customerId: parseInt(customerId.toString()),
         rating: parseInt(rating),
         reviewText: reviewText,
         isPublic: true
       });
       
       // Award points for review
-      const currentCustomer = await storage.getCustomerById(customer.id);
+      const currentCustomer = await storage.getCustomerById(parseInt(customerId.toString()));
       const newPoints = (currentCustomer?.totalPoints || 0) + 25;
-      await storage.updateCustomerPoints(customer.id, newPoints);
+      await storage.updateCustomerPoints(parseInt(customerId.toString()), newPoints);
       
       // Add activity log
       await storage.addCustomerActivity({
-        customerId: customer.id,
+        customerId: parseInt(customerId.toString()),
         activityType: 'review_submitted',
         pointsEarned: 25,
         description: 'Submitted a review for rental experience',
