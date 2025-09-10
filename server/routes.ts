@@ -299,8 +299,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: "pending"
       });
 
-      // TODO: Send email notification
-      // TODO: Mark WhatsApp as available option
+      // Get customer details for email
+      const customer = await storage.getCustomerById(requestData.customerId);
+      
+      if (customer) {
+        // Send confirmation email to customer
+        try {
+          const emailSent = await emailService.sendBookingRequestConfirmation(customer, bookingRequest);
+          if (emailSent) {
+            await storage.updateBookingRequestNotifications(bookingRequest.id, true, false);
+          }
+        } catch (error) {
+          console.error("Failed to send customer confirmation email:", error);
+        }
+
+        // Send notification email to admin
+        try {
+          await emailService.sendAdminBookingRequestNotification(customer, bookingRequest);
+        } catch (error) {
+          console.error("Failed to send admin notification email:", error);
+        }
+      }
 
       res.json({ 
         message: "Booking request submitted successfully",

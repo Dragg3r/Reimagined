@@ -355,6 +355,143 @@ export class EmailService {
       return false;
     }
   }
+
+  async sendBookingRequestConfirmation(customer: Customer, bookingDetails: any) {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
+      to: customer.email,
+      subject: "Booking Request Received - Reimagined Rentalz",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">Booking Request Received!</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">We'll review and get back to you soon</p>
+          </div>
+          
+          <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="color: #333; margin-top: 0;">Dear ${customer.fullName},</h2>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Thank you for your booking request! We have received your request and our team will review it within 24 hours.
+            </p>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <h3 style="color: #333; margin-top: 0;">Your Booking Request:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Vehicle:</strong> ${bookingDetails.vehicleName}</li>
+                <li><strong>Rental Period:</strong> ${new Date(bookingDetails.startDate).toLocaleDateString('en-MY')} - ${new Date(bookingDetails.endDate).toLocaleDateString('en-MY')}</li>
+                <li><strong>Duration:</strong> ${bookingDetails.totalDays} days</li>
+                <li><strong>Request ID:</strong> #${bookingDetails.id}</li>
+                ${bookingDetails.customerMessage ? `<li><strong>Your Message:</strong> ${bookingDetails.customerMessage}</li>` : ''}
+              </ul>
+            </div>
+            
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 20px 0;">
+              <p style="margin: 0; color: #1976d2; font-weight: 500;">
+                <strong>What's Next?</strong> Our team will check vehicle availability and pricing, then contact you via email or phone to confirm your booking.
+              </p>
+            </div>
+            
+            <div style="background: #f3e5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
+              <p style="margin: 0; color: #7b1fa2; font-weight: 500;">
+                <strong>Need immediate assistance?</strong> WhatsApp us at +60 111 191 1595 for instant communication.
+              </p>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Thank you for choosing Reimagined Rentalz!<br>
+              <strong>The Reimagined Rentalz Team</strong>
+            </p>
+          </div>
+          
+          <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
+            <p style="margin: 0;">Reimagined Rentalz</p>
+            <p style="margin: 5px 0 0 0;">Premium Car Rental Services</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`✅ Booking request confirmation sent to customer: ${customer.email}`);
+      return true;
+    } catch (error) {
+      console.error("❌ Error sending booking request confirmation:", error);
+      return false;
+    }
+  }
+
+  async sendAdminBookingRequestNotification(customer: Customer, bookingDetails: any) {
+    const mailOptions = {
+      from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
+      to: "reimaginedrentalz@gmail.com",
+      subject: `🚗 New Booking Request - ${customer.fullName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #c53030 0%, #2d3748 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0; font-size: 28px;">New Booking Request</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px;">Reimagined Rentalz Admin Notification</p>
+          </div>
+          
+          <div style="padding: 30px; background: #f8f9fa;">
+            <h2 style="color: #333; margin-top: 0;">New Booking Request Received</h2>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <h3 style="color: #333; margin-top: 0;">Customer Details:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Name:</strong> ${customer.fullName}</li>
+                <li><strong>Email:</strong> ${customer.email}</li>
+                <li><strong>Phone:</strong> ${customer.phone}</li>
+                <li><strong>Customer ID:</strong> #${customer.id}</li>
+              </ul>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #38b2ac;">
+              <h3 style="color: #333; margin-top: 0;">Booking Request Details:</h3>
+              <ul style="color: #666; line-height: 1.8;">
+                <li><strong>Vehicle:</strong> ${bookingDetails.vehicleName}</li>
+                <li><strong>Rental Period:</strong> ${new Date(bookingDetails.startDate).toLocaleDateString('en-MY')} - ${new Date(bookingDetails.endDate).toLocaleDateString('en-MY')}</li>
+                <li><strong>Duration:</strong> ${bookingDetails.totalDays} days</li>
+                <li><strong>Request ID:</strong> #${bookingDetails.id}</li>
+                <li><strong>Request Time:</strong> ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}</li>
+                ${bookingDetails.customerMessage ? `<li><strong>Customer Message:</strong> "${bookingDetails.customerMessage}"</li>` : ''}
+              </ul>
+            </div>
+            
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 0 8px 8px 0; margin: 20px 0;">
+              <p style="margin: 0; color: #856404; font-weight: 500;">
+                <strong>Action Required:</strong> Please review this booking request and confirm with the customer within 24 hours.
+              </p>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6;">
+              Customer has been notified that their request is being reviewed. Please check vehicle availability and pricing, then contact the customer to confirm the booking.
+            </p>
+            
+            <p style="color: #666; line-height: 1.6;">
+              <strong>Reimagined Rentalz Admin System</strong><br>
+              Notification generated: ${new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })}
+            </p>
+          </div>
+          
+          <div style="background: #333; padding: 20px; text-align: center; color: #999; font-size: 14px;">
+            <p style="margin: 0;">Reimagined Rentalz - Admin Notification</p>
+            <p style="margin: 5px 0 0 0;">This is an automated admin notification.</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`✅ Admin notification sent for new booking request: ${customer.fullName}`);
+      return true;
+    } catch (error) {
+      console.error("❌ Error sending admin booking request notification:", error);
+      return false;
+    }
+  }
 }
 
 export const emailService = new EmailService();
