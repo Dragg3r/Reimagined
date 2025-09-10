@@ -510,6 +510,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // First get the rental to find the customer ID
+      const rental = await storage.getRentalById(rentalId);
+      if (!rental) {
+        return res.status(404).json({ message: "Rental not found" });
+      }
+
       // Update rental with completion data
       const updateData = {
         currentMileage: parseInt(currentMileage),
@@ -522,9 +528,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.updateRental(rentalId, updateData);
       
-      // Get updated rental and customer details for agreement generation
-      const rental = await storage.getRentalById(rentalId);
-      const customer = await storage.getCustomerById(parseInt(customerId));
+      // Get customer details for agreement generation using rental's customer ID
+      const customer = await storage.getCustomerById(rental.customerId);
       
       if (rental && customer) {
         // Generate and send rental agreement
