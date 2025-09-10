@@ -23,6 +23,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import RentalCompletionForm from "@/components/RentalCompletionForm";
 
 interface StaffDashboardProps {
   onViewChange: (view: string) => void;
@@ -992,6 +993,7 @@ function BookingRequestManagement() {
   const queryClient = useQueryClient();
   const { staff } = useAuth();
   const [completingBooking, setCompletingBooking] = useState<number | null>(null);
+  const [activeRentalCompletion, setActiveRentalCompletion] = useState<{rentalId: number; customer: any} | null>(null);
 
   const { data: bookingRequests, isLoading: requestsLoading } = useQuery({
     queryKey: ['/api/staff/booking-requests', statusFilter],
@@ -1042,11 +1044,16 @@ function BookingRequestManagement() {
     },
     onSuccess: (data) => {
       toast({
-        title: "Booking Completed!",
-        description: "Customer has been directed to complete the rental agreement process.",
+        title: "Booking Activated!",
+        description: "Now complete the vehicle handover process.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/staff/booking-requests'] });
       setCompletingBooking(null);
+      // Navigate to rental completion form
+      setActiveRentalCompletion({
+        rentalId: data.rentalId,
+        customer: data.customer
+      });
     },
     onError: (error: Error) => {
       toast({
@@ -1075,6 +1082,21 @@ function BookingRequestManagement() {
         return <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">{status}</span>;
     }
   };
+
+  // If we're in rental completion mode, show the rental form
+  if (activeRentalCompletion) {
+    return (
+      <RentalCompletionForm 
+        rentalId={activeRentalCompletion.rentalId}
+        customer={activeRentalCompletion.customer}
+        onComplete={() => {
+          setActiveRentalCompletion(null);
+          queryClient.invalidateQueries({ queryKey: ['/api/staff/booking-requests'] });
+        }}
+        onCancel={() => setActiveRentalCompletion(null)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">

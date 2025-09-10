@@ -477,6 +477,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/staff/rentals/:id/complete", upload.array('vehiclePhotos', 10), async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      const { currentMileage, fuelLevel, color, customerId, signatureData } = req.body;
+      
+      console.log("Completing rental:", { rentalId, currentMileage, fuelLevel, color });
+      
+      // Process vehicle photos
+      const vehiclePhotoUrls: string[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          try {
+            const photoUrl = await imageProcessor.processVehiclePhoto(
+              file.buffer,
+              file.originalname
+            );
+            vehiclePhotoUrls.push(photoUrl);
+          } catch (error) {
+            console.error("Error processing vehicle photo:", error);
+          }
+        }
+      }
+      
+      // Process signature if provided
+      let signatureUrl = "";
+      if (signatureData) {
+        try {
+          signatureUrl = await imageProcessor.processSignature(signatureData);
+        } catch (error) {
+          console.error("Error processing signature:", error);
+        }
+      }
+      
+      // Update rental with completion data
+      const updateData = {
+        currentMileage: parseInt(currentMileage),
+        fuelLevel: parseInt(fuelLevel),
+        color: color,
+        vehiclePhotos: { photos: vehiclePhotoUrls },
+        signatureUrl: signatureUrl,
+        status: "completed"
+      };
+      
+      await storage.updateRental(rentalId, updateData);
+      
+      // Get updated rental and customer details for agreement generation
+      const rental = await storage.getRentalById(rentalId);
+      const customer = await storage.getCustomerById(parseInt(customerId));
+      
+      if (rental && customer) {
+        // Generate and send rental agreement
+        try {
+          await generateAndSendRentalAgreement(rental.id, customer);
+          console.log(`✅ Rental agreement generated and sent for rental ${rental.id}`);
+        } catch (agreementError) {
+          console.error("Error generating rental agreement:", agreementError);
+        }
+      }
+      
+      res.json({ 
+        message: "Rental completed successfully",
+        rentalId: rentalId,
+        photoUrls: vehiclePhotoUrls,
+        signatureUrl: signatureUrl
+      });
+      
+    } catch (error) {
+      console.error("Complete rental error:", error);
+      res.status(500).json({ message: "Failed to complete rental" });
+    }
+  });
+
   // Check customer file integrity
   app.get('/api/staff/check-customer-files', async (req, res) => {
     try {
