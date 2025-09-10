@@ -14,6 +14,13 @@ export const customers = pgTable("customers", {
   utilityBillUrl: text("utility_bill_url"),
   socialMediaHandle: text("social_media_handle"), // Instagram username or Facebook ID
   status: text("status").notNull().default("active"), // active, blacklisted
+  // Gamification fields
+  totalPoints: integer("total_points").notNull().default(0),
+  currentLevel: integer("current_level").notNull().default(1),
+  totalBookings: integer("total_bookings").notNull().default(0),
+  totalSpent: decimal("total_spent", { precision: 10, scale: 2 }).notNull().default("0"),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  lastActivityAt: timestamp("last_activity_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -111,8 +118,57 @@ export const bookingRequests = pgTable("booking_requests", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Gamification tables
+export const customerBadges = pgTable("customer_badges", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => customers.id).notNull(),
+  badgeType: text("badge_type").notNull(), // first_booking, loyal_customer, big_spender, etc.
+  badgeTitle: text("badge_title").notNull(),
+  badgeDescription: text("badge_description").notNull(),
+  badgeIcon: text("badge_icon").notNull(), // emoji or icon name
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+});
+
+export const customerActivity = pgTable("customer_activity", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => customers.id).notNull(),
+  activityType: text("activity_type").notNull(), // booking_created, booking_completed, review_submitted, etc.
+  pointsEarned: integer("points_earned").notNull().default(0),
+  description: text("description").notNull(),
+  metadata: jsonb("metadata").default({}), // Additional data like booking_id, amount, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const customerReviews = pgTable("customer_reviews", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").references(() => customers.id).notNull(),
+  rentalId: integer("rental_id").references(() => rentals.id),
+  rating: integer("rating").notNull(), // 1-5 stars
+  reviewText: text("review_text"),
+  isPublic: boolean("is_public").notNull().default(true),
+  staffResponse: text("staff_response"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const loyaltyTiers = pgTable("loyalty_tiers", {
+  id: serial("id").primaryKey(),
+  tierName: text("tier_name").notNull(), // Bronze, Silver, Gold, Platinum
+  minPoints: integer("min_points").notNull(),
+  maxPoints: integer("max_points"),
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).notNull().default("0"),
+  perks: jsonb("perks").default({}), // Array of perk descriptions
+  tierColor: text("tier_color").notNull().default("#64748b"), // Hex color for UI
+  tierIcon: text("tier_icon").notNull().default("🏆"),
+});
+
 export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
+  totalPoints: true,
+  currentLevel: true,
+  totalBookings: true,
+  totalSpent: true,
+  joinedAt: true,
+  lastActivityAt: true,
   createdAt: true,
   status: true,
 }).partial({
@@ -168,6 +224,25 @@ export const insertBookingRequestSchema = createInsertSchema(bookingRequests).om
   rejectedReason: true,
 });
 
+export const insertCustomerBadgeSchema = createInsertSchema(customerBadges).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertCustomerActivitySchema = createInsertSchema(customerActivity).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCustomerReviewSchema = createInsertSchema(customerReviews).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLoyaltyTierSchema = createInsertSchema(loyaltyTiers).omit({
+  id: true,
+});
+
 export const bookingRequestSchema = z.object({
   customerId: z.number(),
   vehicleId: z.number(),
@@ -193,3 +268,15 @@ export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type BookingRequest = typeof bookingRequests.$inferSelect;
 export type InsertBookingRequest = z.infer<typeof insertBookingRequestSchema>;
 export type BookingRequestData = z.infer<typeof bookingRequestSchema>;
+
+export type CustomerBadge = typeof customerBadges.$inferSelect;
+export type InsertCustomerBadge = z.infer<typeof insertCustomerBadgeSchema>;
+
+export type CustomerActivity = typeof customerActivity.$inferSelect;
+export type InsertCustomerActivity = z.infer<typeof insertCustomerActivitySchema>;
+
+export type CustomerReview = typeof customerReviews.$inferSelect;
+export type InsertCustomerReview = z.infer<typeof insertCustomerReviewSchema>;
+
+export type LoyaltyTier = typeof loyaltyTiers.$inferSelect;
+export type InsertLoyaltyTier = z.infer<typeof insertLoyaltyTierSchema>;
