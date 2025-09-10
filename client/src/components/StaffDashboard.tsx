@@ -998,7 +998,11 @@ function BookingRequestManagement() {
       const url = statusFilter === "all" 
         ? '/api/staff/booking-requests'
         : `/api/staff/booking-requests?status=${statusFilter}`;
-      return getQueryFn({ on401: "throw" })(url);
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch booking requests');
+      }
+      return response.json();
     },
   });
 
