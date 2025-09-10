@@ -1,4 +1,4 @@
-import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog } from "@shared/schema";
+import { customers, rentals, staff, vehicles, deliveries, invoices, staffLogs, bookingRequests, type Customer, type InsertCustomer, type Rental, type InsertRental, type Staff, type Vehicle, type InsertVehicle, type Delivery, type InsertDelivery, type Invoice, type InsertInvoice, type StaffLog, type InsertStaffLog, type BookingRequest, type InsertBookingRequest } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ne, lte, gte, asc } from "drizzle-orm";
 import bcrypt from "bcrypt";
@@ -52,6 +52,15 @@ export interface IStorage {
   // Staff logging methods
   createStaffLog(log: InsertStaffLog): Promise<StaffLog>;
   getAllStaffLogs(): Promise<StaffLog[]>;
+
+  // Booking request methods  
+  createBookingRequest(request: InsertBookingRequest): Promise<BookingRequest>;
+  getAllBookingRequests(): Promise<BookingRequest[]>;
+  getBookingRequestById(id: number): Promise<BookingRequest | undefined>;
+  getBookingRequestsByCustomer(customerId: number): Promise<BookingRequest[]>;
+  getBookingRequestsByStatus(status: string): Promise<BookingRequest[]>;
+  updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void>;
+  updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -443,6 +452,71 @@ export class DatabaseStorage implements IStorage {
 
   async getAllStaff(): Promise<Staff[]> {
     return await db.select().from(staff).orderBy(staff.username);
+  }
+
+  // Booking request methods
+  async createBookingRequest(request: InsertBookingRequest): Promise<BookingRequest> {
+    const [bookingRequest] = await db
+      .insert(bookingRequests)
+      .values(request)
+      .returning();
+    return bookingRequest;
+  }
+
+  async getAllBookingRequests(): Promise<BookingRequest[]> {
+    return await db.select().from(bookingRequests).orderBy(desc(bookingRequests.createdAt));
+  }
+
+  async getBookingRequestById(id: number): Promise<BookingRequest | undefined> {
+    const [request] = await db.select().from(bookingRequests).where(eq(bookingRequests.id, id));
+    return request || undefined;
+  }
+
+  async getBookingRequestsByCustomer(customerId: number): Promise<BookingRequest[]> {
+    return await db.select().from(bookingRequests)
+      .where(eq(bookingRequests.customerId, customerId))
+      .orderBy(desc(bookingRequests.createdAt));
+  }
+
+  async getBookingRequestsByStatus(status: string): Promise<BookingRequest[]> {
+    return await db.select().from(bookingRequests)
+      .where(eq(bookingRequests.status, status))
+      .orderBy(desc(bookingRequests.createdAt));
+  }
+
+  async updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void> {
+    const updates: any = { status };
+    
+    if (status === 'confirmed' && staffId) {
+      updates.confirmedByStaffId = staffId;
+      updates.confirmedAt = new Date();
+    }
+    
+    if (status === 'rejected' && reason) {
+      updates.rejectedReason = reason;
+    }
+
+    await db
+      .update(bookingRequests)
+      .set(updates)
+      .where(eq(bookingRequests.id, id));
+  }
+
+  async updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void> {
+    const updates: any = {};
+    
+    if (emailSent !== undefined) {
+      updates.emailSent = emailSent;
+    }
+    
+    if (whatsappSent !== undefined) {
+      updates.whatsappSent = whatsappSent;
+    }
+
+    await db
+      .update(bookingRequests)
+      .set(updates)
+      .where(eq(bookingRequests.id, id));
   }
 }
 
