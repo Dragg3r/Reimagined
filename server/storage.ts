@@ -16,6 +16,7 @@ export interface IStorage {
   // Rental methods
   createRental(rental: InsertRental): Promise<Rental>;
   getRentalById(id: number): Promise<Rental | undefined>;
+  updateRental(id: number, updates: Partial<InsertRental>): Promise<Rental>;
   updateRentalPdf(id: number, pdfUrl: string): Promise<void>;
   getRentalsByCustomer(customerId: number): Promise<Rental[]>;
   getAllRentals(): Promise<Rental[]>;
@@ -55,10 +56,10 @@ export interface IStorage {
 
   // Booking request methods  
   createBookingRequest(request: InsertBookingRequest): Promise<BookingRequest>;
-  getAllBookingRequests(): Promise<BookingRequest[]>;
+  getAllBookingRequests(): Promise<any[]>;
   getBookingRequestById(id: number): Promise<BookingRequest | undefined>;
   getBookingRequestsByCustomer(customerId: number): Promise<BookingRequest[]>;
-  getBookingRequestsByStatus(status: string): Promise<BookingRequest[]>;
+  getBookingRequestsByStatus(status: string): Promise<any[]>;
   updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void>;
   updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void>;
   updateBookingRequestConversion(id: number, rentalId: number): Promise<void>;
@@ -162,6 +163,15 @@ export class DatabaseStorage implements IStorage {
     const [rental] = await db
       .update(rentals)
       .set({ status })
+      .where(eq(rentals.id, id))
+      .returning();
+    return rental;
+  }
+
+  async updateRental(id: number, updates: Partial<InsertRental>): Promise<Rental> {
+    const [rental] = await db
+      .update(rentals)
+      .set(updates)
       .where(eq(rentals.id, id))
       .returning();
     return rental;
@@ -479,8 +489,30 @@ export class DatabaseStorage implements IStorage {
     return bookingRequest;
   }
 
-  async getAllBookingRequests(): Promise<BookingRequest[]> {
-    return await db.select().from(bookingRequests).orderBy(desc(bookingRequests.createdAt));
+  async getAllBookingRequests(): Promise<any[]> {
+    return await db.select({
+      id: bookingRequests.id,
+      customerId: bookingRequests.customerId,
+      vehicleId: bookingRequests.vehicleId,
+      vehicleName: bookingRequests.vehicleName,
+      startDate: bookingRequests.startDate,
+      endDate: bookingRequests.endDate,
+      totalDays: bookingRequests.totalDays,
+      customerMessage: bookingRequests.customerMessage,
+      status: bookingRequests.status,
+      emailSent: bookingRequests.emailSent,
+      whatsappSent: bookingRequests.whatsappSent,
+      confirmedByStaffId: bookingRequests.confirmedByStaffId,
+      confirmedAt: bookingRequests.confirmedAt,
+      rejectedReason: bookingRequests.rejectedReason,
+      createdAt: bookingRequests.createdAt,
+      // Join customer data
+      customerName: customers.fullName,
+      customerEmail: customers.email,
+      customerPhone: customers.phoneNumber
+    }).from(bookingRequests)
+      .leftJoin(customers, eq(bookingRequests.customerId, customers.id))
+      .orderBy(desc(bookingRequests.createdAt));
   }
 
   async getBookingRequestById(id: number): Promise<BookingRequest | undefined> {
@@ -494,8 +526,29 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bookingRequests.createdAt));
   }
 
-  async getBookingRequestsByStatus(status: string): Promise<BookingRequest[]> {
-    return await db.select().from(bookingRequests)
+  async getBookingRequestsByStatus(status: string): Promise<any[]> {
+    return await db.select({
+      id: bookingRequests.id,
+      customerId: bookingRequests.customerId,
+      vehicleId: bookingRequests.vehicleId,
+      vehicleName: bookingRequests.vehicleName,
+      startDate: bookingRequests.startDate,
+      endDate: bookingRequests.endDate,
+      totalDays: bookingRequests.totalDays,
+      customerMessage: bookingRequests.customerMessage,
+      status: bookingRequests.status,
+      emailSent: bookingRequests.emailSent,
+      whatsappSent: bookingRequests.whatsappSent,
+      confirmedByStaffId: bookingRequests.confirmedByStaffId,
+      confirmedAt: bookingRequests.confirmedAt,
+      rejectedReason: bookingRequests.rejectedReason,
+      createdAt: bookingRequests.createdAt,
+      // Join customer data
+      customerName: customers.fullName,
+      customerEmail: customers.email,
+      customerPhone: customers.phoneNumber
+    }).from(bookingRequests)
+      .leftJoin(customers, eq(bookingRequests.customerId, customers.id))
       .where(eq(bookingRequests.status, status))
       .orderBy(desc(bookingRequests.createdAt));
   }

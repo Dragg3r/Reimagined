@@ -24,8 +24,8 @@ const upload = multer({
 // Helper function to generate and send rental agreement
 async function generateAndSendRentalAgreement(rentalId: number, customer: any): Promise<void> {
   try {
-    // Generate the rental agreement PDF
-    const response = await fetch(`http://localhost:${process.env.PORT || 3000}/api/rentals/${rentalId}/generate-agreement`, {
+    // Generate the rental agreement PDF - use correct port 5000
+    const response = await fetch(`http://localhost:5000/api/rentals/${rentalId}/generate-agreement`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
