@@ -93,12 +93,16 @@ export default function CustomerPortal({ onViewChange }: CustomerPortalProps) {
     mutationFn: async () => {
       if (!selectedVehicle || !customer) return;
 
+      // Convert date strings to ISO format for the backend
+      const startDateISO = new Date(startDate + 'T00:00:00.000Z').toISOString();
+      const endDateISO = new Date(endDate + 'T00:00:00.000Z').toISOString();
+
       const bookingData: BookingRequestData = {
         customerId: customer.id,
         vehicleId: selectedVehicle.id,
         vehicleName: selectedVehicle.name,
-        startDate,
-        endDate,
+        startDate: startDateISO,
+        endDate: endDateISO,
         customerMessage: customerMessage || undefined,
       };
 
