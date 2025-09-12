@@ -7,6 +7,10 @@ import { ObjectStorageService } from "../objectStorage";
 export class PDFGenerator {
   private backupsDir = path.join(process.cwd(), "app", "backups");
   private objectStorageService = new ObjectStorageService();
+  private allowedUploadDirs = [
+    path.join(process.cwd(), "app", "uploads"),
+    path.join(process.cwd(), "uploads")
+  ];
 
   constructor() {
     this.ensureBackupsDirectory();
@@ -20,10 +24,54 @@ export class PDFGenerator {
     }
   }
 
+  // Secure file path resolution to prevent path traversal attacks
+  private validateAndResolvePath(filePath: string): string | null {
+    try {
+      // Remove any leading slashes and normalize the path
+      const cleanPath = filePath.replace(/^\/+/, '');
+      
+      // Check for suspicious patterns
+      if (cleanPath.includes('..') || cleanPath.includes('~') || cleanPath.match(/[<>:"|?*]/)) {
+        console.warn('Suspicious file path detected:', filePath);
+        return null;
+      }
+
+      // Try different resolution strategies
+      const possiblePaths = [
+        path.resolve(path.join(process.cwd(), "app", "uploads", cleanPath)),
+        path.resolve(path.join(process.cwd(), "app", cleanPath)),
+        path.resolve(path.join(process.cwd(), "uploads", cleanPath))
+      ];
+
+      for (const resolvedPath of possiblePaths) {
+        // Normalize the resolved path
+        const normalizedPath = path.normalize(resolvedPath);
+        
+        // Check if the resolved path is within allowed directories
+        const isAllowed = this.allowedUploadDirs.some(allowedDir => {
+          const normalizedAllowedDir = path.normalize(allowedDir);
+          return normalizedPath.startsWith(normalizedAllowedDir + path.sep) || normalizedPath === normalizedAllowedDir;
+        });
+        
+        if (isAllowed && fs.existsSync(normalizedPath)) {
+          console.log('✅ Validated file path:', normalizedPath);
+          return normalizedPath;
+        }
+      }
+      
+      console.log('❌ File not found or path not allowed for:', filePath);
+      return null;
+    } catch (error) {
+      console.error('❌ Error validating file path:', error);
+      return null;
+    }
+  }
+
   // Check if we need a new page and add it if necessary
   private checkPageBreak(doc: PDFKit.PDFDocument, requiredSpace: number = 100) {
-    // Reduce max Y position to prevent text overlapping
-    if (doc.y > 680 - requiredSpace) {
+    // A4 page height is 792px, with 50px margins top/bottom, usable height is 692px
+    const maxY = 740; // Leave some margin at bottom
+    if (doc.y > maxY - requiredSpace) {
       doc.addPage();
       doc.y = 50;
       return true;
@@ -153,16 +201,19 @@ export class PDFGenerator {
   }
 
   private addCustomerSection(doc: PDFKit.PDFDocument, customer: Customer) {
+    this.checkPageBreak(doc, 200); // Ensure space for customer section
+    
+    const headerY = doc.y;
     // Section header
-    doc.rect(50, doc.y, 500, 25)
+    doc.rect(50, headerY, 500, 25)
        .fillAndStroke('#f7fafc', '#e2e8f0');
     
     doc.fontSize(12).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('CUSTOMER INFORMATION', 60, doc.y - 15);
+       .text('CUSTOMER INFORMATION', 60, headerY + 6);
     
     doc.fillColor('#000000');
-    doc.y += 35;
+    doc.y = headerY + 35;
     
     // Customer details in organized layout
     const startY = doc.y;
@@ -193,28 +244,48 @@ export class PDFGenerator {
     doc.y = startY + 70;
 
     // Add customer IC/Passport photo if available
-    if (customer.icPassportUrl && fs.existsSync(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')))) {
+    if (customer.icPassportUrl) {
       try {
-        this.checkPageBreak(doc, 100);
-        doc.fontSize(10).font('Helvetica-Bold')
-           .fillColor('#2b6cb0')
-           .text('IDENTIFICATION DOCUMENT', 60, doc.y);
+        // Use secure path validation
+        const imagePath = this.validateAndResolvePath(customer.icPassportUrl);
         
-        doc.y += 15;
-        doc.rect(60, doc.y, 180, 100)
-           .lineWidth(1)
-           .strokeColor('#e2e8f0')
-           .stroke();
-        
-        doc.image(path.join(process.cwd(), customer.icPassportUrl.replace('/', '')), 65, doc.y + 5, { 
-          width: 170, 
-          height: 90,
-          fit: [170, 90]
-        });
-        
-        doc.y += 110;
+        if (imagePath) {
+          this.checkPageBreak(doc, 130);
+          
+          doc.fontSize(10).font('Helvetica-Bold')
+             .fillColor('#2b6cb0')
+             .text('IDENTIFICATION DOCUMENT', 60, doc.y);
+          
+          doc.y += 20;
+          const photoY = doc.y;
+          
+          // Photo frame with proper spacing
+          doc.rect(60, photoY, 180, 100)
+             .lineWidth(1)
+             .strokeColor('#e2e8f0')
+             .stroke();
+          
+          doc.image(imagePath, 65, photoY + 5, { 
+            width: 170, 
+            height: 90,
+            fit: [170, 90]
+          });
+          
+          doc.y = photoY + 110;
+        } else {
+          console.log('Customer IC photo not found or not allowed');
+          // Show placeholder text if photo not found
+          doc.fontSize(9).font('Helvetica')
+             .fillColor('#718096')
+             .text('ID photo not available', 60, doc.y);
+          doc.y += 15;
+        }
       } catch (error) {
         console.error('Error adding IC/Passport photo:', error);
+        doc.fontSize(9).font('Helvetica')
+           .fillColor('#e53e3e')
+           .text('❌ ID photo could not be loaded', 60, doc.y);
+        doc.y += 15;
       }
     }
     
@@ -222,18 +293,19 @@ export class PDFGenerator {
   }
 
   private addVehicleSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    this.checkPageBreak(doc, 80);
+    this.checkPageBreak(doc, 100);
     
+    const headerY = doc.y;
     // Section header
-    doc.rect(50, doc.y, 500, 25)
+    doc.rect(50, headerY, 500, 25)
        .fillAndStroke('#f0fff4', '#9ae6b4');
     
     doc.fontSize(12).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('VEHICLE INFORMATION', 60, doc.y - 15);
+       .text('VEHICLE INFORMATION', 60, headerY + 6);
     
     doc.fillColor('#000000');
-    doc.y += 35;
+    doc.y = headerY + 35;
     
     const startY = doc.y;
     doc.fontSize(10).font('Helvetica-Bold')
@@ -264,18 +336,19 @@ export class PDFGenerator {
   }
 
   private addRentalDetailsSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    this.checkPageBreak(doc, 80);
+    this.checkPageBreak(doc, 100);
     
+    const headerY = doc.y;
     // Section header
-    doc.rect(50, doc.y, 500, 25)
+    doc.rect(50, headerY, 500, 25)
        .fillAndStroke('#fff5f5', '#fc8181');
     
     doc.fontSize(12).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('RENTAL PERIOD', 60, doc.y - 15);
+       .text('RENTAL PERIOD', 60, headerY + 6);
     
     doc.fillColor('#000000');
-    doc.y += 35;
+    doc.y = headerY + 35;
     
     // Rental period in card layout
     const cardY = doc.y;
@@ -300,18 +373,19 @@ export class PDFGenerator {
   }
 
   private addPaymentSection(doc: PDFKit.PDFDocument, rental: Rental) {
-    this.checkPageBreak(doc, 150);
+    this.checkPageBreak(doc, 200);
     
+    const headerY = doc.y;
     // Section header
-    doc.rect(50, doc.y, 500, 25)
+    doc.rect(50, headerY, 500, 25)
        .fillAndStroke('#fffaf0', '#f6ad55');
     
     doc.fontSize(12).font('Helvetica-Bold')
        .fillColor('#2d3748')
-       .text('PAYMENT BREAKDOWN', 60, doc.y - 15);
+       .text('PAYMENT BREAKDOWN', 60, headerY + 6);
     
     doc.fillColor('#000000');
-    doc.y += 35;
+    doc.y = headerY + 35;
     
     // Payment table
     const tableY = doc.y;
@@ -363,16 +437,17 @@ export class PDFGenerator {
   }
 
   private addModernTermsSection(doc: PDFKit.PDFDocument) {
+    const headerY = doc.y;
     // Modern terms header
-    doc.rect(50, doc.y, 500, 30)
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#1a365d', '#1a365d');
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('TERMS & CONDITIONS', 60, doc.y - 20);
+       .text('TERMS & CONDITIONS', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 40;
+    doc.y = headerY + 40;
     
     // Introduction
     doc.fontSize(9).font('Helvetica')
@@ -445,16 +520,17 @@ export class PDFGenerator {
   }
 
   private addModernPhotosSection(doc: PDFKit.PDFDocument, rental: Rental) {
+    const headerY = doc.y;
     // Photos header
-    doc.rect(50, doc.y, 500, 30)
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#2d5a27', '#2d5a27');
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('VEHICLE CONDITION DOCUMENTATION', 60, doc.y - 20);
+       .text('VEHICLE CONDITION DOCUMENTATION', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 40;
+    doc.y = headerY + 40;
     
     const photos = rental.vehiclePhotos as Record<string, string>;
     
@@ -474,19 +550,11 @@ export class PDFGenerator {
     for (const [photoType, photoUrl] of Object.entries(photos)) {
       if (photoUrl) {
         try {
-          // Build proper file path
-          let imagePath: string;
-          if (photoUrl.startsWith('/uploads/')) {
-            imagePath = path.join(process.cwd(), 'app', photoUrl.substring(1));
-          } else if (photoUrl.startsWith('/')) {
-            imagePath = path.join(process.cwd(), 'app', photoUrl.substring(1));
-          } else {
-            imagePath = path.join(process.cwd(), 'app', 'uploads', photoUrl);
-          }
+          // Use secure path validation
+          const imagePath = this.validateAndResolvePath(photoUrl);
           
-          // Check if file exists
-          if (!fs.existsSync(imagePath)) {
-            console.log(`Photo not found at: ${imagePath}`);
+          if (!imagePath) {
+            console.log(`Photo not found or not allowed: ${photoUrl}`);
             continue;
           }
           
@@ -541,18 +609,19 @@ export class PDFGenerator {
   }
 
   private addModernSignatureSection(doc: PDFKit.PDFDocument, rental: Rental, customer: Customer) {
-    this.checkPageBreak(doc, 200);
+    this.checkPageBreak(doc, 250);
     
+    const headerY = doc.y;
     // Signature header
-    doc.rect(50, doc.y, 500, 30)
+    doc.rect(50, headerY, 500, 30)
        .fillAndStroke('#553c9a', '#553c9a');
     
     doc.fontSize(14).font('Helvetica-Bold')
        .fillColor('#ffffff')
-       .text('DIGITAL SIGNATURE & AGREEMENT', 60, doc.y - 20);
+       .text('DIGITAL SIGNATURE & AGREEMENT', 60, headerY + 8);
     
     doc.fillColor('#000000');
-    doc.y += 40;
+    doc.y = headerY + 40;
     
     // Agreement text
     doc.fontSize(9).font('Helvetica')
@@ -566,70 +635,144 @@ export class PDFGenerator {
     
     if (rental.signatureUrl) {
       try {
-        // Build proper signature file path
-        let signaturePath: string;
-        if (rental.signatureUrl.startsWith('/uploads/')) {
-          signaturePath = path.join(process.cwd(), 'app', rental.signatureUrl.substring(1));
-        } else if (rental.signatureUrl.startsWith('/')) {
-          signaturePath = path.join(process.cwd(), 'app', rental.signatureUrl.substring(1));
-        } else {
-          signaturePath = path.join(process.cwd(), 'app', 'uploads', rental.signatureUrl);
-        }
+        // Use secure path validation for signature
+        const signaturePath = this.validateAndResolvePath(rental.signatureUrl);
         
-        if (fs.existsSync(signaturePath)) {
+        if (signaturePath) {
+          // Add signature label with proper spacing
           doc.fontSize(10).font('Helvetica-Bold')
              .fillColor('#2b6cb0')
              .text('Customer Signature:', 60, doc.y);
           
-          doc.y += 15;
-          doc.rect(60, doc.y, 300, 80)
-             .lineWidth(1)
+          doc.y += 20;
+          const signatureY = doc.y;
+          
+          // Enhanced signature frame with better styling
+          doc.rect(60, signatureY, 350, 100)
+             .lineWidth(2)
+             .strokeColor('#e2e8f0')
+             .stroke();
+          
+          // Add subtle background for signature area
+          doc.rect(61, signatureY + 1, 348, 98)
+             .fillColor('#f8fafc')
+             .fill();
+          
+          // Add signature image with proper sizing and centering
+          doc.image(signaturePath, 
+                   70, signatureY + 10, { 
+                     width: 330, 
+                     height: 80,
+                     fit: [330, 80],
+                     align: 'center',
+                     valign: 'center'
+                   });
+          
+          doc.y = signatureY + 110;
+          console.log('✅ Customer signature successfully added to PDF');
+        } else {
+          console.log(`❌ Signature file not found or not allowed: ${rental.signatureUrl}`);
+          // Professional placeholder for missing signature
+          doc.fontSize(10).font('Helvetica-Bold')
+             .fillColor('#2b6cb0')
+             .text('Customer Signature:', 60, doc.y);
+          
+          doc.y += 20;
+          const signatureY = doc.y;
+          
+          doc.rect(60, signatureY, 350, 100)
+             .lineWidth(2)
              .strokeColor('#cbd5e0')
              .stroke();
           
-          doc.image(signaturePath, 
-                   65, doc.y + 5, { 
-                     width: 290, 
-                     height: 70,
-                     fit: [290, 70]
-                   });
+          doc.rect(61, signatureY + 1, 348, 98)
+             .fillColor('#f7fafc')
+             .fill();
           
-          doc.y += 90;
-        } else {
-          console.log(`Signature file not found at: ${signaturePath}`);
-          doc.fontSize(10).font('Helvetica')
-             .fillColor('#718096')
-             .text('Digital signature file not found', 60, doc.y);
-          doc.y += 20;
+          doc.fontSize(12).font('Helvetica')
+             .fillColor('#a0aec0')
+             .text('Signature Not Available', 60, signatureY + 40, { 
+               width: 350, 
+               align: 'center' 
+             });
+          
+          doc.y = signatureY + 110;
         }
       } catch (error) {
-        console.error('Error adding signature:', error);
+        console.error('❌ Error adding signature:', error);
+        // Professional error handling
+        doc.fontSize(10).font('Helvetica-Bold')
+           .fillColor('#2b6cb0')
+           .text('Customer Signature:', 60, doc.y);
+        
+        doc.y += 20;
+        const signatureY = doc.y;
+        
+        doc.rect(60, signatureY, 350, 100)
+           .lineWidth(2)
+           .strokeColor('#fed7d7')
+           .stroke();
+        
+        doc.rect(61, signatureY + 1, 348, 98)
+           .fillColor('#fef5e7')
+           .fill();
+        
         doc.fontSize(10).font('Helvetica')
            .fillColor('#e53e3e')
-           .text('❌ Signature could not be loaded', 60, doc.y);
-        doc.y += 20;
+           .text('❌ Signature could not be loaded', 60, signatureY + 40, { 
+             width: 350, 
+             align: 'center' 
+           });
+        
+        doc.y = signatureY + 110;
       }
     } else {
-      doc.fontSize(10).font('Helvetica')
-         .fillColor('#718096')
-         .text('No digital signature provided', 60, doc.y);
+      // Professional placeholder for no signature provided
+      doc.fontSize(10).font('Helvetica-Bold')
+         .fillColor('#2b6cb0')
+         .text('Customer Signature:', 60, doc.y);
+      
       doc.y += 20;
+      const signatureY = doc.y;
+      
+      doc.rect(60, signatureY, 350, 100)
+         .lineWidth(2)
+         .strokeColor('#e2e8f0')
+         .stroke();
+      
+      doc.rect(61, signatureY + 1, 348, 98)
+         .fillColor('#f8fafc')
+         .fill();
+      
+      doc.fontSize(12).font('Helvetica')
+         .fillColor('#a0aec0')
+         .text('No Digital Signature Provided', 60, signatureY + 40, { 
+           width: 350, 
+           align: 'center' 
+         });
+      
+      doc.y = signatureY + 110;
     }
     
-    // Customer details
+    // Customer details - Fix alignment bug by capturing baseY
     doc.y += 20;
+    
+    const baseY = doc.y; // Capture the base Y position for proper alignment
     
     doc.fontSize(9).font('Helvetica-Bold')
        .fillColor('#4a5568')
-       .text('Customer Name:', 60, doc.y)
-       .text('Agreement Date:', 60, doc.y + 15)
-       .text('Document ID:', 60, doc.y + 30);
+       .text('Customer Name:', 60, baseY)
+       .text('Agreement Date:', 60, baseY + 15)
+       .text('Document ID:', 60, baseY + 30);
     
     doc.fontSize(9).font('Helvetica')
        .fillColor('#1a202c')
-       .text(customer.fullName, 140, doc.y - 30)
-       .text(new Date().toLocaleDateString('en-GB'), 140, doc.y - 15)
-       .text(`AGR-${rental.id}-${new Date().getFullYear()}`, 140, doc.y);
+       .text(customer.fullName, 140, baseY)
+       .text(new Date().toLocaleDateString('en-GB'), 140, baseY + 15)
+       .text(`AGR-${rental.id}-${new Date().getFullYear()}`, 140, baseY + 30);
+    
+    // Update doc.y to be after all the customer details
+    doc.y = baseY + 50;
   }
 
   private formatPhotoLabel(photoType: string): string {
