@@ -3,10 +3,13 @@ import fs from "fs";
 import path from "path";
 import { Rental, Customer } from "@shared/schema";
 import { ObjectStorageService } from "../objectStorage";
+import { ImageProcessor } from "./imageProcessor";
+import sharp from "sharp";
 
 export class PDFGenerator {
   private backupsDir = path.join(process.cwd(), "app", "backups");
   private objectStorageService = new ObjectStorageService();
+  private imageProcessor = new ImageProcessor();
   private allowedUploadDirs = [
     path.join(process.cwd(), "app", "uploads"),
     path.join(process.cwd(), "uploads")
@@ -67,6 +70,92 @@ export class PDFGenerator {
     }
   }
 
+  // Helper function to load images from different sources (object storage, base64, local paths)
+  private async loadImageBuffer(src: string): Promise<Buffer | null> {
+    if (!src) {
+      console.log('❌ No image source provided');
+      return null;
+    }
+
+    try {
+      console.log('🖼️ Loading image from:', src.substring(0, 100) + (src.length > 100 ? '...' : ''));
+      
+      // Handle base64 data URLs (signatures)
+      if (src.startsWith('data:image/')) {
+        console.log('📦 Decoding base64 data URL');
+        const base64Data = src.replace(/^data:image\/[^;]+;base64,/, '');
+        let buffer = Buffer.from(base64Data, 'base64');
+        
+        // Check if it's WebP and convert if needed
+        const metadata = await sharp(buffer).metadata();
+        if (metadata.format === 'webp') {
+          console.log('🔄 Converting WebP to PNG');
+          buffer = await sharp(buffer).png().toBuffer();
+        }
+        
+        return buffer;
+      }
+      
+      // Handle object storage URLs (starting with /objects/)
+      if (src.startsWith('/objects/')) {
+        console.log('☁️ Loading from object storage');
+        let buffer = await this.objectStorageService.getFileFromStorage(src);
+        if (buffer) {
+          // Check if it's WebP and convert if needed
+          const metadata = await sharp(buffer).metadata();
+          if (metadata.format === 'webp') {
+            console.log('🔄 Converting WebP to JPEG');
+            buffer = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+          }
+          return buffer;
+        }
+      }
+      
+      // Handle local file paths (starting with /uploads/)
+      if (src.startsWith('/uploads/')) {
+        console.log('💾 Loading from local storage');
+        // First try object storage, then local
+        try {
+          let buffer = await this.objectStorageService.getFileFromStorage(src);
+          if (buffer) {
+            console.log('✅ Found in object storage');
+            // Check if it's WebP and convert if needed
+            const metadata = await sharp(buffer).metadata();
+            if (metadata.format === 'webp') {
+              console.log('🔄 Converting WebP to JPEG');
+              buffer = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+            }
+            return buffer;
+          }
+        } catch (error) {
+          console.log('⚠️ Object storage failed, trying local...');
+        }
+        
+        // Fallback to local file
+        const localPath = this.validateAndResolvePath(src.replace('/uploads/', ''));
+        if (localPath && fs.existsSync(localPath)) {
+          console.log('✅ Found locally');
+          let buffer = await fs.promises.readFile(localPath);
+          
+          // Check if it's WebP and convert if needed
+          const metadata = await sharp(buffer).metadata();
+          if (metadata.format === 'webp') {
+            console.log('🔄 Converting WebP to JPEG');
+            buffer = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+          }
+          
+          return buffer;
+        }
+      }
+      
+      console.log('❌ Image not found or format not supported:', src);
+      return null;
+    } catch (error) {
+      console.error('❌ Error loading image buffer:', error);
+      return null;
+    }
+  }
+
   // Check if we need a new page and add it if necessary
   private checkPageBreak(doc: PDFKit.PDFDocument, requiredSpace: number = 100) {
     // A4 page height is 792px, with 50px margins top/bottom, usable height is 692px
@@ -91,7 +180,7 @@ export class PDFGenerator {
     // Ensure the backups directory exists
     await this.ensureBackupsDirectory();
 
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       const doc = new PDFDocument({ margin: 50, size: 'A4' });
       const stream = fs.createWriteStream(filePath);
       
@@ -125,39 +214,44 @@ export class PDFGenerator {
         }
       });
       
-      doc.pipe(stream);
+      try {
+        doc.pipe(stream);
 
-      // Add professional header with logo and styling
-      this.addModernHeader(doc);
-      
-      // Add customer information section
-      this.addCustomerSection(doc, customer);
-      
-      // Add vehicle information section
-      this.addVehicleSection(doc, rental);
-      
-      // Add rental details section
-      this.addRentalDetailsSection(doc, rental);
-      
-      // Add payment information section
-      this.addPaymentSection(doc, rental);
+        // Add professional header with logo and styling
+        this.addModernHeader(doc);
+        
+        // Add customer information section
+        await this.addCustomerSection(doc, customer);
+        
+        // Add vehicle information section
+        this.addVehicleSection(doc, rental);
+        
+        // Add rental details section
+        this.addRentalDetailsSection(doc, rental);
+        
+        // Add payment information section
+        this.addPaymentSection(doc, rental);
 
-      // Terms and Conditions - Start on new page to avoid overlapping
-      doc.addPage();
-      doc.y = 50;
-      this.addModernTermsSection(doc);
+        // Terms and Conditions - Start on new page to avoid overlapping
+        doc.addPage();
+        doc.y = 50;
+        this.addModernTermsSection(doc);
 
-      // Vehicle Photos - Start on new page to avoid overlapping
-      doc.addPage();
-      doc.y = 50;
-      this.addModernPhotosSection(doc, rental);
+        // Vehicle Photos - Start on new page to avoid overlapping
+        doc.addPage();
+        doc.y = 50;
+        await this.addModernPhotosSection(doc, rental);
 
-      // Digital signature section - Ensure enough space
-      this.checkPageBreak(doc, 250);
-      this.addModernSignatureSection(doc, rental, customer);
+        // Digital signature section - Ensure enough space
+        this.checkPageBreak(doc, 250);
+        await this.addModernSignatureSection(doc, rental, customer);
 
-      // Finalize the PDF
-      doc.end();
+        // Finalize the PDF
+        doc.end();
+      } catch (error) {
+        console.error('Error generating PDF content:', error);
+        reject(error);
+      }
     });
   }
 
@@ -200,7 +294,7 @@ export class PDFGenerator {
     doc.y = 140; // Set position for next content
   }
 
-  private addCustomerSection(doc: PDFKit.PDFDocument, customer: Customer) {
+  private async addCustomerSection(doc: PDFKit.PDFDocument, customer: Customer) {
     this.checkPageBreak(doc, 200); // Ensure space for customer section
     
     const headerY = doc.y;
@@ -246,10 +340,10 @@ export class PDFGenerator {
     // Add customer IC/Passport photo if available
     if (customer.icPassportUrl) {
       try {
-        // Use secure path validation
-        const imagePath = this.validateAndResolvePath(customer.icPassportUrl);
+        // Use new loadImageBuffer function to handle object storage URLs
+        const imageBuffer = await this.loadImageBuffer(customer.icPassportUrl);
         
-        if (imagePath) {
+        if (imageBuffer) {
           this.checkPageBreak(doc, 130);
           
           doc.fontSize(10).font('Helvetica-Bold')
@@ -265,7 +359,7 @@ export class PDFGenerator {
              .strokeColor('#e2e8f0')
              .stroke();
           
-          doc.image(imagePath, 65, photoY + 5, { 
+          doc.image(imageBuffer, 65, photoY + 5, { 
             width: 170, 
             height: 90,
             fit: [170, 90]
@@ -273,7 +367,7 @@ export class PDFGenerator {
           
           doc.y = photoY + 110;
         } else {
-          console.log('Customer IC photo not found or not allowed');
+          console.log('Customer IC photo could not be loaded');
           // Show placeholder text if photo not found
           doc.fontSize(9).font('Helvetica')
              .fillColor('#718096')
@@ -519,7 +613,7 @@ export class PDFGenerator {
     });
   }
 
-  private addModernPhotosSection(doc: PDFKit.PDFDocument, rental: Rental) {
+  private async addModernPhotosSection(doc: PDFKit.PDFDocument, rental: Rental) {
     const headerY = doc.y;
     // Photos header
     doc.rect(50, headerY, 500, 30)
@@ -550,11 +644,11 @@ export class PDFGenerator {
     for (const [photoType, photoUrl] of Object.entries(photos)) {
       if (photoUrl) {
         try {
-          // Use secure path validation
-          const imagePath = this.validateAndResolvePath(photoUrl);
+          // Use new loadImageBuffer function to handle object storage URLs and base64
+          const imageBuffer = await this.loadImageBuffer(photoUrl);
           
-          if (!imagePath) {
-            console.log(`Photo not found or not allowed: ${photoUrl}`);
+          if (!imageBuffer) {
+            console.log(`Photo could not be loaded: ${photoUrl}`);
             continue;
           }
           
@@ -581,8 +675,8 @@ export class PDFGenerator {
              .strokeColor('#e2e8f0')
              .stroke();
           
-          // Add photo
-          doc.image(imagePath, 
+          // Add photo using buffer instead of file path
+          doc.image(imageBuffer, 
                    currentX + 5, currentY + 20, { 
                      width: photoWidth - 10, 
                      height: photoHeight - 10,
@@ -608,7 +702,7 @@ export class PDFGenerator {
     }
   }
 
-  private addModernSignatureSection(doc: PDFKit.PDFDocument, rental: Rental, customer: Customer) {
+  private async addModernSignatureSection(doc: PDFKit.PDFDocument, rental: Rental, customer: Customer) {
     this.checkPageBreak(doc, 250);
     
     const headerY = doc.y;
@@ -633,12 +727,15 @@ export class PDFGenerator {
     
     doc.y += 25;
     
-    if (rental.signatureUrl) {
+    // Check for both signatureUrl and signatureData (base64)
+    const signatureSource = rental.signatureUrl || (rental as any).signatureData;
+    
+    if (signatureSource) {
       try {
-        // Use secure path validation for signature
-        const signaturePath = this.validateAndResolvePath(rental.signatureUrl);
+        // Use new loadImageBuffer function to handle object storage URLs and base64 data URLs
+        const signatureBuffer = await this.loadImageBuffer(signatureSource);
         
-        if (signaturePath) {
+        if (signatureBuffer) {
           // Add signature label with proper spacing
           doc.fontSize(10).font('Helvetica-Bold')
              .fillColor('#2b6cb0')
@@ -658,8 +755,8 @@ export class PDFGenerator {
              .fillColor('#f8fafc')
              .fill();
           
-          // Add signature image with proper sizing and centering
-          doc.image(signaturePath, 
+          // Add signature image using buffer instead of file path
+          doc.image(signatureBuffer, 
                    70, signatureY + 10, { 
                      width: 330, 
                      height: 80,
@@ -671,7 +768,7 @@ export class PDFGenerator {
           doc.y = signatureY + 110;
           console.log('✅ Customer signature successfully added to PDF');
         } else {
-          console.log(`❌ Signature file not found or not allowed: ${rental.signatureUrl}`);
+          console.log(`❌ Signature could not be loaded: ${signatureSource}`);
           // Professional placeholder for missing signature
           doc.fontSize(10).font('Helvetica-Bold')
              .fillColor('#2b6cb0')
