@@ -137,18 +137,25 @@ export default function RentalCompletionForm({
         formData.append('signatureData', signatureData);
       }
 
+      console.log("Submitting to API:", `/api/staff/rentals/${rentalId}/complete`);
+      
       const response = await fetch(`/api/staff/rentals/${rentalId}/complete`, {
         method: 'PATCH',
         body: formData,
       });
 
+      console.log("API response status:", response.status);
+
       if (!response.ok) {
-        throw new Error('Failed to complete rental');
+        const errorText = await response.text();
+        console.error("API error response:", errorText);
+        throw new Error(`Failed to complete rental: ${response.status} ${errorText}`);
       }
 
       return response.json();
     },
     onSuccess: (data) => {
+      setIsSubmitting(false);
       toast({
         title: "Rental Agreement Completed! 🎉",
         description: data.message || "The rental agreement has been generated and sent to the customer.",
@@ -163,9 +170,10 @@ export default function RentalCompletionForm({
       }
     },
     onError: (error: Error) => {
+      console.error("Rental completion error:", error);
       toast({
         title: "Completion Failed",
-        description: error.message,
+        description: error.message || "Failed to complete rental. Please try again.",
         variant: "destructive",
       });
       setIsSubmitting(false);
@@ -181,6 +189,9 @@ export default function RentalCompletionForm({
   };
 
   const onSubmit = (data: RentalCompletionData) => {
+    console.log("Form submission data:", data);
+    console.log("Signature data:", signatureData);
+
     if (!signatureData) {
       toast({
         title: "Signature Required",
@@ -190,11 +201,43 @@ export default function RentalCompletionForm({
       return;
     }
 
-    // Calculate and set grand total before submitting
-    const calculatedGrandTotal = ((data.rentalPerDay || 0) * (data.totalDays || 1)) + (data.deposit || 0) - (data.discount || 0);
+    // Calculate grand total and validate it's not negative
+    const subtotal = (data.rentalPerDay || 0) * (data.totalDays || 1);
+    const calculatedGrandTotal = subtotal + (data.deposit || 0) - (data.discount || 0);
+    
+    if (calculatedGrandTotal < 0) {
+      toast({
+        title: "Invalid Pricing",
+        description: "The discount cannot be greater than the subtotal plus deposit.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const finalData = { ...data, grandTotal: calculatedGrandTotal };
     
+    console.log("Final data being submitted:", finalData);
     completeRentalMutation.mutate(finalData);
+  };
+
+  const onInvalid = (errors: any) => {
+    console.log("Form validation errors:", errors);
+    
+    // Find the first error to focus on
+    const firstErrorField = Object.keys(errors)[0];
+    const firstError = errors[firstErrorField];
+    
+    toast({
+      title: "Form Validation Failed",
+      description: firstError?.message || "Please fix the highlighted errors before submitting.",
+      variant: "destructive",
+    });
+
+    // Focus the first invalid field
+    const element = document.querySelector(`[name="${firstErrorField}"]`) as HTMLElement;
+    if (element) {
+      element.focus();
+    }
   };
 
   const renderStep = () => {
@@ -574,7 +617,7 @@ export default function RentalCompletionForm({
               </div>
 
               <Button
-                onClick={form.handleSubmit(onSubmit)}
+                onClick={form.handleSubmit(onSubmit, onInvalid)}
                 disabled={isSubmitting || !signatureData}
                 className="w-full bg-green-600 hover:bg-green-700"
                 data-testid="button-complete-rental"
