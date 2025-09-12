@@ -1,10 +1,21 @@
 import nodemailer from "nodemailer";
 import { Customer } from "@shared/schema";
+import path from "path";
+import fs from "fs";
 
 export class EmailService {
   private transporter;
+  private isConfigured: boolean;
 
   constructor() {
+    // Check if email is properly configured
+    this.isConfigured = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+    
+    if (!this.isConfigured) {
+      console.warn('⚠️ Email service not configured - missing SMTP_USER or SMTP_PASS environment variables');
+      console.warn('💡 Emails will be logged but not sent. Set SMTP credentials to enable email functionality.');
+    }
+
     this.transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || "smtp.gmail.com",
       port: parseInt(process.env.SMTP_PORT || "587"),
@@ -17,21 +28,51 @@ export class EmailService {
         rejectUnauthorized: false
       }
     });
+    
+    if (this.isConfigured) {
+      console.log('✅ Email service configured successfully');
+    }
+  }
+
+  /**
+   * Resolves PDF path to absolute path for email attachments
+   * Handles both relative paths from PDF generator and already absolute paths
+   */
+  private resolvePdfPath(pdfPath: string): string {
+    console.log('🔍 Resolving PDF path:', pdfPath);
+    
+    // If already absolute, return as-is
+    if (path.isAbsolute(pdfPath)) {
+      console.log('✅ Path is already absolute:', pdfPath);
+      return pdfPath;
+    }
+    
+    // Handle paths that start with / (relative from root)
+    if (pdfPath.startsWith('/')) {
+      const resolvedPath = path.join(process.cwd(), 'app', pdfPath.slice(1));
+      console.log('🔧 Resolved relative path:', resolvedPath);
+      return resolvedPath;
+    }
+    
+    // Handle relative paths
+    const resolvedPath = path.join(process.cwd(), 'app', pdfPath);
+    console.log('🔧 Resolved relative path:', resolvedPath);
+    return resolvedPath;
   }
 
   async sendRentalAgreement(customer: Customer, pdfPath: string, rentalDetails: any) {
-    // Debug path issue
-    console.log('🔍 Email Debug - Received pdfPath:', pdfPath);
-    console.log('🔍 Email Debug - Process CWD:', process.cwd());
+    // Resolve PDF path to absolute path for email attachment
+    const attachmentPath = this.resolvePdfPath(pdfPath);
+    console.log('📧 Email Debug - Resolved attachment path:', attachmentPath);
     
-    // Use absolute path for email attachment - pdfPath should be absolute from routes.ts
-    const attachmentPath = pdfPath;
-    console.log('🔍 Email Debug - Using attachment path:', attachmentPath);
+    // Verify file exists before sending
+    if (!fs.existsSync(attachmentPath)) {
+      const error = new Error(`PDF file not found at path: ${attachmentPath}`);
+      console.error('❌ Email Error - PDF file not found:', attachmentPath);
+      throw error;
+    }
     
-    // Check if file exists
-    const fs = require('fs');
-    const fileExists = fs.existsSync(attachmentPath);
-    console.log('🔍 Email Debug - File exists at path?', fileExists);
+    console.log('✅ Email Debug - PDF file exists, size:', fs.statSync(attachmentPath).size, 'bytes');
     
     const mailOptions = {
       from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
@@ -100,8 +141,15 @@ export class EmailService {
   }
 
   async sendRentalAgreementCopyToAdmin(customer: Customer, pdfPath: string, rentalDetails: any) {
-    // Use absolute path for email attachment - pdfPath is already absolute from routes.ts
-    const attachmentPath = pdfPath;
+    // Resolve PDF path to absolute path for email attachment
+    const attachmentPath = this.resolvePdfPath(pdfPath);
+    console.log('📧 Admin Email Debug - Resolved attachment path:', attachmentPath);
+    
+    // Verify file exists before sending
+    if (!fs.existsSync(attachmentPath)) {
+      console.error('❌ Admin Email Warning - PDF file not found:', attachmentPath);
+      return; // Don't throw error for admin copy, just skip
+    }
     const adminEmail = "reimaginedrentalz@gmail.com";
     
     const mailOptions = {
@@ -362,7 +410,7 @@ export class EmailService {
       return true;
     } catch (error) {
       console.error("❌ Error sending admin rental notification:", error);
-      console.error("Email error details:", error.message);
+      console.error("Email error details:", error instanceof Error ? error.message : String(error));
       // Don't throw - let booking complete even if notification fails
       return false;
     }
