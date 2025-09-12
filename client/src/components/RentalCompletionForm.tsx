@@ -94,10 +94,45 @@ export default function RentalCompletionForm({
     },
   });
 
-  const handleVehiclePhotoChange = (index: number, file: File) => {
-    const newPhotos = [...vehiclePhotos];
-    newPhotos[index] = file;
-    setVehiclePhotos(newPhotos);
+  const handleVehiclePhotoChange = async (index: number, file: File) => {
+    try {
+      // Import compression utility
+      const { compressImageDetailed } = await import('@/lib/imageCompression');
+      
+      // Compress the image before setting it
+      console.log(`Compressing vehicle photo ${index}:`, file.name);
+      const result = await compressImageDetailed(file, {
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
+        maxSizeInMB: 0.5 // Smaller target for multiple photos
+      });
+      
+      if (!result.success) {
+        throw new Error(`Could not compress image to target size after ${result.iterations} iterations`);
+      }
+      
+      const newPhotos = [...vehiclePhotos];
+      newPhotos[index] = result.file;
+      setVehiclePhotos(newPhotos);
+      
+      toast({
+        title: "Photo Compressed",
+        description: `Photo compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(result.finalSize / 1024 / 1024).toFixed(2)}MB (${result.compressionRatio.toFixed(1)}x smaller)`,
+      });
+    } catch (error) {
+      console.error('Image compression failed:', error);
+      toast({
+        title: "Compression Failed", 
+        description: "Using original image. File might be large for upload.",
+        variant: "destructive",
+      });
+      
+      // Fallback to original file
+      const newPhotos = [...vehiclePhotos];
+      newPhotos[index] = file;
+      setVehiclePhotos(newPhotos);
+    }
   };
 
   const completeRentalMutation = useMutation({
@@ -359,10 +394,10 @@ export default function RentalCompletionForm({
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (file) {
-                            handleVehiclePhotoChange(index, file);
+                            await handleVehiclePhotoChange(index, file);
                           }
                         }}
                         className="hidden"
@@ -539,10 +574,39 @@ export default function RentalCompletionForm({
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setPaymentProof(file);
+                        try {
+                          // Import compression utility
+                          const { compressImage } = await import('@/lib/imageCompression');
+                          
+                          // Compress the payment proof image
+                          console.log('Compressing payment proof:', file.name);
+                          const compressedFile = await compressImage(file, {
+                            maxWidth: 1200,
+                            maxHeight: 1200,
+                            quality: 0.8,
+                            maxSizeInMB: 1
+                          });
+                          
+                          setPaymentProof(compressedFile);
+                          
+                          toast({
+                            title: "Payment Proof Compressed",
+                            description: `Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
+                          });
+                        } catch (error) {
+                          console.error('Payment proof compression failed:', error);
+                          toast({
+                            title: "Compression Failed",
+                            description: "Using original image. File might be large for upload.",
+                            variant: "destructive",
+                          });
+                          
+                          // Fallback to original file
+                          setPaymentProof(file);
+                        }
                       }
                     }}
                     className="hidden"

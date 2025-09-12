@@ -291,11 +291,43 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
 
   const photoTypes = ['Front With Customer', 'Front', 'Back', 'Left', 'Right', 'Interior/Mileage', 'Known Damage'];
 
-  const handleVehiclePhotoChange = (index: number, file: File) => {
-    const newPhotos = [...vehiclePhotos];
-    newPhotos[index] = file;
-    setVehiclePhotos(newPhotos);
-    form.setValue('vehiclePhotos', newPhotos as any);
+  const handleVehiclePhotoChange = async (index: number, file: File) => {
+    try {
+      // Import compression utility
+      const { compressImage } = await import('@/lib/imageCompression');
+      
+      // Compress the image before setting it
+      console.log(`Compressing vehicle photo ${index}:`, file.name);
+      const compressedFile = await compressImage(file, {
+        maxWidth: 1200,
+        maxHeight: 1200,
+        quality: 0.8,
+        maxSizeInMB: 1
+      });
+      
+      const newPhotos = [...vehiclePhotos];
+      newPhotos[index] = compressedFile;
+      setVehiclePhotos(newPhotos);
+      form.setValue('vehiclePhotos', newPhotos as any);
+      
+      toast({
+        title: "Photo Compressed",
+        description: `Photo compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
+      });
+    } catch (error) {
+      console.error('Image compression failed:', error);
+      toast({
+        title: "Compression Failed",
+        description: "Using original image. File might be large for upload.",
+        variant: "destructive",
+      });
+      
+      // Fallback to original file
+      const newPhotos = [...vehiclePhotos];
+      newPhotos[index] = file;
+      setVehiclePhotos(newPhotos);
+      form.setValue('vehiclePhotos', newPhotos as any);
+    }
   };
 
   const renderStep = () => {
@@ -475,10 +507,10 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          handleVehiclePhotoChange(index, file);
+                          await handleVehiclePhotoChange(index, file);
                         }
                       }}
                       className="hidden"
@@ -689,11 +721,41 @@ export default function RentalForm({ onViewChange, onComplete }: RentalFormProps
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (file) {
-                      setPaymentProof(file);
-                      form.setValue('paymentProof', e.target.files);
+                      try {
+                        // Import compression utility
+                        const { compressImage } = await import('@/lib/imageCompression');
+                        
+                        // Compress the payment proof image
+                        console.log('Compressing payment proof:', file.name);
+                        const compressedFile = await compressImage(file, {
+                          maxWidth: 1200,
+                          maxHeight: 1200,
+                          quality: 0.8,
+                          maxSizeInMB: 1
+                        });
+                        
+                        setPaymentProof(compressedFile);
+                        form.setValue('paymentProof', e.target.files);
+                        
+                        toast({
+                          title: "Payment Proof Compressed",
+                          description: `Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
+                        });
+                      } catch (error) {
+                        console.error('Payment proof compression failed:', error);
+                        toast({
+                          title: "Compression Failed",
+                          description: "Using original image. File might be large for upload.",
+                          variant: "destructive",
+                        });
+                        
+                        // Fallback to original file
+                        setPaymentProof(file);
+                        form.setValue('paymentProof', e.target.files);
+                      }
                     }
                   }}
                   className="hidden"
