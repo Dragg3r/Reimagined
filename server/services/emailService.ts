@@ -20,7 +20,18 @@ export class EmailService {
   }
 
   async sendRentalAgreement(customer: Customer, pdfPath: string, rentalDetails: any) {
-    const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
+    // Debug path issue
+    console.log('🔍 Email Debug - Received pdfPath:', pdfPath);
+    console.log('🔍 Email Debug - Process CWD:', process.cwd());
+    
+    // Use absolute path for email attachment - pdfPath should be absolute from routes.ts
+    const attachmentPath = pdfPath;
+    console.log('🔍 Email Debug - Using attachment path:', attachmentPath);
+    
+    // Check if file exists
+    const fs = require('fs');
+    const fileExists = fs.existsSync(attachmentPath);
+    console.log('🔍 Email Debug - File exists at path?', fileExists);
     
     const mailOptions = {
       from: process.env.SMTP_FROM || "reimaginedrentalz@gmail.com",
@@ -89,7 +100,8 @@ export class EmailService {
   }
 
   async sendRentalAgreementCopyToAdmin(customer: Customer, pdfPath: string, rentalDetails: any) {
-    const attachmentPath = pdfPath.startsWith('/') ? pdfPath.substring(1) : pdfPath;
+    // Use absolute path for email attachment - pdfPath is already absolute from routes.ts
+    const attachmentPath = pdfPath;
     const adminEmail = "reimaginedrentalz@gmail.com";
     
     const mailOptions = {
