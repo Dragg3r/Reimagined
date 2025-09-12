@@ -187,6 +187,32 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
     }
   };
 
+  const regenerateAgreementMutation = useMutation({
+    mutationFn: async (rentalId: number) => {
+      const response = await apiRequest('POST', `/api/staff/rentals/${rentalId}/regenerate-agreement`);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Agreement Regenerated",
+        description: "Rental agreement has been regenerated and emailed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Regeneration Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleRegenerateAgreement = (rentalId: number) => {
+    if (confirm('This will regenerate and resend the rental agreement email. Continue?')) {
+      regenerateAgreementMutation.mutate(rentalId);
+    }
+  };
+
   if (!staff) {
     return <div>Unauthorized</div>;
   }
@@ -1109,31 +1135,6 @@ function BookingRequestManagement() {
     }
   };
 
-  const regenerateAgreementMutation = useMutation({
-    mutationFn: async (rentalId: number) => {
-      const response = await apiRequest('POST', `/api/staff/rentals/${rentalId}/regenerate-agreement`);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Agreement Regenerated",
-        description: "Rental agreement has been regenerated and emailed successfully.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Regeneration Failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleRegenerateAgreement = (rentalId: number) => {
-    if (confirm('This will regenerate and resend the rental agreement email. Continue?')) {
-      regenerateAgreementMutation.mutate(rentalId);
-    }
-  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
