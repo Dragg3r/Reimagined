@@ -14,6 +14,36 @@ import path from "path";
 import fs from "fs";
 import { promises as fsPromises } from "fs";
 
+// Security helper functions
+function isValidFilename(filename: string): boolean {
+  // Only allow alphanumeric characters, dots, hyphens, and underscores
+  const validFilenameRegex = /^[a-zA-Z0-9._-]+$/;
+  return validFilenameRegex.test(filename);
+}
+
+function validateSecurePath(filename: string, baseDir: string): string | null {
+  // Reject filenames with path separators or parent directory references
+  if (filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+    return null;
+  }
+  
+  // Validate filename format
+  if (!isValidFilename(filename)) {
+    return null;
+  }
+  
+  // Resolve the full path and verify it's within the allowed directory
+  const resolvedPath = path.resolve(baseDir, filename);
+  const normalizedBaseDir = path.resolve(baseDir);
+  
+  // Ensure the resolved path starts with the base directory
+  if (!resolvedPath.startsWith(normalizedBaseDir + path.sep) && resolvedPath !== normalizedBaseDir) {
+    return null;
+  }
+  
+  return resolvedPath;
+}
+
 const upload = multer({ 
   storage: multer.memoryStorage(),
   limits: { 
@@ -62,9 +92,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve backup PDFs - CHECK OBJECT STORAGE FIRST (permanent)
+  // Serve backup PDFs - CHECK OBJECT STORAGE FIRST (permanent) - SECURED
   app.get('/backups/:filename', async (req, res) => {
     const filename = req.params.filename;
+    
+    // SECURITY: Validate filename and enforce PDF extension
+    if (!filename.endsWith('.pdf')) {
+      console.error(`❌ Security: Invalid file extension for backups: ${filename}`);
+      return res.status(400).send('Only PDF files allowed in backups');
+    }
+    
+    const baseDir = path.join(process.cwd(), 'app', 'backups');
+    const securePath = validateSecurePath(filename, baseDir);
+    
+    if (!securePath) {
+      console.error(`❌ Security: Invalid or unsafe filename: ${filename}`);
+      return res.status(400).send('Invalid filename');
+    }
     
     // FIRST: Try object storage (permanent)
     try {
@@ -72,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (buffer) {
         console.log(`✅ Serving PDF from PERMANENT storage: ${filename}`);
         res.set('Content-Type', 'application/pdf');
-        res.set('Content-Disposition', `inline; filename="${filename}"`);
+        res.set('Content-Disposition', `inline; filename="${path.basename(filename)}"`);
         res.send(buffer);
         return;
       }
@@ -80,20 +124,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`⚠️ Object storage failed for PDF ${filename}, trying local...`);
     }
     
-    // FALLBACK: Local storage
-    const filePath = path.join(process.cwd(), 'app', 'backups', filename);
-    if (fs.existsSync(filePath)) {
+    // FALLBACK: Local storage with secure path
+    if (fs.existsSync(securePath)) {
       console.log(`✅ Serving PDF from LOCAL storage: ${filename}`);
-      res.sendFile(filePath);
+      res.sendFile(securePath);
     } else {
       console.error(`❌ PDF not found: ${filename}`);
       res.status(404).send('PDF not found');
     }
   });
   
-  // Serve uploaded files - CHECK OBJECT STORAGE FIRST (permanent)
+  // Serve uploaded files - CHECK OBJECT STORAGE FIRST (permanent) - SECURED
   app.get('/uploads/:filename', async (req, res) => {
     const filename = req.params.filename;
+    
+    // SECURITY: Validate filename and allowed extensions
+    const allowedExtensions = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
+    const hasValidExtension = allowedExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+    
+    if (!hasValidExtension) {
+      console.error(`❌ Security: Invalid file extension for uploads: ${filename}`);
+      return res.status(400).send('File type not allowed');
+    }
+    
+    const baseDir = path.join(process.cwd(), 'app', 'uploads');
+    const securePath = validateSecurePath(filename, baseDir);
+    
+    if (!securePath) {
+      console.error(`❌ Security: Invalid or unsafe filename: ${filename}`);
+      return res.status(400).send('Invalid filename');
+    }
     
     // FIRST: Try object storage (permanent)
     try {
@@ -101,7 +161,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (buffer) {
         console.log(`✅ Serving file from PERMANENT storage: ${filename}`);
         const contentType = filename.endsWith('.pdf') ? 'application/pdf' : 
-                           filename.endsWith('.png') ? 'image/png' : 'image/jpeg';
+                           filename.endsWith('.png') ? 'image/png' : 
+                           filename.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
         res.set('Content-Type', contentType);
         res.send(buffer);
         return;
@@ -110,26 +171,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`⚠️ Object storage failed for ${filename}, trying local...`);
     }
     
-    // FALLBACK: Local storage
-    const filePath = path.join(process.cwd(), 'app', 'uploads', filename);
-    if (fs.existsSync(filePath)) {
+    // FALLBACK: Local storage with secure path
+    if (fs.existsSync(securePath)) {
       console.log(`✅ Serving file from LOCAL storage: ${filename}`);
-      res.sendFile(filePath);
+      res.sendFile(securePath);
     } else {
       console.error(`❌ File not found: ${filename}`);
       res.status(404).send('File not found');
     }
   });
   
-  // Check if file exists endpoint
+  // Check if file exists endpoint - SECURED
   app.get('/api/check-file/:filename', (req, res) => {
     const filename = req.params.filename;
-    const filepath = path.join(process.cwd(), 'app', 'uploads', filename);
+    
+    // SECURITY: Validate filename
+    const baseDir = path.join(process.cwd(), 'app', 'uploads');
+    const securePath = validateSecurePath(filename, baseDir);
+    
+    if (!securePath) {
+      console.error(`❌ Security: Invalid or unsafe filename: ${filename}`);
+      return res.status(400).json({ exists: false, message: 'Invalid filename' });
+    }
     
     console.log('Checking file existence:', filename);
-    console.log('Full path:', filepath);
+    console.log('Secure path:', securePath);
     
-    fs.access(filepath, fs.constants.F_OK, (err) => {
+    fs.access(securePath, fs.constants.F_OK, (err) => {
       if (err) {
         console.log('File does not exist:', filename);
         res.status(404).json({ exists: false, message: 'File not found' });
