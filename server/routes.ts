@@ -470,6 +470,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete booking request
+  app.delete("/api/staff/booking-requests/:id", async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      
+      // Check if booking request exists
+      const bookingRequest = await storage.getBookingRequestById(requestId);
+      if (!bookingRequest) {
+        return res.status(404).json({ message: "Booking request not found" });
+      }
+      
+      // Only allow deletion if not already completed (to prevent deleting active rentals)
+      if (bookingRequest.status === 'completed') {
+        return res.status(400).json({ message: "Cannot delete completed booking requests" });
+      }
+      
+      await storage.deleteBookingRequest(requestId);
+      
+      console.log(`✅ Booking request ${requestId} deleted successfully`);
+      res.json({ message: "Booking request deleted successfully" });
+      
+    } catch (error) {
+      console.error("Delete booking request error:", error);
+      res.status(500).json({ message: "Failed to delete booking request" });
+    }
+  });
+
   app.post("/api/staff/booking-requests/:id/complete-booking", async (req, res) => {
     try {
       const requestId = parseInt(req.params.id);
@@ -545,7 +572,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/staff/rentals/:id/complete", upload.array('vehiclePhotos', 10), async (req, res) => {
+  app.patch("/api/staff/rentals/:id/complete", upload.fields([
+    { name: 'vehiclePhotos', maxCount: 10 },
+    { name: 'paymentProof', maxCount: 1 }
+  ]), async (req, res) => {
     try {
       const rentalId = parseInt(req.params.id);
       const { 
@@ -561,8 +591,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Process vehicle photos
       const vehiclePhotoUrls: string[] = [];
-      if (req.files && Array.isArray(req.files)) {
-        for (const file of req.files) {
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      if (files.vehiclePhotos && files.vehiclePhotos.length > 0) {
+        for (const file of files.vehiclePhotos) {
           try {
             const photoUrl = await imageProcessor.processVehiclePhoto(
               file.buffer,
@@ -587,17 +618,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Process payment proof if provided
       let paymentProofUrl = "";
-      if (req.files && Array.isArray(req.files)) {
-        const paymentProofFile = req.files.find((file: any) => file.fieldname === 'paymentProof');
-        if (paymentProofFile) {
-          try {
-            paymentProofUrl = await imageProcessor.processVehiclePhoto(
-              paymentProofFile.buffer,
-              `payment-proof-${paymentProofFile.originalname}`
-            );
-          } catch (error) {
-            console.error("Error processing payment proof:", error);
-          }
+      if (files.paymentProof && files.paymentProof.length > 0) {
+        try {
+          paymentProofUrl = await imageProcessor.processVehiclePhoto(
+            files.paymentProof[0].buffer,
+            `payment-proof-${files.paymentProof[0].originalname}`
+          );
+        } catch (error) {
+          console.error("Error processing payment proof:", error);
         }
       }
       
@@ -652,6 +680,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Complete rental error:", error);
       res.status(500).json({ message: "Failed to complete rental" });
+    }
+  });
+
+  // Regenerate rental agreement
+  app.post("/api/staff/rentals/:id/regenerate-agreement", async (req, res) => {
+    try {
+      const rentalId = parseInt(req.params.id);
+      
+      // Get the rental details
+      const rental = await storage.getRentalById(rentalId);
+      if (!rental) {
+        return res.status(404).json({ message: "Rental not found" });
+      }
+      
+      // Get customer details
+      const customer = await storage.getCustomerById(rental.customerId);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+      
+      console.log(`🔄 Regenerating agreement for rental ${rentalId}`);
+      
+      // Generate and send the rental agreement
+      await generateAndSendRentalAgreement(rentalId, customer);
+      
+      res.json({ 
+        message: "Rental agreement has been regenerated and emailed successfully",
+        rentalId: rentalId
+      });
+      
+    } catch (error) {
+      console.error("Regenerate rental agreement error:", error);
+      res.status(500).json({ message: "Failed to regenerate rental agreement" });
     }
   });
 

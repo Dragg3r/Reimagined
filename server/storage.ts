@@ -63,6 +63,7 @@ export interface IStorage {
   updateBookingRequestStatus(id: number, status: string, staffId?: number, reason?: string): Promise<void>;
   updateBookingRequestNotifications(id: number, emailSent?: boolean, whatsappSent?: boolean): Promise<void>;
   updateBookingRequestConversion(id: number, rentalId: number): Promise<void>;
+  deleteBookingRequest(id: number): Promise<void>;
   
   // Gamification methods
   updateCustomerPoints(customerId: number, points: number): Promise<void>;
@@ -596,6 +597,10 @@ export class DatabaseStorage implements IStorage {
         status: 'converted_to_rental'
       })
       .where(eq(bookingRequests.id, id));
+  }
+
+  async deleteBookingRequest(id: number): Promise<void> {
+    await db.delete(bookingRequests).where(eq(bookingRequests.id, id));
   }
 
   // Gamification methods

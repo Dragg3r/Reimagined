@@ -733,6 +733,18 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                                 WhatsApp
                               </Button>
                               
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleRegenerateAgreement(rental.id)}
+                                disabled={regenerateAgreementMutation.isPending}
+                                className="text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                                data-testid={`button-regenerate-agreement-${rental.id}`}
+                              >
+                                <FileText className="w-4 h-4 mr-1" />
+                                Regenerate
+                              </Button>
+                              
                               {rental.status !== 'cancelled' && (
                                 <Button
                                   size="sm"
@@ -1070,6 +1082,59 @@ function BookingRequestManagement() {
     completeBookingMutation.mutate(requestId);
   };
 
+  const deleteBookingMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      const response = await apiRequest('DELETE', `/api/staff/booking-requests/${requestId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/staff/booking-requests'] });
+      toast({
+        title: "Request Deleted",
+        description: "Booking request has been deleted successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteBooking = (requestId: number) => {
+    if (confirm('Are you sure you want to delete this booking request? This action cannot be undone.')) {
+      deleteBookingMutation.mutate(requestId);
+    }
+  };
+
+  const regenerateAgreementMutation = useMutation({
+    mutationFn: async (rentalId: number) => {
+      const response = await apiRequest('POST', `/api/staff/rentals/${rentalId}/regenerate-agreement`);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Agreement Regenerated",
+        description: "Rental agreement has been regenerated and emailed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Regeneration Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleRegenerateAgreement = (rentalId: number) => {
+    if (confirm('This will regenerate and resend the rental agreement email. Continue?')) {
+      regenerateAgreementMutation.mutate(rentalId);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
@@ -1172,27 +1237,40 @@ function BookingRequestManagement() {
                 )}
 
                 {request.status === 'pending' && (
-                  <div className="border-t border-slate-200 pt-3 flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => handleStatusUpdate(request.id, 'confirmed')}
-                      disabled={updateStatusMutation.isPending}
-                      className="bg-green-600 hover:bg-green-700"
-                      data-testid={`button-confirm-request-${request.id}`}
-                    >
-                      <CheckCircle2 className="w-4 h-4 mr-1" />
-                      Confirm Booking
-                    </Button>
+                  <div className="border-t border-slate-200 pt-3">
+                    <div className="flex gap-2 mb-2">
+                      <Button
+                        size="sm"
+                        onClick={() => handleStatusUpdate(request.id, 'confirmed')}
+                        disabled={updateStatusMutation.isPending}
+                        className="bg-green-600 hover:bg-green-700"
+                        data-testid={`button-confirm-request-${request.id}`}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                        Confirm Booking
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusUpdate(request.id, 'rejected', 'Vehicle not available for selected dates')}
+                        disabled={updateStatusMutation.isPending}
+                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        data-testid={`button-reject-request-${request.id}`}
+                      >
+                        <XCircle className="w-4 h-4 mr-1" />
+                        Reject Request
+                      </Button>
+                    </div>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleStatusUpdate(request.id, 'rejected', 'Vehicle not available for selected dates')}
-                      disabled={updateStatusMutation.isPending}
-                      className="text-red-600 border-red-200 hover:bg-red-50"
-                      data-testid={`button-reject-request-${request.id}`}
+                      onClick={() => handleDeleteBooking(request.id)}
+                      disabled={deleteBookingMutation.isPending}
+                      className="text-red-700 border-red-300 hover:bg-red-50 w-full"
+                      data-testid={`button-delete-request-${request.id}`}
                     >
-                      <XCircle className="w-4 h-4 mr-1" />
-                      Reject Request
+                      <Trash2 className="w-4 h-4 mr-1" />
+                      Delete Request
                     </Button>
                   </div>
                 )}
