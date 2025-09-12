@@ -202,8 +202,11 @@ export default function RentalCompletionForm({
                     <span className="text-sm font-medium text-slate-700">F</span>
                   </div>
                   <Slider
-                    value={[form.getValues('fuelLevel') || 8]}
-                    onValueChange={(value) => form.setValue('fuelLevel', value[0])}
+                    value={[form.watch('fuelLevel') || 8]}
+                    onValueChange={(value) => {
+                      form.setValue('fuelLevel', value[0]);
+                      form.trigger('fuelLevel');
+                    }}
                     max={8}
                     step={1}
                     className="fuel-gauge"
@@ -315,7 +318,7 @@ export default function RentalCompletionForm({
                 <p><strong>Email:</strong> {customer.email}</p>
                 <p><strong>Vehicle Color:</strong> {form.getValues('color')}</p>
                 <p><strong>Current Mileage:</strong> {form.getValues('currentMileage')} KM</p>
-                <p><strong>Fuel Level:</strong> {fuelLevels[form.getValues('fuelLevel')]}</p>
+                <p><strong>Fuel Level:</strong> {fuelLevels[form.watch('fuelLevel')]}</p>
                 <p><strong>Photos:</strong> {vehiclePhotos.filter(Boolean).length} of {photoTypes.length} uploaded</p>
                 <p><strong>Signature:</strong> {signatureData ? '✅ Signed' : '❌ Not signed'}</p>
               </div>
