@@ -480,9 +480,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/staff/rentals/:id/complete", upload.array('vehiclePhotos', 10), async (req, res) => {
     try {
       const rentalId = parseInt(req.params.id);
-      const { currentMileage, fuelLevel, color, customerId, signatureData } = req.body;
+      const { 
+        currentMileage, fuelLevel, color, customerId, signatureData,
+        rentalPerDay, totalDays, deposit, discount, grandTotal,
+        mileageLimit, extraMileageCharge
+      } = req.body;
       
-      console.log("Completing rental:", { rentalId, currentMileage, fuelLevel, color });
+      console.log("Completing rental:", { 
+        rentalId, currentMileage, fuelLevel, color,
+        rentalPerDay, totalDays, deposit, discount, grandTotal 
+      });
       
       // Process vehicle photos
       const vehiclePhotoUrls: string[] = [];
@@ -510,6 +517,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Process payment proof if provided
+      let paymentProofUrl = "";
+      if (req.files && Array.isArray(req.files)) {
+        const paymentProofFile = req.files.find((file: any) => file.fieldname === 'paymentProof');
+        if (paymentProofFile) {
+          try {
+            paymentProofUrl = await imageProcessor.processVehiclePhoto(
+              paymentProofFile.buffer,
+              `payment-proof-${paymentProofFile.originalname}`
+            );
+          } catch (error) {
+            console.error("Error processing payment proof:", error);
+          }
+        }
+      }
+      
       // First get the rental to find the customer ID
       const rental = await storage.getRentalById(rentalId);
       if (!rental) {
@@ -521,7 +544,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currentMileage: parseInt(currentMileage),
         fuelLevel: parseInt(fuelLevel),
         color: color,
+        // Pricing fields
+        rentalPerDay: parseFloat(rentalPerDay),
+        totalDays: parseInt(totalDays),
+        deposit: parseFloat(deposit),
+        discount: parseFloat(discount),
+        grandTotal: parseFloat(grandTotal),
+        mileageLimit: parseInt(mileageLimit),
+        extraMileageCharge: parseFloat(extraMileageCharge),
+        // File URLs
         vehiclePhotos: { photos: vehiclePhotoUrls },
+        paymentProofUrl: paymentProofUrl,
         signatureUrl: signatureUrl,
         status: "completed"
       };
@@ -1051,13 +1084,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try to send email with PDF attachment (optional)
       let emailSent = false;
       try {
-        await emailService.sendRentalAgreement(customer, pdfUrl, rentalRecord);
+        // Convert relative path to absolute path for email attachment
+        const absolutePdfPath = path.isAbsolute(pdfUrl) ? pdfUrl : path.join(process.cwd(), pdfUrl.startsWith('/') ? pdfUrl.slice(1) : pdfUrl);
+        await emailService.sendRentalAgreement(customer, absolutePdfPath, rentalRecord);
         emailSent = true;
         console.log("Email sent successfully to:", customer.email);
         
         // Send copy to admin
         try {
-          await emailService.sendRentalAgreementCopyToAdmin(customer, pdfUrl, rentalRecord);
+          await emailService.sendRentalAgreementCopyToAdmin(customer, absolutePdfPath, rentalRecord);
           console.log("Admin copy sent successfully");
         } catch (adminEmailError) {
           console.error("Error sending admin copy:", adminEmailError);
