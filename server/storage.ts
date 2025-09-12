@@ -490,7 +490,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllBookingRequests(): Promise<any[]> {
-    return await db.select({
+    const results = await db.select({
       id: bookingRequests.id,
       customerId: bookingRequests.customerId,
       vehicleId: bookingRequests.vehicleId,
@@ -506,13 +506,15 @@ export class DatabaseStorage implements IStorage {
       confirmedAt: bookingRequests.confirmedAt,
       rejectedReason: bookingRequests.rejectedReason,
       createdAt: bookingRequests.createdAt,
-      // Join customer data
+      // Join customer data safely
       customerName: customers.fullName,
       customerEmail: customers.email,
-      customerPhone: customers.phoneNumber
+      customerPhone: customers.phone
     }).from(bookingRequests)
       .leftJoin(customers, eq(bookingRequests.customerId, customers.id))
       .orderBy(desc(bookingRequests.createdAt));
+    
+    return results;
   }
 
   async getBookingRequestById(id: number): Promise<BookingRequest | undefined> {
@@ -546,7 +548,7 @@ export class DatabaseStorage implements IStorage {
       // Join customer data
       customerName: customers.fullName,
       customerEmail: customers.email,
-      customerPhone: customers.phoneNumber
+      customerPhone: customers.phone
     }).from(bookingRequests)
       .leftJoin(customers, eq(bookingRequests.customerId, customers.id))
       .where(eq(bookingRequests.status, status))
