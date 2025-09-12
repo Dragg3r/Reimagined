@@ -182,12 +182,33 @@ export default function RentalCompletionForm({
               <div>
                 <Label>Current Vehicle Mileage (KM)</Label>
                 <Input
-                  {...form.register('currentMileage', { valueAsNumber: true })}
+                  {...form.register('currentMileage', { 
+                    valueAsNumber: true,
+                    validate: (value) => {
+                      if (!Number.isInteger(value) || value < 0) {
+                        return "Please enter a valid positive whole number";
+                      }
+                      return true;
+                    }
+                  })}
                   type="number"
                   min="0"
                   step="1"
-                  placeholder="Enter current mileage"
+                  placeholder="Enter current mileage (numbers only)"
                   data-testid="input-current-mileage"
+                  onKeyDown={(e) => {
+                    // Prevent decimal point, minus sign, and 'e' (scientific notation)
+                    if (e.key === '.' || e.key === '-' || e.key === 'e' || e.key === 'E') {
+                      e.preventDefault();
+                    }
+                  }}
+                  onPaste={(e) => {
+                    // Prevent pasting non-numeric content
+                    const paste = e.clipboardData.getData('text');
+                    if (!/^\d+$/.test(paste)) {
+                      e.preventDefault();
+                    }
+                  }}
                 />
                 {form.formState.errors.currentMileage && (
                   <p className="text-red-500 text-sm mt-1">{form.formState.errors.currentMileage.message}</p>
