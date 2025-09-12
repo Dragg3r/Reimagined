@@ -16,8 +16,12 @@ import reimaginedLogoPath from "@assets/reimagined-rentalz-logo.png";
 
 type View = 'role-selection' | 'customer-registration' | 'customer-login' | 'terms-conditions' | 'customer-portal' | 'rental-form' | 'staff-login' | 'staff-dashboard' | 'admin-login' | 'final-confirmation' | 'vehicle-viewing';
 
-export default function HomePage() {
-  const [currentView, setCurrentView] = useState<View>('role-selection');
+interface HomePageProps {
+  initialView?: View;
+}
+
+export default function HomePage({ initialView = 'role-selection' }: HomePageProps) {
+  const [currentView, setCurrentView] = useState<View>(initialView);
   const [agreementData, setAgreementData] = useState<any>(null);
   const { customer, staff } = useAuth();
 
