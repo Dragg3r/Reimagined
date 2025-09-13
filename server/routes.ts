@@ -481,9 +481,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Booking request not found" });
       }
       
-      // Only allow deletion if not already completed (to prevent deleting active rentals)
+      // Log the status for debugging
+      console.log(`🔄 Attempting to delete booking request ${requestId} with status: ${bookingRequest.status}`);
+      
+      // Allow deletion of completed requests as well - staff should have full control
+      // Note: We'll warn about completed ones but still allow deletion
       if (bookingRequest.status === 'completed') {
-        return res.status(400).json({ message: "Cannot delete completed booking requests" });
+        console.log(`⚠️ Deleting completed booking request ${requestId} - ensure no active rental dependencies`);
       }
       
       await storage.deleteBookingRequest(requestId);
