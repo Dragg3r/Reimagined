@@ -30,9 +30,34 @@ export class WhatsAppService {
   }
 
   private createWhatsAppMessage(customerName: string, rentalDetails: any, pdfUrl?: string): string {
-    // Use https://ak13.xyz domain for all PDF links
-    const baseUrl = 'https://ak13.xyz';
-    const fullPdfUrl = pdfUrl ? `${baseUrl}${pdfUrl}` : '';
+    // Robust base URL resolution with proper fallbacks
+    const baseUrl = process.env.APP_BASE_URL || 
+                   process.env.REPLIT_APP_URL || 
+                   (process.env.REPL_SLUG && process.env.REPL_OWNER ? 
+                     `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.replit.app` : null) ||
+                   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+                   process.env.RENDER_EXTERNAL_URL ||
+                   'http://localhost:5000';
+    
+    // Remove trailing slash and handle absolute vs relative URLs
+    const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+    
+    let fullPdfUrl = '';
+    if (pdfUrl) {
+      if (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://')) {
+        // Already absolute URL, use as-is
+        fullPdfUrl = pdfUrl;
+      } else {
+        // Relative URL, ensure leading slash and concatenate
+        const normalizedPath = pdfUrl.startsWith('/') ? pdfUrl : `/${pdfUrl}`;
+        fullPdfUrl = `${normalizedBaseUrl}${normalizedPath}`;
+      }
+    }
+    
+    // Log resolved URLs in development for debugging
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`🔗 WhatsApp PDF URL resolved: ${fullPdfUrl}`);
+    }
     
     return `Hello ${customerName}!
 
