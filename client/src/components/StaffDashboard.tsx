@@ -298,13 +298,6 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                 Calendar
               </TabsTrigger>
               <TabsTrigger 
-                value="deliveries" 
-                className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
-              >
-                <Truck className="w-4 h-4 mb-1" />
-                Delivery
-              </TabsTrigger>
-              <TabsTrigger 
                 value="invoices" 
                 className="flex flex-col items-center py-2 px-1 text-xs data-[state=active]:bg-blue-500 data-[state=active]:text-white"
               >
@@ -895,13 +888,6 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
               </div>
             </TabsContent>
 
-            {/* Deliveries Tab */}
-            <TabsContent value="deliveries">
-              <DeliverySection 
-                staffId={staff.id} 
-                staffName={staff.username} 
-              />
-            </TabsContent>
 
             {/* Invoices Tab */}
             <TabsContent value="invoices">
