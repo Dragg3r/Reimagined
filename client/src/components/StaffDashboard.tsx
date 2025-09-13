@@ -578,7 +578,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                 <h2 className="text-xl font-bold text-slate-800">Rental Agreements</h2>
                 <div className="flex items-center space-x-2">
                   <Select value={selectedFilter} onValueChange={setSelectedFilter}>
-                    <SelectTrigger className="w-40 glass-input">
+                    <SelectTrigger className="w-full sm:w-40 glass-input">
                       <SelectValue placeholder="Filter..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -590,7 +590,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                   </Select>
                   <Button
                     onClick={downloadRentalsPDF}
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 w-full sm:w-auto"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     PDF
@@ -626,7 +626,7 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         </div>
                       </CardHeader>
                       <CardContent className="pt-0">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                           <div>
                             <p className="text-slate-600">Duration</p>
                             <p className="font-bold text-blue-600">{rental.totalDays} days</p>
@@ -655,11 +655,11 @@ export default function StaffDashboard({ onViewChange }: StaffDashboardProps) {
                         </div>
                         
                         <div className="mt-4 pt-3 border-t border-slate-200">
-                          <div className="flex items-center justify-between">
-                            <p className="text-xs text-slate-500">
+                          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-3 sm:space-y-0">
+                            <p className="text-sm sm:text-xs text-slate-500">
                               Customer ID: {rental.customerId} • Created: {new Date(rental.createdAt).toLocaleDateString()}
                             </p>
-                            <div className="flex items-center space-x-2">
+                            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                               <Button
                                 size="sm"
                                 variant="outline"
