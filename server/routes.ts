@@ -1260,7 +1260,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Agreement not found" });
       }
 
-      const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+      // Fix path issue - PDF generator uses app/backups but agreementPdfUrl starts with /backups
+      const pdfPath = rental.agreementPdfUrl.startsWith('/backups/') 
+        ? path.join(process.cwd(), 'app', rental.agreementPdfUrl)
+        : path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
       
       // Check if file exists, if not try to regenerate
       if (!fs.existsSync(pdfPath)) {
@@ -1274,7 +1277,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const newPdfUrl = await pdfGenerator.generateRentalAgreement(rental, customer);
             await storage.updateRentalPdf(rental.id, newPdfUrl);
             
-            const newPdfPath = path.join(process.cwd(), newPdfUrl.startsWith('/') ? newPdfUrl.slice(1) : newPdfUrl);
+            // Fix path issue - PDF generator uses app/backups but newPdfUrl starts with /backups
+            const newPdfPath = newPdfUrl.startsWith('/backups/') 
+              ? path.join(process.cwd(), 'app', newPdfUrl)
+              : path.join(process.cwd(), newPdfUrl.startsWith('/') ? newPdfUrl.slice(1) : newPdfUrl);
             console.log(`New PDF path: ${newPdfPath}`);
             
             if (fs.existsSync(newPdfPath)) {
@@ -1405,7 +1411,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       for (const rental of rentals) {
         if (rental.agreementPdfUrl) {
-          const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+          // Fix path issue - PDF generator uses app/backups but agreementPdfUrl starts with /backups
+          const pdfPath = rental.agreementPdfUrl.startsWith('/backups/') 
+            ? path.join(process.cwd(), 'app', rental.agreementPdfUrl)
+            : path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
           
           if (!fs.existsSync(pdfPath)) {
             try {
@@ -1588,7 +1597,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Delete the PDF file if it exists
       if (rental.agreementPdfUrl) {
-        const pdfPath = path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
+        // Fix path issue - PDF generator uses app/backups but agreementPdfUrl starts with /backups
+        const pdfPath = rental.agreementPdfUrl.startsWith('/backups/') 
+          ? path.join(process.cwd(), 'app', rental.agreementPdfUrl)
+          : path.join(process.cwd(), rental.agreementPdfUrl.startsWith('/') ? rental.agreementPdfUrl.slice(1) : rental.agreementPdfUrl);
         if (fs.existsSync(pdfPath)) {
           fs.unlinkSync(pdfPath);
         }
